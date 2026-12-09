@@ -1,0 +1,208 @@
+# TODO.md — Roadmap de implementação
+
+Este arquivo define o roadmap macro do projeto em **Fases → Ações**. As
+microações da ação ativa pertencem exclusivamente a `.local_todo.md`.
+
+## Regras do roadmap
+
+- Uma ação só pode ser iniciada depois que a anterior for concluída e
+  confirmada pelo desenvolvedor.
+- Apenas uma ação fica ativa por vez.
+- Cada ação ativa tem suas microações atômicas registradas em
+  `.local_todo.md`.
+- Uma ação é marcada como concluída somente após sua validação completa.
+- Uma fase é marcada como concluída somente após o push e o registro em
+  `STATE.md`.
+- Este arquivo não deve conter microações nem decisões de implementação
+  detalhadas; essas informações pertencem a `.local_todo.md` e `STATE.md`.
+
+## F0 — Governança, baseline e identidade documental
+
+**Objetivo:** estabelecer o workflow de execução, registrar o estado inicial,
+renomear apenas a documentação para Epiphyllum Emulator e documentar a
+arquitetura gráfica antes de alterar código funcional.
+
+- [ ] **F0.A1 — Inicializar governança do projeto**
+  - Criar `AGENTS.md`, `TODO.md`, `.local_todo.md` e `STATE.md`.
+  - Definir hierarquia Fases → Ações → Microações, regras de commit e push.
+  - Validar consistência dos documentos e isolar alterações preexistentes.
+
+- [ ] **F0.A2 — Renomear a identidade documental para Epiphyllum Emulator**
+  - Atualizar README e documentação de usuário/desenvolvedor.
+  - Preservar copyrights, atribuições, URLs, namespaces e identificadores.
+  - Não alterar binários, pacotes, alvos de build ou chaves de configuração.
+
+- [ ] **F0.A3 — Documentar o pipeline de apresentação e filtros**
+  - Registrar a ordem: surface → filtro → composição → pós-processamento →
+    mailbox/swapchain.
+  - Documentar `TextureFilter`, `WindowAdaptationFilter` e pós-processamento.
+  - Identificar os pontos de integração OpenGL, Vulkan e software.
+
+- [ ] **F0.A4 — Registrar o baseline de build e testes**
+  - Confirmar o build desktop disponível no ambiente.
+  - Executar a suíte de testes existente e registrar o resultado.
+  - Documentar limitações de GPU/CI e comandos reproduzíveis em `STATE.md`.
+
+## F1 — Modelo de configuração e opções de filtro
+
+**Objetivo:** introduzir o modelo persistente de seleção do filtro de adaptação
+de janela, com migração segura e exposição nos frontends, sem alterar ainda o
+pipeline gráfico.
+
+- [ ] **F1.A1 — Adicionar enum e settings do filtro de adaptação**
+  - Introduzir `WindowAdaptationFilter` com Nearest, Bilinear, Bicubic,
+    Lanczos e Fsr1.
+  - Adicionar `window_adaptation_filter` e `fsr_sharpness` em
+    `Settings::values` e nas chaves geradas.
+  - Definir Bilinear como default e validação determinística de valores.
+
+- [ ] **F1.A2 — Implementar migração e compatibilidade de configuração**
+  - Mapear `filter_mode=false` para Nearest e `filter_mode=true` para Bilinear.
+  - Preservar o comportamento anterior na ausência ou invalidez da nova chave.
+  - Manter `/use_global` e `/default` no frontend Qt.
+
+- [ ] **F1.A3 — Expor as opções no frontend Qt**
+  - Adicionar controles de filtro e nitidez FSR na configuração de melhorias.
+  - Aplicar mudanças no limite do frame, sem reiniciar a emulação.
+  - Garantir que a UI reflita os valores persistidos e os defaults.
+
+- [ ] **F1.A4 — Integrar defaults e compatibilidade Android/libretro**
+  - Garantir que Android e JNI leiam a nova configuração sem regressão.
+  - Manter o libretro em Nearest ou no comportamento anterior documentado.
+  - Validar que nenhuma chave persistente existente foi ressignificada.
+
+## F2 — Abstração de filtros e pipeline de composição
+
+**Objetivo:** implementar a arquitetura extensível de filtros de adaptação de
+janela e integrar os filtros convencionais na composição por tela/olho do 3DS,
+sem dupla aplicação no transporte final.
+
+- [ ] **F2.A1 — Criar a abstração comum de filtros de adaptação**
+  - Definir contrato/registro de filtros no `video_core`.
+  - Separar claramente `TextureFilter`, `WindowAdaptationFilter` e
+    pós-processamento.
+  - Definir fallback seguro para filtros indisponíveis.
+
+- [ ] **F2.A2 — Implementar Nearest, Bilinear, Bicubic e Lanczos**
+  - Adicionar shaders host e registrar os recursos de build.
+  - Preservar Bilinear como comportamento padrão.
+  - Implementar seleção de sampler/filtro sem compilação por frame.
+
+- [ ] **F2.A3 — Integrar os filtros convencionais na composição OpenGL**
+  - Aplicar o filtro por tela/olho antes da composição final.
+  - Usar mailbox e `OpenGLState` sem sincronizações adicionais.
+  - Reutilizar recursos GPU por formato e dimensões.
+
+- [ ] **F2.A4 — Integrar os filtros convencionais na composição Vulkan**
+  - Aplicar o filtro por tela/olho antes da composição final.
+  - Respeitar `Scheduler`, frames em voo, layouts e barreiras.
+  - Evitar feedback loop entre imagem sampled e color attachment.
+
+- [ ] **F2.A5 — Eliminar a dupla aplicação no transporte final**
+  - Garantir que mailbox/swapchain apenas transportem a composição final.
+  - Ajustar o blit que hoje consulta `filter_mode`.
+  - Validar layouts de tela única, dupla e estereoscópica.
+
+- [ ] **F2.A6 — Validar filtros convencionais**
+  - Adicionar testes de regressão independentes de GPU quando possível.
+  - Executar validação visual nos layouts relevantes.
+  - Registrar comandos, limitações e resultados em `STATE.md`.
+
+## F3 — Integração AMD FSR 1
+
+**Objetivo:** adicionar AMD FidelityFX Super Resolution 1 (EASU + RCAS) como
+filtro de adaptação de janela, com fallback seguro e suporte aos backends
+aplicáveis.
+
+- [ ] **F3.A1 — Vendorizar o FidelityFX FSR 1**
+  - Fixar a fonte oficial em `externals/fidelityfx-fsr1/`.
+  - Incluir licença, proveniência e versão de referência.
+  - Registrar a integração de build sem dependência dinâmica.
+
+- [ ] **F3.A2 — Implementar EASU e RCAS no backend OpenGL**
+  - Compilar os passes uma única vez por configuração.
+  - Tratar upscale, escala 1:1 e entradas inválidas com fallback Bilinear.
+  - Reutilizar destinos intermediários por dimensões.
+
+- [ ] **F3.A3 — Implementar EASU e RCAS no backend Vulkan**
+  - Integrar os passes ao `Scheduler` e aos frames em voo.
+  - Aplicar barreiras, layouts e lifetime corretos aos recursos.
+  - Reutilizar destinos intermediários sem alocação por frame.
+
+- [ ] **F3.A4 — Garantir fallback e compatibilidade GLES**
+  - Definir o caminho FP32/GLES suportado e as condições de fallback.
+  - Evitar falha de shader ou formato em dispositivos incompatíveis.
+  - Manter Bilinear quando FSR não puder ser aplicado.
+
+- [ ] **F3.A5 — Expor nitidez FSR e integrar à configuração**
+  - Aplicar `fsr_sharpness` no passe RCAS.
+  - Validar limites, default e persistência da nitidez.
+  - Atualizar a UI Qt e os defaults de Android/libretro quando aplicável.
+
+- [ ] **F3.A6 — Validar qualidade e performance do FSR**
+  - Validar visualmente em layouts de tela única, dupla e estereoscópica.
+  - Verificar ausência de stalls, alocações por frame e dupla aplicação.
+  - Executar validation layers Vulkan quando disponíveis.
+
+## F4 — Apresentação, captura e dumping
+
+**Objetivo:** garantir que screenshots e video dumping usem exatamente a
+composição filtrada exibida, sem reaplicar o filtro no transporte final.
+
+- [ ] **F4.A1 — Garantir composição filtrada em screenshots**
+  - Capturar a mesma composição apresentada ao usuário.
+  - Cobrir todos os filtros e layouts suportados.
+  - Adicionar teste de regressão quando testável sem GPU.
+
+- [ ] **F4.A2 — Garantir composição filtrada em video dumping**
+  - Usar o mesmo caminho de composição da apresentação.
+  - Evitar segunda filtragem ou divergência de dimensões.
+  - Validar quadros e formato de saída.
+
+- [ ] **F4.A3 — Validar o transporte final sem filtragem adicional**
+  - Auditar mailbox OpenGL e swapchain Vulkan.
+  - Confirmar que apenas a composição final é transportada.
+  - Registrar evidências em `STATE.md`.
+
+- [ ] **F4.A4 — Executar testes de regressão e performance**
+  - Medir custo dos filtros e do FSR nos backends disponíveis.
+  - Verificar resize alternado sem realocações excessivas.
+  - Registrar limitações de hardware e passos reproduzíveis.
+
+## F5 — Documentação, estabilização e fechamento
+
+**Objetivo:** consolidar a documentação, revisar licenças e proveniência,
+executar a validação final e preparar o fechamento da fase.
+
+- [ ] **F5.A1 — Atualizar a documentação de usuário**
+  - Documentar filtros, FSR, nitidez, defaults e fallbacks.
+  - Explicar a diferença entre filtro de textura, adaptação de janela e
+    pós-processamento.
+  - Preservar links, atribuições e identidade Epiphyllum.
+
+- [ ] **F5.A2 — Atualizar a documentação de desenvolvimento**
+  - Registrar arquitetura, ordem das etapas e pontos de extensão.
+  - Documentar contratos dos backends e critérios de fallback.
+  - Atualizar `STATE.md` com decisões e dívidas remanescentes.
+
+- [ ] **F5.A3 — Revisar licenças e proveniência**
+  - Conferir licença do FidelityFX FSR 1 e dos shaders derivados.
+  - Confirmar atribuições e avisos legais preservados.
+  - Registrar a revisão em `STATE.md`.
+
+- [ ] **F5.A4 — Executar a validação final multiplataforma**
+  - Compilar os alvos aplicáveis e executar a suíte de testes.
+  - Validar OpenGL, Vulkan, GLES e caminhos de fallback disponíveis.
+  - Registrar resultados e limitações em `STATE.md`.
+
+- [ ] **F5.A5 — Encerrar a fase e preparar o push**
+  - Confirmar que todas as ações anteriores estão concluídas.
+  - Conferir o worktree e o upstream configurado.
+  - Fazer push do branch atual sem `--force` e registrar em `STATE.md`.
+
+## Histórico de conclusão
+
+| Item | Estado | Commit/observação |
+|---|---|---|
+| F0.A1 | Em execução | Documentos de governança em criação |
+| Demais ações | Pendentes | Aguardando execução sequencial |

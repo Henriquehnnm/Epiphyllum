@@ -8,17 +8,17 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 - Fase: F0 — Governança, baseline e identidade documental
 - Ação: F0.A1 — Inicializar governança
-- Microação: F0.A1.M1 — Criar AGENTS.md, STATE.md e .local_todo.md
+- Microação: F0.A1.M2 — Criar TODO.md com o roadmap macro
 - Branch: `master`
 - Upstream: `origin/master`
 - Situação: microação concluída; aguardando confirmação do desenvolvedor
 
 ## Progresso
 
-- Última microação concluída: F0.A1.M1
+- Última microação concluída: F0.A1.M2
 - Última ação concluída: nenhuma
 - Última fase concluída e enviada: nenhuma
-- Próxima microação planejada: F0.A1.M2 — Criar `TODO.md`
+- Próxima microação planejada: F0.A1.M3 — Revisar e concluir a governança
 
 ## Estado técnico
 
@@ -39,10 +39,10 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 ## Arquivos de governança
 
-- `AGENTS.md`: criado nesta microação.
-- `STATE.md`: criado e atualizado nesta microação.
-- `.local_todo.md`: criado nesta microação.
-- `TODO.md`: ainda será criado na microação F0.A1.M2.
+- `AGENTS.md`: criado em F0.A1.M1.
+- `STATE.md`: criado em F0.A1.M1 e atualizado nesta microação.
+- `.local_todo.md`: criado em F0.A1.M1 e atualizado nesta microação.
+- `TODO.md`: criado nesta microação com 29 ações em 6 fases.
 
 ## Alterações preexistentes do usuário
 
@@ -70,17 +70,20 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Validações desta microação
 
 - `git status --short --branch`: confirma apenas a exclusão preexistente de
-  `AI-POLICY.md` antes da criação dos documentos.
+  `AI-POLICY.md` antes da criação do roadmap.
+- `TODO.md` contém 29 ações distribuídas em 6 fases.
+- `grep -nE '\bM[0-9]+\b' TODO.md` não encontrou microações no roadmap.
+- `git diff --check` foi executado sem encontrar erros.
 - A microação não altera código executável e não exige build ou testes
   automatizados.
-- `git diff --check` foi executado sem encontrar erros.
-- O commit contém exclusivamente `AGENTS.md`, `STATE.md` e `.local_todo.md`.
+- O commit contém exclusivamente `TODO.md`, `STATE.md` e `.local_todo.md`.
 
 ## Pendências e riscos
 
-- `TODO.md` ainda não existe e será criado na próxima microação.
-- A documentação precisa passar por uma revisão de consistência antes de a
-  ação ser encerrada.
+- `TODO.md` foi criado, mas a revisão final dos quatro documentos ainda será
+  feita em F0.A1.M3 antes de a ação ser encerrada.
+- A numeração e a cobertura das fases precisam ser confirmadas na revisão
+  final.
 - A exclusão preexistente de `AI-POLICY.md` deve continuar isolada dos commits.
 - A futura implementação de FSR precisa validar dimensões reais das surfaces
   aceleradas, compatibilidade GLES, barreiras Vulkan e tempo de vida dos
@@ -89,20 +92,19 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 ## Ponto exato de parada
 
-A microação F0.A1.M1 foi concluída. O próximo passo autorizado pelo roadmap,
-ainda não iniciado, é criar `TODO.md` com o roadmap completo de fases e ações
-em F0.A1.M2.
+A microação F0.A1.M2 foi concluída. O próximo passo autorizado pelo roadmap,
+ainda não iniciado, é revisar os quatro documentos de governança e concluir a
+ação F0.A1 na microação F0.A1.M3.
 
 ## Próxima microação
 
-**F0.A1.M2 — Criar `TODO.md` com todas as fases e ações aprovadas.**
+**F0.A1.M3 — Revisar os quatro documentos e concluir a ação F0.A1.**
 
 Ao iniciar essa microação:
 
-1. Reescrever `.local_todo.md` somente se necessário para refletir o estado
-   atual.
-2. Atualizar este arquivo com a posição da microação.
-3. Criar `TODO.md` usando checkboxes `- [ ]` e a hierarquia Fases → Ações.
-4. Validar cobertura da feature, ausência de microações no roadmap macro e
-   consistência com `AGENTS.md`.
-5. Commit e parada para confirmação do desenvolvedor.
+1. Revisar a consistência entre `AGENTS.md`, `TODO.md`, `.local_todo.md` e
+   `STATE.md`.
+2. Confirmar cobertura das fases, numeração, referências cruzadas e regras de
+   commit/push.
+3. Marcar F0.A1 como concluída em `TODO.md` somente se a revisão passar.
+4. Atualizar `STATE.md`, commitar e parar para confirmação do desenvolvedor.
