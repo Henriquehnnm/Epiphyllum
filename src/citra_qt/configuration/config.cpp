@@ -597,15 +597,80 @@ void QtConfig::ReadLayoutValues() {
         ReadBasicSetting(Settings::values.custom_portrait_bottom_height);
     }
 
+    const QString filter_name =
+        QString::fromStdString(Settings::values.window_adaptation_filter.GetLabel());
+    const QString legacy_filter_name =
+        QString::fromStdString(Settings::values.filter_mode.GetLabel());
+
+    const bool has_filter_value = qt_config->contains(filter_name);
+    const bool has_filter_use_global =
+        qt_config->contains(filter_name + QStringLiteral("/use_global"));
+    const bool has_filter_default = qt_config->contains(filter_name + QStringLiteral("/default"));
+    const bool has_new_filter = has_filter_value || has_filter_use_global || has_filter_default;
+    const bool filter_use_global =
+        qt_config->value(filter_name + QStringLiteral("/use_global"), true).toBool();
+    const bool filter_use_default =
+        qt_config->value(filter_name + QStringLiteral("/default"), false).toBool();
+
+    // Parse the new value independently from Setting::GetValue(), since an absent key and a key
+    // explicitly set to the default must not have the same migration semantics.
+    std::optional<Settings::WindowAdaptationFilter> configured_filter;
+    if (has_new_filter) {
+        if (filter_use_default) {
+            configured_filter = Settings::WindowAdaptationFilter::Bilinear;
+        } else if (has_filter_value) {
+            bool ok = false;
+            const u32 raw_value = qt_config->value(filter_name).toUInt(&ok);
+            if (ok) {
+                const auto candidate = static_cast<Settings::WindowAdaptationFilter>(raw_value);
+                if (Settings::IsValidWindowAdaptationFilter(candidate)) {
+                    configured_filter = candidate;
+                }
+            }
+        }
+    }
+
+    // An absent or malformed legacy value falls back to its historical default (linear filtering).
+    bool legacy_filter_mode = Settings::values.filter_mode.GetValue();
+    if (qt_config->contains(legacy_filter_name)) {
+        const QString raw_legacy =
+            qt_config->value(legacy_filter_name).toString().trimmed().toLower();
+        if (raw_legacy == QStringLiteral("true") || raw_legacy == QStringLiteral("1")) {
+            legacy_filter_mode = true;
+        } else if (raw_legacy == QStringLiteral("false") || raw_legacy == QStringLiteral("0")) {
+            legacy_filter_mode = false;
+        } else {
+            legacy_filter_mode = true;
+        }
+    }
+
     qt_config->endGroup();
 
-    // Migration: if window_adaptation_filter was not explicitly overridden by a
-    // per-game configuration (i.e., it's using the global default), derive its
-    // value from the legacy filter_mode boolean. This preserves the exact
-    // visual behavior: false -> Nearest, true (or missing) -> Bilinear.
-    if (Settings::values.window_adaptation_filter.UsingGlobal()) {
+    if (global) {
+        // The global configuration always resolves into the global slot.
+        Settings::values.window_adaptation_filter.SetGlobal(true);
         Settings::values.window_adaptation_filter.SetValue(
-            Settings::MigrateFilterMode(Settings::values.filter_mode.GetValue()));
+            Settings::MigrateWindowAdaptationFilter(configured_filter, legacy_filter_mode));
+        return;
+    }
+
+    if (has_new_filter) {
+        Settings::values.window_adaptation_filter.SetGlobal(filter_use_global);
+        if (!filter_use_global) {
+            Settings::values.window_adaptation_filter.SetValue(
+                Settings::MigrateWindowAdaptationFilter(configured_filter, legacy_filter_mode));
+        }
+        return;
+    }
+
+    // A legacy per-game file has no materialized new key. Mirror the scope of filter_mode without
+    // ever writing the global slot while loading a per-game configuration.
+    if (Settings::values.filter_mode.UsingGlobal()) {
+        Settings::values.window_adaptation_filter.SetGlobal(true);
+    } else {
+        Settings::values.window_adaptation_filter.SetGlobal(false);
+        Settings::values.window_adaptation_filter.SetValue(
+            Settings::MigrateFilterMode(legacy_filter_mode));
     }
 }
 

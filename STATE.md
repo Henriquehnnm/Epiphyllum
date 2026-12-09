@@ -8,8 +8,8 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 - Fase: F1 — Modelo de configuração e opções de filtro (reaberta para correção)
 - Ação: F1.R — Corrigir validação, migração e integração per-game (ativa)
-- Microação: F1.R.M2 — Corrigir a migração global e per-game no Qt (em
-  execução)
+- Microação: F1.R.M3 — Corrigir a UI global/per-game e restaurar o controle
+  legado (em execução)
 - Branch: `master`
 - Upstream: `origin/master`
 - Situação: a revisão encontrou bloqueadores na F1; o desenvolvedor autorizou a
@@ -17,7 +17,7 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 ## Progresso
 
-- Última microação concluída: F1.R.M1
+- Última microação concluída: F1.R.M2
 - Última ação concluída: F1.A4 — Integrar defaults e compatibilidade Android/libretro
 - Última fase concluída e enviada: F0 — Governança, baseline e identidade
   documental
@@ -474,7 +474,8 @@ Após a confirmação do desenvolvedor:
 
 | Microação | Resultado | Commit |
 |---|---|---|
-| F1.R.M1 | Helper de migração recuperado e resolução compartilhada testada | pendente no registro |
+| F1.R.M1 | Helper de migração recuperado e resolução compartilhada testada | `18d9dbb1a` |
+| F1.R.M2 | Migração Qt por presença, validade e escopo | pendente no registro |
 
 ### Validação da F1.R.M1
 
@@ -484,4 +485,15 @@ Após a confirmação do desenvolvedor:
 - Declaração residual `QtConfig::ReadWindowAdaptationFilter` removida.
 - Build de `tests` concluído; `[common][settings]` passou com 9 casos e 46
   asserções.
+- `git diff --check` sem erros.
+
+
+### Validação da F1.R.M2
+
+- A migração Qt agora distingue chave ausente de valor default, valida o valor
+  persistido e separa os escopos global e per-game.
+- `config.cpp` compilou com sucesso no alvo `citra_qt`.
+- O build completo do alvo permaneceu bloqueado pelo erro preexistente de
+  `QSpinBox` em `configuration_shared` e pela ausência de overload per-game;
+  essa falha é corrigida na microação seguinte (F1.R.M3), não pela migração.
 - `git diff --check` sem erros.
