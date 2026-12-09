@@ -8,18 +8,18 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 - Fase: F0 — Governança, baseline e identidade documental
 - Ação: F0.A3 — Documentar o pipeline de apresentação e filtros
-- Microação: F0.A3.M4 — Documentar software, captura e transporte final
+- Microação: F0.A3.M5 — Validar e concluir a ação
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: M3 concluída; ação F0.A3 em execução; prosseguindo para M4
+- Situação: M4 concluída; ação F0.A3 em execução; prosseguindo para M5
 
 ## Progresso
 
-- Última microação concluída: F0.A3.M3
+- Última microação concluída: F0.A3.M4
 - Última ação concluída: F0.A2 — Renomear a identidade documental
 - Última fase concluída e enviada: nenhuma
 - Ação ativa: F0.A3 — Documentar o pipeline de apresentação e filtros
-- Próxima microação: F0.A3.M4 — Software, captura e transporte final
+- Próxima microação: F0.A3.M5 — Validar e concluir a ação
 
 ## Estado técnico
 
@@ -73,7 +73,8 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 |---|---|---|
 | F0.A3.M1 | Visão geral e taxonomia dos filtros | `2440e9427` |
 | F0.A3.M2 | Caminho OpenGL | `e7a354353` |
-| F0.A3.M3 | Caminho Vulkan | este commit |
+| F0.A3.M3 | Caminho Vulkan | `1228ee8e6` |
+| F0.A3.M4 | Software, captura e transporte final | este commit |
 
 ## Resultado da ação F0.A2
 
@@ -104,7 +105,8 @@ as etapas de filtragem, preparando a implementação de F2 e F3 sem ambiguidade.
 - [x] F0.A3.M1 — Visão geral e taxonomia dos filtros.
 - [x] F0.A3.M2 — Backend OpenGL documentado.
 - [x] F0.A3.M3 — Backend Vulkan documentado.
-- [ ] F0.A3.M4 — Backend software, captura e transporte final.
+- [x] F0.A3.M4 — Software, captura e transporte final documentados.
+- [ ] F0.A3.M5 — Validação final e conclusão da ação.
 - [ ] F0.A3.M5 — Validação final e conclusão da ação.
 
 ## Alterações preexistentes do usuário
@@ -140,25 +142,24 @@ as etapas de filtragem, preparando a implementação de F2 e F3 sem ambiguidade.
 
 ## Validações desta microação
 
-- A seção Vulkan documenta `SwapBuffers`, `PrepareRendertarget`,
-  `PrepareDraw`, `DrawScreens`, `RenderToWindow`, `CompileShaders`,
-  `ReloadPipeline`, `DrawCursor` e `LimitFramesAheadOfGpu`.
-- `PresentWindow::Present`, `PresentThread` e `CopyToSwapchain` foram
-  confirmados no código.
-- O documento registra `present_samplers[!filter_mode]`, os samplers linear e
-  nearest, o uso de `blitImage` com `filter_mode` e o fallback `copyImage`.
-- O documento registra a ausência de `PrepareVideoDumping` e de
-  pós-processamento customizado no Vulkan.
-- Os shaders `vulkan_present.frag`, `vulkan_present_anaglyph.frag` e
-  `vulkan_present_interlaced.frag` foram confirmados no diretório de shaders.
-- `git diff --check` foi executado sem encontrar erros.
-- O commit contém exclusivamente o documento, `STATE.md` e `.local_todo.md`.
+- A seção de software documenta `SwapBuffers`, `PrepareRenderTarget`,
+  `LoadFBToScreenInfo`, `TryPresent` vazio e o consumo de `ScreenInfo` pelo
+  Qt (`LoadFramebuffer`, `QImage::scaled`) e pelo libretro (`blit_screen`).
+- A seção de captura documenta `RenderScreenshot` nos dois backends
+  acelerados, `FrameLayoutFromResolutionScale`, `FrameDumperOpenGL` e
+  `PresentLoop`.
+- `RendererSettings::screenshot_requested`, a ausência de
+  `PrepareVideoDumping` em Vulkan/software e a ausência de consumo de
+  screenshot no renderer software foram confirmadas no código.
+- A seção de transporte final registra a dupla filtragem atual (OpenGL com
+  `GL_LINEAR`, Vulkan com `filter_mode` no `blitImage`) e a tabela de
+  invariantes para a implementação.
 
 ## Pendências e riscos
 
-- `docs/presentation_pipeline.md` contém a visão geral e os backends OpenGL e
-  Vulkan; faltam as seções de software, captura/dumping e invariantes de
-  transporte final.
+- `docs/presentation_pipeline.md` está completo em conteúdo; falta apenas a
+  validação final da ação (coerência interna, referências e marcação no
+  `TODO.md`) na F0.A3.M5.
 - As traduções em `dist/languages/` não serão editadas manualmente; a
   identidade nelas permanece sob o fluxo do Transifex.
 - A exclusão preexistente de `AI-POLICY.md` deve continuar isolada dos commits.
@@ -169,20 +170,19 @@ as etapas de filtragem, preparando a implementação de F2 e F3 sem ambiguidade.
 
 ## Ponto exato de parada
 
-A microação F0.A3.M3 foi concluída. A ação F0.A3 permanece em execução e
-segue automaticamente para F0.A3.M4, sem parada para confirmação.
+A microação F0.A3.M4 foi concluída. A ação F0.A3 permanece em execução e
+segue automaticamente para F0.A3.M5, sem parada para confirmação.
 
 ## Próxima microação
 
-**F0.A3.M4 — Documentar software, captura e transporte final.**
+**F0.A3.M5 — Validar e concluir a ação.**
 
 Ao concluir essa microação:
 
-1. Documentar o backend software e o consumo de `ScreenInfo` pelo Qt e pelo
-   libretro.
-2. Consolidar os caminhos de screenshot e video dumping dos backends que os
-   implementam.
-3. Registrar a dupla aplicação atual no transporte final e as invariantes de
-   performance, cache, sincronização e fallback.
-4. Atualizar `STATE.md` e `.local_todo.md`, commitar e prosseguir para
-   F0.A3.M5.
+1. Revisar o documento completo contra o código, os links internos e a
+   nomenclatura real.
+2. Executar `git diff --check` e conferir o conteúdo do commit.
+3. Marcar F0.A3 como concluída no `TODO.md`.
+4. Atualizar `STATE.md` com o resultado da ação e o ponto de parada para
+   confirmação do desenvolvedor.
+5. Commitar e parar para confirmação, conforme o workflow.

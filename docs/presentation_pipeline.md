@@ -405,3 +405,127 @@ apresentação são embutidos e selecionados por `ReloadPipeline`; as opções
 - Preservar semáforos, fences e frames em voo; não usar `device.waitIdle` no
   caminho normal.
 - Não reaplicar o filtro de adaptação no blit para a swapchain.
+
+## 7. Backend software
+
+`VideoCore::CreateRenderer` seleciona `SwRenderer::RendererSoftware` quando a
+API gráfica é `Settings::GraphicsAPI::Software`.
+
+O caminho de apresentação é mínimo:
+
+1. `RendererSoftware::SwapBuffers` chama `PrepareRenderTarget()`.
+2. `PrepareRenderTarget` percorre as três telas e chama `LoadFBToScreenInfo`.
+3. `LoadFBToScreenInfo` decodifica o framebuffer guest diretamente para
+   `ScreenInfo::pixels`, em RGBA e com armazenamento em colunas.
+4. `TryPresent` é vazio; o frontend consome `RendererSoftware::Screen`.
+
+O Qt consome essas telas em `GRenderWindow::LoadFramebuffer`, cria uma
+`QImage` e a escala com `QImage::scaled` para o retângulo do layout. O libretro
+faz amostragem manual no loop de `libretro_window.cpp`. Nenhum dos dois
+caminhos consulta `filter_mode`.
+
+O backend software não aplica `TextureFilter`, não possui composição por
+shader, não consome `screenshot_requested` do renderer e não implementa video
+dumping. Ele é um caminho de referência e não é o alvo inicial do
+`WindowAdaptationFilter` nem do FSR 1. A implementação futura deve manter um
+fallback explícito e documentado para esse backend, sem prometer paridade com
+OpenGL e Vulkan.
+
+## 8. Captura e video dumping
+
+### 8.1 Screenshots
+
+Os dois backends acelerados renderizam a captura como uma composição
+adicional, usando os mesmos samplers e o mesmo filtro de adaptação da
+apresentação:
+
+- **OpenGL**: `RendererOpenGL::RenderScreenshot` cria um FBO temporário com
+  renderbuffer `GL_RGB8`, chama `DrawScreens(layout, false)`, lê os pixels com
+  `glReadPixels` e dispara o callback.
+- **Vulkan**: `RendererVulkan::RenderScreenshot` usa
+  `TryRenderScreenshotWithHostMemory` ou `RenderScreenshotWithStagingCopy`.
+  Os dois caminhos chamam `DrawScreens` em uma imagem própria, com o mesmo
+  render pass e os mesmos samplers, e depois copiam os pixels para o buffer da
+  captura.
+
+No Qt, `GRenderWindow::CaptureScreenshot` monta o layout com
+`Layout::FrameLayoutFromResolutionScale(res_scale, is_secondary)`. As
+dimensões do screenshot vêm do fator de resolução selecionado, não do tamanho
+atual da janela. O filtro de adaptação continua sendo aplicado por tela/olho
+nessa composição.
+
+O backend software não consome `RendererSettings::screenshot_requested`;
+portanto, a captura via renderer não é concluída nesse backend.
+
+### 8.2 Video dumping
+
+O video dumping é implementado apenas no backend OpenGL. `FrameDumperOpenGL`
+usa um contexto compartilhado e um `OGLVideoDumpingMailbox`. Durante
+`SwapBuffers`, a composição filtrada é renderizada novamente no mailbox do
+dumper com `RenderToMailbox(..., flipped=true)`. A `PresentLoop` espera a fence
+de renderização, lê os pixels para um PBO e entrega o frame ao `VideoDumper`.
+
+O mailbox de dumping preserva todos os frames, enquanto o mailbox de
+apresentação pode descartar frames antigos. `RendererVulkan` e
+`RendererSoftware` não sobrescrevem `PrepareVideoDumping`.
+
+### 8.3 Requisito de consistência
+
+Screenshots e video dumping devem usar exatamente a mesma composição filtrada
+da apresentação. Eles não devem aplicar uma segunda vez o filtro de adaptação
+nem divergir na escolha de layout, dimensões ou shader. Os testes de F4 devem
+cobrir todos os filtros e layouts suportados.
+
+## 9. Transporte final e invariantes
+
+### 9.1 Situação atual
+
+| Backend | Composição | Transporte final | Segunda filtragem |
+|---|---|---|---|
+| OpenGL | `DrawScreens` com `samplers[filter_mode]` | Mailbox e `TryPresent` com `glBlitFramebuffer(..., GL_LINEAR)` | Sim, linear fixo quando há escala |
+| Vulkan | `PrepareDraw` com `present_samplers[!filter_mode]` | `CopyToSwapchain` com `blitImage` ou `copyImage` | Sim, `filter_mode` no `blitImage` |
+| Software | Nenhuma composição no renderer | Frontend escala `ScreenInfo::pixels` | Não se aplica ao `filter_mode` |
+
+O OpenGL aplica o filtro escolhido na composição e depois usa `GL_LINEAR` no
+blit final. O Vulkan aplica `filter_mode` na composição e novamente no
+`blitImage` para a swapchain. Os dois comportamentos precisam ser corrigidos
+para que o filtro de adaptação seja aplicado uma única vez.
+
+### 9.2 Invariantes para a implementação
+
+1. Aplicar o filtro de adaptação uma única vez por tela/olho, antes da
+   composição final.
+2. Tratar mailbox e swapchain como transporte puro: copiar ou apresentar a
+   composição já filtrada, sem reaplicar a escolha do usuário.
+3. Não alocar memória, compilar shaders, criar pipelines ou buscar strings no
+   caminho por frame.
+4. Reutilizar recursos GPU por backend, formato e dimensões; recriar apenas
+   quando uma configuração invalidar o recurso.
+5. Não usar `glFinish`, `vkQueueWaitIdle`, `device.waitIdle` ou
+   `scheduler.Finish` no caminho normal de apresentação. Esperas explícitas
+   são permitidas apenas em captura, resize, teardown ou outros caminhos já
+   excepcionais.
+6. Preservar o mailbox OpenGL, as fences, o `Scheduler` Vulkan, os semáforos e
+   os frames em voo.
+7. Em Vulkan, respeitar layouts de imagem, barreiras e o tempo de vida dos
+   frames em voo; evitar feedback loop entre uma imagem amostrada e a mesma
+   imagem usada como color attachment.
+8. Aplicar mudanças de filtro no limite do frame, nunca no meio de um draw.
+9. Usar fallback determinístico para Bilinear quando o filtro solicitado não
+   puder ser aplicado por formato, dimensões, shader ou capacidade do backend.
+10. Manter screenshots e video dumping alinhados à composição apresentada.
+11. Manter um caminho definido para o backend software, mesmo que ele não
+    receba o filtro extensível ou o FSR 1.
+12. Registrar neste documento qualquer nova etapa gráfica, sua posição na
+    ordem canônica e seu critério de cache.
+
+### 9.3 Pontos de integração
+
+| Etapa | OpenGL | Vulkan | Software |
+|---|---|---|---|
+| Aquisição da surface | `PrepareRendertarget` e `LoadFBToScreenInfo` | `PrepareRendertarget` e `LoadFBToScreenInfo` | `PrepareRenderTarget` e `LoadFBToScreenInfo` |
+| Adaptação de janela | `DrawSingleScreen` e `DrawSingleScreenStereo` | `PrepareDraw` e shader de apresentação | Não implementada no renderer |
+| Composição | `DrawScreens` | `DrawScreens` | Frontend |
+| Screenshot | `RenderScreenshot` | `RenderScreenshot` | Não implementado no renderer |
+| Video dumping | `FrameDumperOpenGL` | Não implementado | Não implementado |
+| Transporte final | `RenderToMailbox` e `TryPresent` | `RenderToWindow` e `PresentWindow` | Escala no frontend |
