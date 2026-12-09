@@ -8,18 +8,18 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 - Fase: F0 — Governança, baseline e identidade documental
 - Ação: F0.A4 — Registrar o baseline de build e testes
-- Microação: F0.A4.M4 — Executar a suíte de testes
+- Microação: F0.A4.M5 — Compilar o frontend desktop `citra_qt`
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: M3 concluída; ação F0.A4 em execução; prosseguindo para M4
+- Situação: M4 concluída; ação F0.A4 em execução; prosseguindo para M5
 
 ## Progresso
 
-- Última microação concluída: F0.A4.M3
+- Última microação concluída: F0.A4.M4
 - Última ação concluída: F0.A3 — Documentar o pipeline de apresentação e filtros
 - Última fase concluída e enviada: nenhuma
 - Ação ativa: F0.A4 — Registrar o baseline de build e testes
-- Próxima microação: F0.A4.M4 — Executar a suíte de testes
+- Próxima microação: F0.A4.M5 — Compilar o frontend desktop `citra_qt`
 
 ## Estado técnico
 
@@ -83,7 +83,8 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 |---|---|---|
 | F0.A4.M1 | Auditoria do ambiente de build | `6febcbec5` |
 | F0.A4.M2 | Submodules e configure do baseline | `e8b96fe7b` |
-| F0.A4.M3 | Compilação do alvo `tests` | este commit |
+| F0.A4.M3 | Compilação do alvo `tests` | `2bd6ec31e` |
+| F0.A4.M4 | Execução da suíte de testes | este commit |
 
 ## Resultado da ação F0.A2
 
@@ -130,7 +131,7 @@ de testes existente e registrar limitações e comandos reproduzíveis.
 - [x] F0.A4.M1 — Auditar o ambiente e registrar o inventário.
 - [x] F0.A4.M2 — Inicializar dependências e configurar o build.
 - [x] F0.A4.M3 — Compilar o alvo `tests`.
-- [ ] F0.A4.M4 — Executar a suíte de testes.
+- [x] F0.A4.M4 — Executar a suíte de testes.
 - [ ] F0.A4.M5 — Compilar o frontend desktop `citra_qt`.
 - [ ] F0.A4.M6 — Documentar o baseline e concluir a ação.
 
@@ -182,6 +183,19 @@ de testes existente e registrar limitações e comandos reproduzíveis.
   baseline contorna isso com `-DCMAKE_CXX_FLAGS="-include climits"`, sem
   alterar o submodule.
 
+### Baseline de testes (M4)
+
+- `ctest --test-dir /home/henrique/epiphyllum-build -C Release
+  --output-on-failure`: 68 entradas, 63 aprovadas, 5 puladas e 0 falhas;
+  tempo real de 13,19 s.
+- Binário Catch2 direto (`bin/Release/tests`): 67 casos, 62 aprovados,
+  5 pulados e 1.102 asserções aprovadas.
+- A diferença entre 68 e 67 é a entrada agregada `tests` que o CTest
+  registra além dos 67 casos individuais.
+- As 5 entradas puladas são testes de áudio que exigem o firmware
+  `dspaudio.cdc`, ausente no ambiente: `audio_core/hle` (3),
+  `audio_core/lle` (1) e `merryhime_3ds_audio` (1).
+
 ## Alterações preexistentes do usuário
 
 - `AI-POLICY.md` está deletado no worktree antes do início da implementação.
@@ -226,22 +240,23 @@ de testes existente e registrar limitações e comandos reproduzíveis.
 
 ## Validações desta microação
 
-- A primeira tentativa de build parou em
-  `externals/teakra/src/processor.cpp`: com GCC 16, `jit_x64.h` usa
-  `CHAR_BIT` sem incluir `<climits>`.
-- O contorno adotado foi reconfigurar com
-  `-DCMAKE_CXX_FLAGS="-include climits"`, sem alterar o submodule nem o
-  código do projeto.
-- O rebuild completo terminou em
-  `[1555/1555] Linking CXX executable bin/Release/tests`.
-- O binário `bin/Release/tests` tem 55 MiB e `--list-tests` lista 134 casos.
+- `ctest --test-dir /home/henrique/epiphyllum-build -C Release
+  --output-on-failure` terminou com código 0:
+  `100% tests passed, 0 tests failed out of 68`.
+- As 5 entradas puladas foram identificadas: `DSP LLE vs HLE`,
+  `Verify SourceStatus::Status::last_buffer_id 1`,
+  `Verify SourceStatus::Status::last_buffer_id 2`, `DSP LLE Sanity` e
+  `AudioTest-BiquadFilter`; todas exigem `dspaudio.cdc`.
+- O binário direto resumiu `test cases: 67 | 62 passed | 5 skipped` e
+  `assertions: 1102 | 1102 passed`.
+- O tempo real da suíte foi de 13,19 s.
 - `git diff --check` foi executado sem encontrar erros.
 - O commit contém exclusivamente `.local_todo.md` e `STATE.md`.
 
 ## Pendências e riscos
 
-- A F0.A3 está concluída; a F0.A4 (baseline de build e testes) depende da
-  confirmação do desenvolvedor antes de iniciar.
+- A F0.A4 está em execução: M1–M4 concluídas; falta compilar o frontend
+  `citra_qt` (M5) e consolidar o baseline (M6).
 - A F0.A4 deve executar as validações disponíveis neste ambiente e registrar
   explicitamente o que depender de GPU ou de CI.
 - As traduções em `dist/languages/` não serão editadas manualmente; a
@@ -254,17 +269,20 @@ de testes existente e registrar limitações e comandos reproduzíveis.
 
 ## Ponto exato de parada
 
-A microação F0.A4.M3 foi concluída. A ação F0.A4 permanece em execução e
-segue automaticamente para F0.A4.M4, sem parada para confirmação.
+A microação F0.A4.M4 foi concluída. A ação F0.A4 permanece em execução e
+segue automaticamente para F0.A4.M5, sem parada para confirmação.
 
 ## Próxima microação
 
-**F0.A4.M4 — Executar a suíte de testes.**
+**F0.A4.M5 — Compilar o frontend desktop `citra_qt`.**
 
 Ao concluir essa microação:
 
-1. Executar `ctest --test-dir /home/henrique/epiphyllum-build -C Release
-   --output-on-failure` ou o binário `bin/Release/tests`.
-2. Registrar a contagem de casos aprovados, falhos e ignorados.
-3. Atualizar `.local_todo.md` e `STATE.md`, commitar e prosseguir para
-   F0.A4.M5.
+1. Reconfigurar o build para usar o Qt 6.11.2 do sistema (instalado via
+   `dnf`), removendo o prefixo do Qt 6.10.3 baixado por `aqt`.
+2. Executar `cmake --build /home/henrique/epiphyllum-build --target citra_qt
+   -j3`.
+3. Confirmar o binário gerado ou registrar a limitação com comando
+   reproduzível.
+4. Atualizar `.local_todo.md` e `STATE.md`, commitar e prosseguir para
+   F0.A4.M6.
