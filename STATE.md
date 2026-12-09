@@ -7,18 +7,18 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F0 — Governança, baseline e identidade documental
-- Ação: F0.A1 — Inicializar governança
-- Microação: F0.A1.M3 — Revisar e concluir a ação F0.A1
+- Ação: F0.A2 — Renomear a identidade documental para Epiphyllum Emulator
+- Microação: F0.A2.M1 — Atualizar `README.md`
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: microação e ação concluídas; aguardando confirmação do desenvolvedor
+- Situação: microação concluída; ação F0.A2 em execução; aguardando confirmação
 
 ## Progresso
 
-- Última microação concluída: F0.A1.M3
+- Última microação concluída: F0.A2.M1
 - Última ação concluída: F0.A1 — Inicializar governança
 - Última fase concluída e enviada: nenhuma
-- Próxima microação planejada: nenhuma; após confirmação, iniciar F0.A2
+- Próxima microação planejada: F0.A2.M2 — Atualizar documentação secundária
 
 ## Estado técnico
 
@@ -42,9 +42,9 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Arquivos de governança
 
 - `AGENTS.md`: criado em F0.A1.M1 e revisado em F0.A1.M3.
-- `STATE.md`: criado em F0.A1.M1 e atualizado em F0.A1.M2 e F0.A1.M3.
-- `.local_todo.md`: criado em F0.A1.M1 e atualizado em F0.A1.M2 e F0.A1.M3.
-- `TODO.md`: criado em F0.A1.M2, revisado e com F0.A1 marcada em F0.A1.M3.
+- `STATE.md`: criado em F0.A1.M1 e atualizado nas microações seguintes.
+- `.local_todo.md`: reescrito nesta ação para as microações de F0.A2.
+- `TODO.md`: F0.A1 concluída; F0.A2 ativa.
 
 ## Histórico da ação F0.A1
 
@@ -52,7 +52,46 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 |---|---|---|
 | F0.A1.M1 | Criação de `AGENTS.md`, `STATE.md` e `.local_todo.md` | `42f709b09` |
 | F0.A1.M2 | Criação de `TODO.md` com 6 fases e 29 ações | `dcfe98086` |
-| F0.A1.M3 | Revisão final e conclusão da ação | commit atual (`docs: finalize project governance bootstrap`) |
+| F0.A1.M3 | Revisão final e conclusão da ação | `3b062e68d` |
+
+## Ação em execução: F0.A2
+
+**Objetivo:** apresentar a documentação como Epiphyllum Emulator, preservando
+proveniência, atribuições legais e identificadores funcionais.
+
+### Progresso da ação
+
+- [x] F0.A2.M1 — README principal atualizado.
+- [ ] F0.A2.M2 — Documentação secundária.
+- [ ] F0.A2.M3 — Templates de contribuição.
+- [ ] F0.A2.M4 — Validação final e conclusão.
+
+### Arquivos que serão atualizados
+
+- `README.md`.
+- `tools/README.md`.
+- `dist/scripting/freecam/README.md`.
+- `.github/ISSUE_TEMPLATE/*.yml`.
+- `.github/PULL_REQUEST_TEMPLATE.md`, apenas na identidade do projeto.
+
+### Arquivos e elementos preservados
+
+- `dist/languages/*.ts` e `dist/languages/README.md`: traduções e integração
+  com o Transifex.
+- `LICENSE*`, `misc/licenses/` e cabeçalhos históricos de copyright.
+- Nomes de binários, pacotes Android, IDs Flatpak, arquivos `.desktop`,
+  scripts Python, workflows, alvos CMake e demais identificadores funcionais.
+- URLs de releases, wiki, badges, Transifex, Discord, Flathub e Play Store.
+- O link e a referência à AI Policy do Azahar no template de PR.
+
+### Decisão editorial
+
+- O README principal usará um título textual `Epiphyllum Emulator` em vez de
+  reapresentar o logo Azahar como identidade do projeto.
+- A linhagem será preservada com a frase de atribuição a Azahar e Citra.
+- O template de PR manterá a referência legal à AI Policy do Azahar porque o
+  arquivo local `AI-POLICY.md` está excluído por trabalho preexistente do
+  usuário.
 
 ## Alterações preexistentes do usuário
 
@@ -78,31 +117,28 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 9. Não serão usados subagentes sem autorização expressa do desenvolvedor.
 10. A migração de `filter_mode` preservará o comportamento atual:
     `false` → Nearest, `true` → Bilinear, ausente ou inválido → Bilinear.
+11. A renomeação documental preservará traduções, licenças, identificadores
+    funcionais, URLs externas e atribuições de proveniência.
 
 ## Validações desta microação
 
-- `git status --short --branch`: confirma apenas a exclusão preexistente de
-  `AI-POLICY.md` antes da revisão.
-- A sequência de ações F0–F5 foi conferida por comparação direta: 29 ações na
-  ordem esperada.
-- `grep -nE '\bM[0-9]+\b' TODO.md` não encontrou microações no roadmap.
-- Os caminhos citados em `AGENTS.md` foram verificados. O arquivo
-  `src/common/setting_keys.h` não existe no worktree porque é gerado no build.
+- `README.md` apresenta `# Epiphyllum Emulator` como título principal.
+- O conjunto de URLs do README foi comparado com `HEAD` e permaneceu
+  idêntico; nenhum link foi removido ou alterado.
+- As ocorrências restantes de Azahar no README estão limitadas à atribuição de
+  linhagem, ao logo de atribuição e a URLs/IDs funcionais preservados.
+- Identificadores como `azahar.AppImage`, `org.azahar_emu.Azahar` e o ID do
+  pacote Android permaneceram inalterados.
 - `git diff --check` foi executado sem encontrar erros.
-- A revisão ajustou concordâncias e terminologia em `AGENTS.md` e a regra de
-  fechamento de fase no `TODO.md`.
-- A microação não altera código executável e não exige build ou testes
-  automatizados.
-- O commit contém exclusivamente `AGENTS.md`, `TODO.md`, `STATE.md` e
-  `.local_todo.md`.
+- O commit contém exclusivamente `README.md`, `STATE.md` e `.local_todo.md`.
 
 ## Pendências e riscos
 
-- A ação F0.A1 está concluída; a próxima ação F0.A2 só pode começar após
-  confirmação explícita do desenvolvedor.
-- O README ainda usa a identidade Azahar; a renomeação documental será feita
-  em F0.A2.
-- A fase F0 permanece aberta com F0.A2, F0.A3 e F0.A4 pendentes.
+- O README principal foi atualizado; `tools/README.md`,
+  `dist/scripting/freecam/README.md` e os templates do GitHub ainda
+  apresentam a identidade Azahar.
+- As traduções em `dist/languages/` não serão editadas manualmente; a
+  identidade nelas permanece sob o fluxo do Transifex.
 - A exclusão preexistente de `AI-POLICY.md` deve continuar isolada dos commits.
 - A futura implementação de FSR precisa validar dimensões reais das surfaces
   aceleradas, compatibilidade GLES, barreiras Vulkan e tempo de vida dos
@@ -111,14 +147,22 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 ## Ponto exato de parada
 
-A microação F0.A1.M3 e a ação F0.A1 foram concluídas. O próximo passo, ainda
-não iniciado, é iniciar a ação F0.A2 após confirmação do desenvolvedor.
+A microação F0.A2.M1 foi concluída. A ação F0.A2 permanece em execução; o
+próximo passo, ainda não iniciado, é atualizar a documentação secundária em
+F0.A2.M2.
 
-## Próxima etapa
+## Próxima microação
 
-Não há microação pendente na ação F0.A1. Após a confirmação do desenvolvedor:
+**F0.A2.M2 — Atualizar a documentação secundária de desenvolvimento.**
 
-1. Reescrever `.local_todo.md` do zero para a ação
-   F0.A2 — Renomear a identidade documental para Epiphyllum Emulator.
-2. Registrar em `STATE.md` a ação F0.A2 e sua primeira microação.
-3. Iniciar F0.A2 somente após autorização explícita.
+Arquivos:
+
+- `tools/README.md`.
+- `dist/scripting/freecam/README.md`.
+
+Ao concluir essa microação:
+
+1. Atualizar a identidade textual para Epiphyllum Emulator.
+2. Preservar nomes de scripts, imagem Docker, comandos e identificadores
+   funcionais.
+3. Atualizar `STATE.md` e `.local_todo.md`, commitar e parar para confirmação.

@@ -1,4 +1,4 @@
-![Azahar Emulator](https://azahar-emu.org/resources/images/logo/azahar-name-and-logo.svg)
+# Epiphyllum Emulator
 
 ![Current Release](https://img.shields.io/github/v/release/azahar-emu/azahar?label=Current%20Release)
 ![Current Prerelease](https://img.shields.io/github/v/release/azahar-emu/azahar?include_prereleases&label=Current%20Prerelease)
@@ -8,17 +8,17 @@
 ![Flathub Downloads](https://img.shields.io/flathub/downloads/org.azahar_emu.Azahar?logo=flathub&label=Flathub%20Downloads)
 ![CI Build Status](https://github.com/azahar-emu/azahar/actions/workflows/build.yml/badge.svg)
 
-**Azahar** is a free and open-source high level Nintendo 3DS emulator for PC and mobile devices. Our goal is to give 3DS owners a place to enjoy their library of titles with improvements to the original hardware, such as higher resolutions, modern controllers or save states. The emulator also serves as a debugging hub for homebrew developers and as a research and preservation platform for the 3DS ecosystem.
+**Epiphyllum Emulator** is a free and open-source high level Nintendo 3DS emulator for PC and mobile devices. Our goal is to give 3DS owners a place to enjoy their library of titles with improvements to the original hardware, such as higher resolutions, modern controllers or save states. The emulator also serves as a debugging hub for homebrew developers and as a research and preservation platform for the 3DS ecosystem.
 
-The project continues the legacy of **Citra** and is actively developed by a community of contributors.
+The project continues the legacy of **Azahar** and **Citra** and is actively developed by a community of contributors.
 
-*Azahar is not affiliated with or endorsed by Nintendo.*
+*Epiphyllum Emulator is not affiliated with or endorsed by Nintendo.*
 
 # Installation
 
 ### Windows
 
-Azahar is available as both an installer and a zip archive.
+Epiphyllum Emulator is available as both an installer and a zip archive.
 
 Download the latest release in your preferred format from the [Releases](https://github.com/azahar-emu/azahar/releases) page.
 
@@ -39,11 +39,11 @@ Alternatively, if you wish to download a build specifically for your Mac, you ca
 
 ### Android
 
-There are two variants of Azahar available on Android, those being the Vanilla and Google Play builds.
+There are two variants of Epiphyllum Emulator available on Android, those being the Vanilla and Google Play builds.
 
 The Vanilla build is technically superior, as it uses an alternative method of file management which is faster, but isn't permitted on the Google Play store.
 
-For most users, we currently recommended downloading Azahar on Android via the Google Play Store for ease of accessibility:
+For most users, we currently recommended downloading Epiphyllum Emulator on Android via the Google Play Store for ease of accessibility:
 
 <a href='https://play.google.com/store/apps/details?id=io.github.lime3ds.android'><img width='180' alt='Get it on Google Play' src='https://raw.githubusercontent.com/pioug/google-play-badges/06ccd9252af1501613da2ca28eaffe31307a4e6d/svg/English.svg'/></a>
 
@@ -62,11 +62,11 @@ Keep in mind that you will not recieve automatic updates when installing via the
 
 ### Linux
 
-The recommended format for using Azahar on Linux is the Flatpak available on Flathub:
+The recommended format for using Epiphyllum Emulator on Linux is the Flatpak available on Flathub:
 
 <a href='https://flathub.org/apps/org.azahar_emu.Azahar'><img width='180' alt='Download on Flathub' src='https://dl.flathub.org/assets/badges/flathub-badge-en.png'/></a>
 
-Azahar is also available as an AppImage on the [Releases](https://github.com/azahar-emu/azahar/releases) page.
+Epiphyllum Emulator is also available as an AppImage on the [Releases](https://github.com/azahar-emu/azahar/releases) page.
 
 There are two variants of the AppImage available, those being `azahar.AppImage` and `azahar-wayland.AppImage`.
 
@@ -74,7 +74,7 @@ If you are unsure of which variant to use, we recommend using the default `azaha
 
 Unless you explicitly require native Wayland support (e.g. you are running a system with no Xwayland), the non-Wayland variant is recommended.
 
-The Flatpak build of Azahar also has native Wayland support disabled by default. If you require native Wayland support, it can be enabled using [Flatseal](https://flathub.org/en/apps/com.github.tchx84.Flatseal).
+The Flatpak build of Epiphyllum Emulator also has native Wayland support disabled by default. If you require native Wayland support, it can be enabled using [Flatseal](https://flathub.org/en/apps/com.github.tchx84.Flatseal).
 
 # Build instructions
 
@@ -107,7 +107,7 @@ Contributing compatibility data helps more accurately reflect the current capabi
 
 # Minimum requirements
 
-Below are the minimum requirements to run Azahar:
+Below are the minimum requirements to run Epiphyllum Emulator:
 
 ### Desktop
 
@@ -139,3 +139,10 @@ You can find these at https://github.com/azahar-emu/azahar/milestones.
 We have a community Discord server where you can chat about the project, keep up to date with the latest announcements, or coordinate emulator development.
 
 Join at https://discord.gg/4ZjMpAp3M6
+
+# Attribution
+
+Epiphyllum Emulator continues the legacy of the Azahar and Citra projects.
+The upstream Azahar logo is preserved for attribution:
+
+![Azahar Emulator](https://azahar-emu.org/resources/images/logo/azahar-name-and-logo.svg)
