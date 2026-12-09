@@ -3,7 +3,7 @@
 
 ---
 <!--
-If you are contributing to Azahar for the first time please
+If you are contributing to Epiphyllum Emulator for the first time please
 keep the block of text between `---` and write your 
 PR description below it. Do not write anything inside 
 or change this block of text!

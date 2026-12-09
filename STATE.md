@@ -8,17 +8,17 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 - Fase: F0 — Governança, baseline e identidade documental
 - Ação: F0.A2 — Renomear a identidade documental para Epiphyllum Emulator
-- Microação: F0.A2.M3 — Atualizar a documentação secundária
+- Microação: F0.A2.M4 — Atualizar os templates de contribuição
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: microação concluída; ação F0.A2 em execução; prosseguindo para M4
+- Situação: microação concluída; ação F0.A2 em execução; prosseguindo para M5
 
 ## Progresso
 
-- Última microação concluída: F0.A2.M3
+- Última microação concluída: F0.A2.M4
 - Última ação concluída: F0.A1 — Inicializar governança
 - Última fase concluída e enviada: nenhuma
-- Próxima microação planejada: F0.A2.M4 — Atualizar templates de contribuição
+- Próxima microação planejada: F0.A2.M5 — Validar e concluir a ação
 
 ## Estado técnico
 
@@ -65,7 +65,7 @@ proveniência, atribuições legais e identificadores funcionais.
 - [x] F0.A2.M1 — README principal atualizado.
 - [x] F0.A2.M2 — Workflow de parada atualizado no `AGENTS.md`.
 - [x] F0.A2.M3 — Documentação secundária atualizada.
-- [ ] F0.A2.M4 — Templates de contribuição.
+- [x] F0.A2.M4 — Templates de contribuição atualizados.
 - [ ] F0.A2.M5 — Validação final e conclusão.
 
 ### Arquivos que serão atualizados
@@ -127,20 +127,21 @@ proveniência, atribuições legais e identificadores funcionais.
 
 ## Validações desta microação
 
-- `tools/README.md` e `dist/scripting/freecam/README.md` apresentam
-  Epiphyllum Emulator na prosa.
-- As ocorrências restantes de Azahar nesses arquivos estão limitadas ao nome
-  do script `azahar_freecam.py` e à imagem Docker
-  `opensauce04/azahar-build-environment:latest`.
-- O comando `python azahar_freecam.py` permaneceu inalterado.
+- Os templates de issue e o template de PR apresentam Epiphyllum Emulator na
+  prosa e no nome do link de Discord.
+- O link e a referência legal à AI Policy do Azahar foram preservados em
+  `.github/PULL_REQUEST_TEMPLATE.md`.
+- A URL do Discord permaneceu inalterada.
+- Os quatro arquivos YAML de `.github/ISSUE_TEMPLATE/` foram carregados com
+  `yaml.safe_load` sem erros.
 - `git diff --check` foi executado sem encontrar erros.
-- O commit contém exclusivamente `tools/README.md`,
-  `dist/scripting/freecam/README.md`, `STATE.md` e `.local_todo.md`.
+- O commit contém exclusivamente os templates do GitHub, `STATE.md` e
+  `.local_todo.md`.
 
 ## Pendências e riscos
 
-- O README principal e a documentação secundária foram atualizados; os
-  templates do GitHub ainda apresentam a identidade Azahar.
+- O README principal, a documentação secundária e os templates do GitHub
+  foram atualizados; falta apenas a validação final de F0.A2.
 - As traduções em `dist/languages/` não serão editadas manualmente; a
   identidade nelas permanece sob o fluxo do Transifex.
 - A exclusão preexistente de `AI-POLICY.md` deve continuar isolada dos commits.
@@ -151,22 +152,19 @@ proveniência, atribuições legais e identificadores funcionais.
 
 ## Ponto exato de parada
 
-A microação F0.A2.M3 foi concluída. A ação F0.A2 permanece em execução e
-segue automaticamente para F0.A2.M4, sem parada para confirmação.
+A microação F0.A2.M4 foi concluída. A ação F0.A2 permanece em execução e
+segue automaticamente para F0.A2.M5, sem parada para confirmação.
 
 ## Próxima microação
 
-**F0.A2.M4 — Atualizar os templates de contribuição do GitHub.**
-
-Arquivos:
-
-- `.github/ISSUE_TEMPLATE/*.yml`.
-- `.github/PULL_REQUEST_TEMPLATE.md`.
+**F0.A2.M5 — Validar a renomeação documental e concluir a ação.**
 
 Ao concluir essa microação:
 
-1. Atualizar a identidade textual para Epiphyllum Emulator.
-2. Preservar o link e a referência legal à AI Policy do Azahar.
-3. Preservar URLs de Discord e demais integrações externas.
-4. Atualizar `STATE.md` e `.local_todo.md`, commitar e prosseguir para
-   F0.A2.M5.
+1. Inventariar as ocorrências restantes de Azahar na documentação e confirmar
+   que são apenas atribuição, proveniência, URLs, IDs ou nomes funcionais.
+2. Confirmar que nenhum link, tradução, licença ou identificador funcional
+   foi alterado.
+3. Marcar F0.A2 como concluída no `TODO.md`.
+4. Atualizar `STATE.md` e `.local_todo.md`, commitar e parar para confirmação
+   do desenvolvedor.
