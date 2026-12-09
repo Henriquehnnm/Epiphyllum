@@ -8,18 +8,18 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 - Fase: F0 — Governança, baseline e identidade documental
 - Ação: F0.A4 — Registrar o baseline de build e testes
-- Microação: F0.A4.M3 — Compilar o alvo `tests`
+- Microação: F0.A4.M4 — Executar a suíte de testes
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: M2 concluída; ação F0.A4 em execução; prosseguindo para M3
+- Situação: M3 concluída; ação F0.A4 em execução; prosseguindo para M4
 
 ## Progresso
 
-- Última microação concluída: F0.A4.M2
+- Última microação concluída: F0.A4.M3
 - Última ação concluída: F0.A3 — Documentar o pipeline de apresentação e filtros
 - Última fase concluída e enviada: nenhuma
 - Ação ativa: F0.A4 — Registrar o baseline de build e testes
-- Próxima microação: F0.A4.M3 — Compilar o alvo `tests`
+- Próxima microação: F0.A4.M4 — Executar a suíte de testes
 
 ## Estado técnico
 
@@ -82,7 +82,8 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 | Microação | Resultado | Commit |
 |---|---|---|
 | F0.A4.M1 | Auditoria do ambiente de build | `6febcbec5` |
-| F0.A4.M2 | Submodules e configure do baseline | este commit |
+| F0.A4.M2 | Submodules e configure do baseline | `e8b96fe7b` |
+| F0.A4.M3 | Compilação do alvo `tests` | este commit |
 
 ## Resultado da ação F0.A2
 
@@ -128,7 +129,7 @@ de testes existente e registrar limitações e comandos reproduzíveis.
 
 - [x] F0.A4.M1 — Auditar o ambiente e registrar o inventário.
 - [x] F0.A4.M2 — Inicializar dependências e configurar o build.
-- [ ] F0.A4.M3 — Compilar o alvo `tests`.
+- [x] F0.A4.M3 — Compilar o alvo `tests`.
 - [ ] F0.A4.M4 — Executar a suíte de testes.
 - [ ] F0.A4.M5 — Compilar o frontend desktop `citra_qt`.
 - [ ] F0.A4.M6 — Documentar o baseline e concluir a ação.
@@ -176,6 +177,10 @@ de testes existente e registrar limitações e comandos reproduzíveis.
 - `ENABLE_LTO=OFF` reduz memória e tempo de build sem alterar a semântica.
 - O configure foi concluído com `Release`, Qt, OpenGL, Vulkan e testes
   habilitados; os alvos `tests` e `citra_qt` existem.
+- O GCC 16 removeu includes transitivos usados pelo teakra
+  (`externals/teakra/src/jit_x64.h` usa `CHAR_BIT` sem `<climits>`); o
+  baseline contorna isso com `-DCMAKE_CXX_FLAGS="-include climits"`, sem
+  alterar o submodule.
 
 ## Alterações preexistentes do usuário
 
@@ -216,20 +221,20 @@ de testes existente e registrar limitações e comandos reproduzíveis.
     Qt6 no sistema e o caminho de download do projeto não cobre Linux.
 17. O baseline usa `ENABLE_LTO=OFF` para reduzir memória e tempo de build;
     isso não altera a semântica funcional.
+18. O baseline passa `-DCMAKE_CXX_FLAGS="-include climits"` para contornar o
+    `CHAR_BIT` ausente no teakra com GCC 16, sem modificar o submodule.
 
 ## Validações desta microação
 
-- `git submodule update --init --recursive` concluiu; `git submodule status`
-  não mostra mais entradas com `-`.
-- O Qt 6.10.3 foi instalado via `aqtinstall` em
-  `/home/henrique/epiphyllum-build/externals/qt/6.10.3/gcc_64`; o
-  `Qt6Config.cmake` foi confirmado.
-- O configure foi concluído sem erros; o cache confirma
-  `CMAKE_BUILD_TYPE=Release`, `ENABLE_FFMPEG=OFF`, `ENABLE_LTO=OFF`,
-  `ENABLE_QT=ON`, `ENABLE_VULKAN=ON`, `ENABLE_TESTS=ON` e `Qt6_DIR` apontando
-  para o prefixo baixado.
-- Os alvos Ninja `tests` e `citra_qt` foram confirmados.
-- O log `aqtinstall.log` gerado na raiz foi removido e não entrou no commit.
+- A primeira tentativa de build parou em
+  `externals/teakra/src/processor.cpp`: com GCC 16, `jit_x64.h` usa
+  `CHAR_BIT` sem incluir `<climits>`.
+- O contorno adotado foi reconfigurar com
+  `-DCMAKE_CXX_FLAGS="-include climits"`, sem alterar o submodule nem o
+  código do projeto.
+- O rebuild completo terminou em
+  `[1555/1555] Linking CXX executable bin/Release/tests`.
+- O binário `bin/Release/tests` tem 55 MiB e `--list-tests` lista 134 casos.
 - `git diff --check` foi executado sem encontrar erros.
 - O commit contém exclusivamente `.local_todo.md` e `STATE.md`.
 
@@ -249,17 +254,17 @@ de testes existente e registrar limitações e comandos reproduzíveis.
 
 ## Ponto exato de parada
 
-A microação F0.A4.M2 foi concluída. A ação F0.A4 permanece em execução e
-segue automaticamente para F0.A4.M3, sem parada para confirmação.
+A microação F0.A4.M3 foi concluída. A ação F0.A4 permanece em execução e
+segue automaticamente para F0.A4.M4, sem parada para confirmação.
 
 ## Próxima microação
 
-**F0.A4.M3 — Compilar o alvo `tests`.**
+**F0.A4.M4 — Executar a suíte de testes.**
 
 Ao concluir essa microação:
 
-1. Executar `cmake --build /home/henrique/epiphyllum-build --target tests
-   -j3`.
-2. Confirmar o binário em `bin/Release/tests` e registrar eventuais avisos.
+1. Executar `ctest --test-dir /home/henrique/epiphyllum-build -C Release
+   --output-on-failure` ou o binário `bin/Release/tests`.
+2. Registrar a contagem de casos aprovados, falhos e ignorados.
 3. Atualizar `.local_todo.md` e `STATE.md`, commitar e prosseguir para
-   F0.A4.M4.
+   F0.A4.M5.
