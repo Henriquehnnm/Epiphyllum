@@ -11,7 +11,7 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 - Microação: F1.A4.M2 — Atualizar libretro para usar os novos defaults (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: fase F1 concluída e validada; aguardando confirmação para push e início de F2
+- Situação: fase F1 concluída, validada e enviada; aguardando confirmação para iniciar F2
 
 ## Progresso
 
@@ -452,3 +452,16 @@ Após a confirmação do desenvolvedor:
 1. Reescrever `.local_todo.md` para a ação F1.A1 — Adicionar enum e settings
    do filtro de adaptação.
 2. Executar as microações da F1.A1.
+
+
+### Fase F1 concluída e enviada
+
+**Push realizado:** `git push origin master` (commit `854e0f567..c605ff300`)
+
+**Resumo das ações:**
+- F1.A1: Enum `WindowAdaptationFilter` (Nearest=0, Bilinear=1, Bicubic=2, Lanczos=3, Fsr1=4), chaves `window_adaptation_filter` e `fsr_sharpness` em `GenerateSettingKeys.cmake` e `Settings::values`, default Bilinear e 25, validação determinística.
+- F1.A2: Migração de `filter_mode` (false→Nearest, true→Bilinear, ausente→Bilinear) na leitura Qt (`Layout` group), preservação de `/use_global` e `/default`.
+- F1.A3: UI Qt com `QComboBox` (5 filtros) e `QSpinBox` (FSR sharpness 0–200%) em `ConfigureEnhancements`, suportando configuração global e por jogo via `SetColoredComboBox`/`SetColoredSpinBox` e `ApplyPerGameSetting`.
+- F1.A4: Android JNI lê novas chaves em grupo `Renderer`; `default_ini.h` documenta defaults; libretro define `window_adaptation_filter=Nearest` (compatível com `filter_mode=false` legado).
+
+**Validação:** `ctest` 75/75 (70 passed, 5 skipped), build desktop OK, sem falhas. Chave legada `filter_mode` preservada apenas para migração.
