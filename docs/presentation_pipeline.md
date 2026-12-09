@@ -145,3 +145,125 @@ seguinte equivalência:
   apresentação, sem uma segunda aplicação do filtro de adaptação.
 - Uma nova etapa gráfica deve ser registrada neste documento com sua posição
   na ordem canônica e seu critério de cache.
+
+## 5. Backend OpenGL
+
+Arquivos principais:
+
+- `src/video_core/renderer_opengl/renderer_opengl.cpp`.
+- `src/video_core/renderer_opengl/renderer_opengl.h`.
+- `src/video_core/renderer_opengl/gl_texture_mailbox.cpp`.
+- `src/video_core/renderer_opengl/frame_dumper_opengl.cpp`.
+- `src/video_core/renderer_opengl/post_processing_opengl.cpp`.
+- Shaders `opengl_present.frag`, `opengl_present_anaglyph.frag` e
+  `opengl_present_interlaced.frag`.
+
+### 5.1 Entrada do frame
+
+`RendererOpenGL::SwapBuffers` é a entrada da apresentação:
+
+1. Salva o `OpenGLState` corrente e aplica o estado do renderer.
+2. Chama `render_window.SetupFramebuffer()`.
+3. Chama `PrepareRendertarget()`.
+4. Chama `RenderScreenshot()`, quando há captura pendente.
+5. No caminho normal, chama `RenderToMailbox` para a janela principal e, se
+   aplicável, para a janela secundária.
+6. Quando o video dumping está ativo, chama `RenderToMailbox` com o layout e o
+   mailbox do frame dumper.
+7. Finaliza com `EndFrame()` e `rasterizer.TickFrame()`.
+
+No caminho libretro (`HAVE_LIBRETRO`), `SwapBuffers` chama `DrawScreens`
+diretamente no framebuffer padrão e depois `render_window.SwapBuffers()`, sem
+mailbox.
+
+### 5.2 Aquisição da surface
+
+`PrepareRendertarget` percorre as três entradas de `screen_infos` (topo
+esquerdo, topo direito e tela inferior). Quando dimensões ou formato mudam,
+`ConfigureFramebufferTexture` recria a textura de tela.
+
+`LoadFBToScreenInfo` tenta `rasterizer.AccelerateDisplay`. Se a surface não
+puder ser acelerada, ou se houver color fill, o framebuffer guest é enviado
+para a textura de tela com `glTexSubImage2D`. A surface acelerada é reutilizada
+enquanto formato e dimensões permanecerem válidos.
+
+### 5.3 Adaptação de janela e composição
+
+`DrawScreens` atualiza a cor de fundo e o shader de apresentação quando
+solicitado, define viewport e matriz ortográfica, e desenha as telas conforme
+o `render_3d_mode` do layout.
+
+`DrawTopScreen` e `DrawBottomScreen` escolhem a tela ou o olho correto para
+cada modo estéreo. O desenho final de cada retângulo acontece em
+`DrawSingleScreen` e `DrawSingleScreenStereo`. Essas funções selecionam o
+sampler de apresentação:
+
+```cpp
+const GLuint sampler = samplers[Settings::values.filter_mode.GetValue()].handle;
+```
+
+O índice `0` é nearest e o índice `1` é linear. O sampler é associado à unidade
+de textura e aplicado por `OpenGLState::Apply()`. Esse é o ponto atual da
+adaptação de janela no OpenGL: o filtro é aplicado por tela/olho durante a
+composição.
+
+`ReloadShader` monta o programa de apresentação. Para o modo anáglifo, usa
+`anaglyph_shader_name`; para os demais modos, usa `pp_shader_name`. O shader de
+pós-processamento é concatenado ao fragment shader de apresentação, portanto
+não existe um passe separado de pós-processamento no OpenGL atual.
+
+### 5.4 Destino e mailbox
+
+`RenderToMailbox` obtém um frame livre do `OGLTextureMailbox`, espera as fences
+de apresentação anteriores, recria o frame se o layout mudou e chama
+`DrawScreens` no FBO de renderização. Em seguida cria `render_fence`, executa
+`glFlush` e devolve o frame à fila de apresentação. Não há `glFinish` nem
+espera ociosa no caminho normal.
+
+O `OGLTextureMailbox` mantém uma swap chain de frames com filas de livres e de
+apresentação. O FBO de renderização e o FBO de apresentação compartilham o
+mesmo renderbuffer de cor. O frontend consome os frames pela thread de
+apresentação.
+
+### 5.5 Transporte final
+
+`RendererOpenGL::TryPresent` é executado pela thread de apresentação do
+frontend. Ele obtém o frame, espera `render_fence` e faz:
+
+```cpp
+glBlitFramebuffer(0, 0, frame->width, frame->height,
+                  0, 0, layout.width, layout.height,
+                  GL_COLOR_BUFFER_BIT, GL_LINEAR);
+```
+
+Em seguida cria `present_fence` e executa `glFlush`. Esse blit usa `GL_LINEAR`
+de forma independente de `filter_mode`. Quando as dimensões do frame e da
+janela diferem, ele escala a composição já pronta; essa é uma segunda
+filtragem no transporte final. A implementação futura deve remover essa
+segunda aplicação do filtro de adaptação, deixando o transporte apenas copiar
+ou apresentar a composição final.
+
+### 5.6 Captura e video dumping
+
+`RenderScreenshot` cria um FBO temporário com renderbuffer `GL_RGB8` nas
+dimensões do layout solicitado, chama `DrawScreens(layout, false)`, lê os
+pixels com `glReadPixels` e dispara o callback. A captura reutiliza os mesmos
+samplers e, portanto, a mesma composição filtrada da apresentação.
+
+O video dumping usa `FrameDumperOpenGL` com um contexto compartilhado e um
+`OGLVideoDumpingMailbox`. Durante `SwapBuffers`, a composição filtrada é
+renderizada novamente no mailbox do dumper com `RenderToMailbox(...,
+flipped=true)`. A `PresentLoop` espera a fence de renderização, lê os pixels
+para um PBO e entrega o frame ao `VideoDumper`. O mailbox de dumping preserva
+todos os frames, diferentemente do mailbox de apresentação.
+
+### 5.7 Pontos de integração
+
+- Substituir a seleção `samplers[filter_mode]` em `DrawSingleScreen` e
+  `DrawSingleScreenStereo` pela seleção do futuro `WindowAdaptationFilter`.
+- Manter a aplicação do filtro por tela/olho antes da composição final.
+- Reutilizar programas, samplers e destinos intermediários; não compilar
+  shaders nem alocar recursos por frame.
+- Preservar `OpenGLState`, as fences e o mailbox existentes.
+- Não aplicar o filtro de adaptação em `TryPresent`; o blit final deve apenas
+  transportar a composição.

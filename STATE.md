@@ -8,18 +8,18 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 - Fase: F0 — Governança, baseline e identidade documental
 - Ação: F0.A3 — Documentar o pipeline de apresentação e filtros
-- Microação: F0.A3.M2 — Documentar o backend OpenGL
+- Microação: F0.A3.M3 — Documentar o backend Vulkan
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: M1 concluída; ação F0.A3 em execução; prosseguindo para M2
+- Situação: M2 concluída; ação F0.A3 em execução; prosseguindo para M3
 
 ## Progresso
 
-- Última microação concluída: F0.A3.M1
+- Última microação concluída: F0.A3.M2
 - Última ação concluída: F0.A2 — Renomear a identidade documental
 - Última fase concluída e enviada: nenhuma
 - Ação ativa: F0.A3 — Documentar o pipeline de apresentação e filtros
-- Próxima microação: F0.A3.M2 — Documentar o backend OpenGL
+- Próxima microação: F0.A3.M3 — Documentar o backend Vulkan
 
 ## Estado técnico
 
@@ -67,6 +67,13 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 | F0.A2.M4 | Templates de contribuição do GitHub | `a2d34d79e` |
 | F0.A2.M5 | Validação final e conclusão da ação | `4f07f0fb4` |
 
+## Histórico da ação F0.A3
+
+| Microação | Resultado | Commit |
+|---|---|---|
+| F0.A3.M1 | Visão geral e taxonomia dos filtros | `2440e9427` |
+| F0.A3.M2 | Caminho OpenGL | este commit |
+
 ## Resultado da ação F0.A2
 
 - README, documentação secundária e templates do GitHub apresentam
@@ -94,7 +101,7 @@ as etapas de filtragem, preparando a implementação de F2 e F3 sem ambiguidade.
 ### Microações
 
 - [x] F0.A3.M1 — Visão geral e taxonomia dos filtros.
-- [ ] F0.A3.M2 — Backend OpenGL.
+- [x] F0.A3.M2 — Backend OpenGL documentado.
 - [ ] F0.A3.M3 — Backend Vulkan.
 - [ ] F0.A3.M4 — Backend software, captura e transporte final.
 - [ ] F0.A3.M5 — Validação final e conclusão da ação.
@@ -132,22 +139,26 @@ as etapas de filtragem, preparando a implementação de F2 e F3 sem ambiguidade.
 
 ## Validações desta microação
 
-- `docs/presentation_pipeline.md` criado com terminologia, ordem canônica,
-  taxonomia das etapas de filtragem e tabela de configurações.
-- As referências a `TextureFilter`, `TextureSampling`, `filter_mode`,
-  `pp_shader_name`, `anaglyph_shader_name`, `Layout::FramebufferLayout` e ao
-  diretório `src/video_core/host_shaders/texture_filtering/` foram confirmadas
+- A seção OpenGL documenta `SwapBuffers`, `PrepareRendertarget`,
+  `RenderScreenshot`, `RenderToMailbox`, `DrawScreens`, `DrawSingleScreen`,
+  `DrawSingleScreenStereo`, `ReloadShader` e `TryPresent`.
+- As funções `ConfigureFramebufferTexture`, `LoadFBToScreenInfo`,
+  `DrawTopScreen` e `DrawBottomScreen`, a classe `FrameDumperOpenGL`, o
+  `OGLVideoDumpingMailbox` e `EmuWindow::SetupFramebuffer` foram confirmados
   no código.
-- A seção de migração registra `false` → Nearest, `true` → Bilinear e
-  ausente/inválido → Bilinear.
+- O documento registra que `samplers[filter_mode]` aplica a adaptação na
+  composição e que `TryPresent` usa `glBlitFramebuffer` com `GL_LINEAR` no
+  transporte final.
+- O documento registra que o pós-processamento OpenGL é concatenado ao
+  fragment shader de apresentação, sem passe separado.
 - `git diff --check` foi executado sem encontrar erros.
-- O commit contém exclusivamente o novo documento, `STATE.md` e
-  `.local_todo.md`.
+- O commit contém exclusivamente o documento, `STATE.md` e `.local_todo.md`.
 
 ## Pendências e riscos
 
-- `docs/presentation_pipeline.md` contém a visão geral; as seções específicas
-  de OpenGL, Vulkan e software ainda serão adicionadas.
+- `docs/presentation_pipeline.md` contém a visão geral e o backend OpenGL; as
+  seções de Vulkan, software, captura e transporte final ainda serão
+  adicionadas.
 - As traduções em `dist/languages/` não serão editadas manualmente; a
   identidade nelas permanece sob o fluxo do Transifex.
 - A exclusão preexistente de `AI-POLICY.md` deve continuar isolada dos commits.
@@ -158,19 +169,20 @@ as etapas de filtragem, preparando a implementação de F2 e F3 sem ambiguidade.
 
 ## Ponto exato de parada
 
-A microação F0.A3.M1 foi concluída. A ação F0.A3 permanece em execução e
-segue automaticamente para F0.A3.M2, sem parada para confirmação.
+A microação F0.A3.M2 foi concluída. A ação F0.A3 permanece em execução e
+segue automaticamente para F0.A3.M3, sem parada para confirmação.
 
 ## Próxima microação
 
-**F0.A3.M2 — Documentar o backend OpenGL.**
+**F0.A3.M3 — Documentar o backend Vulkan.**
 
 Ao concluir essa microação:
 
-1. Adicionar ao documento a ordem de `RendererOpenGL::SwapBuffers`,
-   `PrepareRendertarget`, `RenderScreenshot`, `RenderToMailbox`, `DrawScreens`,
-   `DrawSingleScreen`, `ReloadShader` e `TryPresent`.
-2. Registrar o mailbox, o frame dumper, o filtro aplicado na composição e o
-   blit linear do transporte final.
-3. Atualizar `STATE.md` e `.local_todo.md`, commitar e prosseguir para
-   F0.A3.M3.
+1. Adicionar ao documento a ordem de `RendererVulkan::SwapBuffers`,
+   `PrepareRendertarget`, `PrepareDraw`, `DrawScreens` e `RenderToWindow`.
+2. Registrar os samplers de apresentação, o `PresentWindow`, o `Scheduler`,
+   as frames em voo e o blit final que hoje reaplica `filter_mode`.
+3. Registrar o caminho de screenshot e a ausência de video dumping e de
+   pós-processamento customizado no Vulkan.
+4. Atualizar `STATE.md` e `.local_todo.md`, commitar e prosseguir para
+   F0.A3.M4.
