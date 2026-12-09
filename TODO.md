@@ -22,6 +22,9 @@ microações da ação ativa pertencem exclusivamente a `.local_todo.md`.
 renomear apenas a documentação para Epiphyllum Emulator e documentar a
 arquitetura gráfica antes de alterar código funcional.
 
+**Estado da fase:** concluída e enviada em 2026-12-09
+(`56bf53da3..58eb8023e`).
+
 - [x] **F0.A1 — Inicializar governança do projeto**
   - Criar `AGENTS.md`, `TODO.md`, `.local_todo.md` e `STATE.md`.
   - Definir hierarquia Fases → Ações → Microações, regras de commit e push.
@@ -208,4 +211,5 @@ executar a validação final e preparar o fechamento da fase.
 | F0.A2 | Concluída | Identidade documental renomeada; histórico em STATE.md |
 | F0.A3 | Concluída | Pipeline de apresentação documentado; histórico em STATE.md |
 | F0.A4 | Concluída | Baseline de build e testes registrado; histórico em STATE.md |
+| F0 (fase) | Concluída e enviada | Push `56bf53da3..58eb8023e`; detalhes em STATE.md |
 | F1–F5 | Pendentes | Aguardando execução sequencial |

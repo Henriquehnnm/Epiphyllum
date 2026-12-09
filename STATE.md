@@ -6,18 +6,19 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 ## Posição atual
 
-- Fase: F0 — Governança, baseline e identidade documental
+- Fase: F0 — Governança, baseline e identidade documental (concluída)
 - Ação: F0.A4 — Registrar o baseline de build e testes (concluída)
-- Microação: F0.A4.M6 — Documentar o baseline e concluir a ação
+- Microação: F0.A4.M6 — Documentar o baseline e concluir a ação (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: F0.A4 concluída; aguardando confirmação para iniciar F1.A1
+- Situação: fase F0 concluída e enviada; aguardando confirmação para iniciar F1.A1
 
 ## Progresso
 
 - Última microação concluída: F0.A4.M6
 - Última ação concluída: F0.A4 — Registrar o baseline de build e testes
-- Última fase concluída e enviada: nenhuma
+- Última fase concluída e enviada: F0 — Governança, baseline e identidade
+  documental
 - Ação ativa: nenhuma
 - Próxima ação: F1.A1 — Adicionar enum e settings do filtro de adaptação
   (requer confirmação do desenvolvedor)
@@ -87,7 +88,7 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 | F0.A4.M3 | Compilação do alvo `tests` | `2bd6ec31e` |
 | F0.A4.M4 | Execução da suíte de testes | `eed23583d` |
 | F0.A4.M5 | Compilação do frontend desktop | `92eb366d2` |
-| F0.A4.M6 | Consolidação e conclusão da ação | este commit |
+| F0.A4.M6 | Consolidação e conclusão da ação | `58eb8023e` |
 
 ## Resultado da ação F0.A2
 
@@ -276,6 +277,24 @@ ctest --test-dir /home/henrique/epiphyllum-build -C Release \
 - O Qt 6.10.3 baixado via `aqtinstall` permanece no diretório de build, mas
   não é usado.
 
+## Fechamento da fase F0
+
+**Data:** 2026-12-09
+
+- Todas as ações F0.A1–F0.A4 estão concluídas e marcadas no `TODO.md`.
+- Validações de fechamento: `ctest` com 68 entradas, 63 aprovadas, 5 puladas
+  e 0 falhas (12,66 s); `bin/Release/azahar` presente; todas as microações
+  de F0.A4 marcadas; `git diff --check` sem erros.
+- Worktree: apenas a exclusão preexistente de `AI-POLICY.md`, isolada dos
+  commits.
+- Upstream configurado: `origin` →
+  `https://github.com/Henriquehnnm/Epiphyllum.git`; `upstream` →
+  `https://github.com/azahar-emu/azahar.git`.
+- Push sem `--force`: `master` → `origin/master`,
+  `56bf53da3..58eb8023e`, concluído com sucesso.
+- Os 19 commits locais da fase foram enviados; o commit deste registro é
+  enviado na sequência, ainda no mesmo fechamento de fase.
+
 ## Alterações preexistentes do usuário
 
 - `AI-POLICY.md` está deletado no worktree antes do início da implementação.
@@ -318,22 +337,25 @@ ctest --test-dir /home/henrique/epiphyllum-build -C Release \
 18. O baseline passa `-DCMAKE_CXX_FLAGS="-include climits"` para contornar o
     `CHAR_BIT` ausente no teakra com GCC 16, sem modificar o submodule.
 
-## Validações desta microação
+## Validações do fechamento da fase F0
 
-- O baseline reproduzível foi consolidado em `STATE.md` com pré-requisitos,
-  configuração, compilação, testes, resultados e limitações.
-- O `TODO.md` marca a F0.A4 como concluída e o histórico de conclusão
-  registra F0.A3 e F0.A4.
-- O `STATE.md` registra a F0.A4 como concluída e o ponto de parada antes de
-  F1.A1.
+- `ctest` confirmou 68 entradas, 63 aprovadas, 5 puladas e 0 falhas em
+  12,66 s.
+- O executável `bin/Release/azahar` está presente.
+- As 4 ações F0 estão marcadas no `TODO.md` e as 6 microações de F0.A4 estão
+  marcadas em `.local_todo.md`.
+- O worktree contém apenas a exclusão preexistente de `AI-POLICY.md`, isolada
+  dos commits.
 - `git diff --check` foi executado sem encontrar erros.
-- O commit contém exclusivamente `.local_todo.md`, `STATE.md` e `TODO.md`.
+- O push de `master` para `origin/master` foi concluído sem `--force`
+  (`56bf53da3..58eb8023e`).
+- Este commit de registro contém exclusivamente `STATE.md` e `TODO.md` e é
+  enviado na sequência, no mesmo fechamento de fase.
 
 ## Pendências e riscos
 
-- A F0.A4 está concluída; a fase F0 tem todas as ações concluídas.
-- A F1.A1 depende da confirmação do desenvolvedor e do fechamento da fase F0
-  (validação final, push e registro).
+- A fase F0 está concluída e enviada; a F1.A1 aguarda confirmação do
+  desenvolvedor.
 - Limitações do baseline: `ENABLE_FFMPEG=OFF` deixa o video dumping fora da
   validação; 5 testes de áudio são pulados por falta de `dspaudio.cdc`; não
   houve validação visual nem medição de GPU.
@@ -347,17 +369,13 @@ ctest --test-dir /home/henrique/epiphyllum-build -C Release \
 
 ## Ponto exato de parada
 
-A microação F0.A4.M6 foi concluída e a ação F0.A4 está concluída. A fase F0
-tem todas as ações concluídas. A execução está parada para confirmação do
-desenvolvedor antes do fechamento da fase F0 e do início da F1.A1.
+A fase F0 foi concluída, enviada para `origin/master` e registrada. A execução
+está parada para confirmação do desenvolvedor antes de iniciar a F1.A1.
 
 ## Próximo passo
 
 Após a confirmação do desenvolvedor:
 
-1. Executar as validações de fechamento da fase F0.
-2. Confirmar o estado do worktree e o upstream `origin/master`.
-3. Fazer push do branch `master` sem `--force` e registrar o resultado em
-   `STATE.md`.
-4. Reescrever `.local_todo.md` para a ação F1.A1 — Adicionar enum e settings
+1. Reescrever `.local_todo.md` para a ação F1.A1 — Adicionar enum e settings
    do filtro de adaptação.
+2. Executar as microações da F1.A1.
