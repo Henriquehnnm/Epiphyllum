@@ -51,6 +51,7 @@ private:
     void ReadUtilityValues();
     void ReadWebServiceValues();
     void ReadVideoDumpingValues();
+    void ReadWindowAdaptationFilter();
 
     void SaveValues();
     void SaveAudioValues();

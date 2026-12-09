@@ -8,7 +8,7 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 - Fase: F1 — Modelo de configuração e opções de filtro (ativa)
 - Ação: F1.A2 — Implementar migração e compatibilidade de configuração (ativa)
-- Microação: F1.A2.M2 — Migrar a leitura e a escrita no Qt (em execução)
+- Microação: F1.A2.M2 — Migrar a leitura e a escrita no Qt (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
 - Situação: o desenvolvedor autorizou executar toda a F1 sem paradas entre as
@@ -16,7 +16,7 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 ## Progresso
 
-- Última microação concluída: F1.A2.M1
+- Última microação concluída: F1.A2.M2
 - Última ação concluída: F1.A1 — Adicionar enum e settings do filtro de
   adaptação
 - Última fase concluída e enviada: F0 — Governança, baseline e identidade
@@ -97,7 +97,9 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 |---|---|---|
 | F1.A1.M1 | Enum `WindowAdaptationFilter`, helpers e testes | `12ef219ef` |
 | F1.A1.M2 | Chaves, valores persistentes, log e documentação | `fbea0524b` |
-| F1.A1.M3 | Validação completa e conclusão da ação | pendente no registro |
+| F1.A1.M3 | Validação completa e conclusão da ação | `5a5db5f32` |
+| F1.A2.M1 | Helper de migração `filter_mode` e testes | `607f22dd3` |
+| F1.A2.M2 | Leitura/escrita Qt com migração de `filter_mode` | pendente no registro |
 
 ### Validações da F1.A1.M1
 

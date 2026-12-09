@@ -555,6 +555,10 @@ void QtConfig::ReadLayoutValues() {
     ReadGlobalSetting(Settings::values.factor_3d);
     ReadGlobalSetting(Settings::values.swap_eyes_3d);
     ReadGlobalSetting(Settings::values.filter_mode);
+    // New window adaptation filter and FSR sharpness (persisted in Layout group,
+    // next to the legacy filter_mode).
+    ReadGlobalSetting(Settings::values.window_adaptation_filter);
+    ReadGlobalSetting(Settings::values.fsr_sharpness);
     ReadGlobalSetting(Settings::values.pp_shader_name);
     ReadGlobalSetting(Settings::values.anaglyph_shader_name);
     ReadGlobalSetting(Settings::values.layout_option);
@@ -594,6 +598,15 @@ void QtConfig::ReadLayoutValues() {
     }
 
     qt_config->endGroup();
+
+    // Migration: if window_adaptation_filter was not explicitly overridden by a
+    // per-game configuration (i.e., it's using the global default), derive its
+    // value from the legacy filter_mode boolean. This preserves the exact
+    // visual behavior: false -> Nearest, true (or missing) -> Bilinear.
+    if (Settings::values.window_adaptation_filter.UsingGlobal()) {
+        Settings::values.window_adaptation_filter.SetValue(
+            Settings::MigrateFilterMode(Settings::values.filter_mode.GetValue()));
+    }
 }
 
 void QtConfig::ReadMiscellaneousValues() {
@@ -1155,6 +1168,9 @@ void QtConfig::SaveLayoutValues() {
     WriteGlobalSetting(Settings::values.factor_3d);
     WriteGlobalSetting(Settings::values.swap_eyes_3d);
     WriteGlobalSetting(Settings::values.filter_mode);
+    // New window adaptation filter and FSR sharpness (persisted in Layout group).
+    WriteGlobalSetting(Settings::values.window_adaptation_filter);
+    WriteGlobalSetting(Settings::values.fsr_sharpness);
     WriteGlobalSetting(Settings::values.pp_shader_name);
     WriteGlobalSetting(Settings::values.anaglyph_shader_name);
     WriteGlobalSetting(Settings::values.layout_option);
