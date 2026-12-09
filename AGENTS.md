@@ -42,9 +42,9 @@ microações de ações anteriores.
 - `.local_todo.md` deve ser reescrito do zero ao iniciar outra ação.
 - O histórico das microações concluídas permanece no histórico do Git e é
   resumido em `STATE.md`.
-- Não se implemente uma ação diferente da que está marcada como ativa sem
+- Não implemente uma ação diferente da que está marcada como ativa sem
   decisão explícita do desenvolvedor.
-- Não se avance automaticamente para a próxima microação.
+- Não avance automaticamente para a próxima microação.
 
 ## 3. Workflow obrigatório de execução
 
@@ -140,7 +140,7 @@ desenvolvedor.
 
 ## 5. Convenções de código
 
-- Use C++20 e o estilo idiomático já presente no arquivo e na classe vizinhos.
+- Use C++20 e o estilo idiomático já presente nos arquivos e classes vizinhos.
 - Execute `clang-format` para arquivos C++ e o verificador Kotlin do projeto
   para arquivos Kotlin.
 - Preserve include guards, ordem de includes e namespaces dos arquivos vizinhos.
@@ -191,8 +191,8 @@ desenvolvedor.
 - Não usar `glFinish`, `vkQueueWaitIdle`, `device.waitIdle` ou espera
   equivalente no caminho normal de apresentação.
 - Preservar o mailbox OpenGL, o `Scheduler` Vulkan e a apresentação assíncrona.
-- Em Vulkan, respectar o lifetime dos frames em voo, os layouts de imagem e
-  as barreiras de sincronização.
+- Em Vulkan, respeitar o tempo de vida dos frames em voo, os layouts de imagem
+  e as barreiras de sincronização.
 - Evitar feedback loop entre uma imagem sampled e a mesma imagem color
   attachment.
 - Filtros e passes intermediários devem ter cache por destino e dimensões,
@@ -212,7 +212,7 @@ desenvolvedor.
 - Quando a CI não puder executar uma validação dependente de GPU, registre a
   limitação e forneça passos reproduzíveis em `STATE.md`.
 - Registre em `STATE.md` os comandos executados e o resultado das validações.
-- Não declare uma feature concluída apenas porque compilou.
+- Não declare uma funcionalidade concluída apenas porque compilou.
 
 ## 9. Commits, branches e push
 
@@ -228,7 +228,7 @@ desenvolvedor.
 
 ## 10. Trabalhos preexistentes do usuário
 
-- Trate alterações do worktree não produzidas pela microação atual como
+- Tratar alterações do worktree não produzidas pela microação atual como
   trabalho do usuário.
 - Não restaure, descarte, sobrescreva, reformate ou commite alterações
   preexistentes sem autorização explícita.

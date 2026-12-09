@@ -11,10 +11,10 @@ microações da ação ativa pertencem exclusivamente a `.local_todo.md`.
 - Cada ação ativa tem suas microações atômicas registradas em
   `.local_todo.md`.
 - Uma ação é marcada como concluída somente após sua validação completa.
-- Uma fase é marcada como concluída somente após o push e o registro em
-  `STATE.md`.
-- Este arquivo não deve conter microações nem decisões de implementação
-  detalhadas; essas informações pertencem a `.local_todo.md` e `STATE.md`.
+- O fechamento de uma fase exige push e registro em `STATE.md`, conforme
+  `AGENTS.md`.
+- Este arquivo não deve conter microações nem listas de execução. Os detalhes
+  de execução pertencem a `.local_todo.md`; as decisões, a `STATE.md`.
 
 ## F0 — Governança, baseline e identidade documental
 
@@ -22,7 +22,7 @@ microações da ação ativa pertencem exclusivamente a `.local_todo.md`.
 renomear apenas a documentação para Epiphyllum Emulator e documentar a
 arquitetura gráfica antes de alterar código funcional.
 
-- [ ] **F0.A1 — Inicializar governança do projeto**
+- [x] **F0.A1 — Inicializar governança do projeto**
   - Criar `AGENTS.md`, `TODO.md`, `.local_todo.md` e `STATE.md`.
   - Definir hierarquia Fases → Ações → Microações, regras de commit e push.
   - Validar consistência dos documentos e isolar alterações preexistentes.
@@ -53,7 +53,7 @@ pipeline gráfico.
   - Introduzir `WindowAdaptationFilter` com Nearest, Bilinear, Bicubic,
     Lanczos e Fsr1.
   - Adicionar `window_adaptation_filter` e `fsr_sharpness` em
-    `Settings::values` e nas chaves geradas.
+    `CMakeModules/GenerateSettingKeys.cmake` e em `Settings::values`.
   - Definir Bilinear como default e validação determinística de valores.
 
 - [ ] **F1.A2 — Implementar migração e compatibilidade de configuração**
@@ -204,5 +204,5 @@ executar a validação final e preparar o fechamento da fase.
 
 | Item | Estado | Commit/observação |
 |---|---|---|
-| F0.A1 | Em execução | Documentos de governança em criação |
+| F0.A1 | Concluída | Governança inicial validada; histórico em STATE.md |
 | Demais ações | Pendentes | Aguardando execução sequencial |
