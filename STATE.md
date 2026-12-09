@@ -8,18 +8,18 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 - Fase: F0 — Governança, baseline e identidade documental
 - Ação: F0.A4 — Registrar o baseline de build e testes
-- Microação: F0.A4.M5 — Compilar o frontend desktop `citra_qt`
+- Microação: F0.A4.M6 — Documentar o baseline e concluir a ação
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: M4 concluída; ação F0.A4 em execução; prosseguindo para M5
+- Situação: M5 concluída; ação F0.A4 em execução; prosseguindo para M6
 
 ## Progresso
 
-- Última microação concluída: F0.A4.M4
+- Última microação concluída: F0.A4.M5
 - Última ação concluída: F0.A3 — Documentar o pipeline de apresentação e filtros
 - Última fase concluída e enviada: nenhuma
 - Ação ativa: F0.A4 — Registrar o baseline de build e testes
-- Próxima microação: F0.A4.M5 — Compilar o frontend desktop `citra_qt`
+- Próxima microação: F0.A4.M6 — Documentar o baseline e concluir a ação
 
 ## Estado técnico
 
@@ -84,7 +84,8 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 | F0.A4.M1 | Auditoria do ambiente de build | `6febcbec5` |
 | F0.A4.M2 | Submodules e configure do baseline | `e8b96fe7b` |
 | F0.A4.M3 | Compilação do alvo `tests` | `2bd6ec31e` |
-| F0.A4.M4 | Execução da suíte de testes | este commit |
+| F0.A4.M4 | Execução da suíte de testes | `eed23583d` |
+| F0.A4.M5 | Compilação do frontend desktop | este commit |
 
 ## Resultado da ação F0.A2
 
@@ -132,7 +133,7 @@ de testes existente e registrar limitações e comandos reproduzíveis.
 - [x] F0.A4.M2 — Inicializar dependências e configurar o build.
 - [x] F0.A4.M3 — Compilar o alvo `tests`.
 - [x] F0.A4.M4 — Executar a suíte de testes.
-- [ ] F0.A4.M5 — Compilar o frontend desktop `citra_qt`.
+- [x] F0.A4.M5 — Compilar o frontend desktop `citra_qt`.
 - [ ] F0.A4.M6 — Documentar o baseline e concluir a ação.
 
 ### Auditoria do ambiente (M1)
@@ -167,10 +168,11 @@ de testes existente e registrar limitações e comandos reproduzíveis.
 ### Consequências para o baseline
 
 - Os submodules precisam ser inicializados antes do configure.
-- O Qt 6.10.3 é baixado manualmente via `aqtinstall` (`linux_gcc_64`) e
-  apontado por `CMAKE_PREFIX_PATH`; o caminho de download do projeto para
-  Linux é desativado por `USE_SYSTEM_QT` e usa um nome de arquitetura que o
-  aqt atual não aceita.
+- O frontend usa o Qt 6.11.2 do sistema, instalado via `dnf`
+  (`qt6-qtbase-devel`, `qt6-qtbase-private-devel`,
+  `qt6-qtmultimedia-devel`, `qt6-qttools-devel`). O Qt 6.10.3 baixado via
+  `aqtinstall` foi descartado porque exige ICU 73 e o Fedora fornece ICU 78;
+  no Linux o projeto força `USE_SYSTEM_QT`.
 - O build fica em `/home/henrique/epiphyllum-build`, fora do worktree,
   porque o `+` de `C++` no caminho quebra a regex do CMake do OpenAL Soft.
 - `ENABLE_FFMPEG=OFF` evita a exigência de FFmpeg 7.x; video dumping por
@@ -195,6 +197,20 @@ de testes existente e registrar limitações e comandos reproduzíveis.
 - As 5 entradas puladas são testes de áudio que exigem o firmware
   `dspaudio.cdc`, ausente no ambiente: `audio_core/hle` (3),
   `audio_core/lle` (1) e `merryhime_3ds_audio` (1).
+
+### Baseline do frontend (M5)
+
+- O `CMAKE_PREFIX_PATH` foi esvaziado e as entradas `Qt6*` do cache foram
+  removidas; o configure resolveu `Qt6_DIR=/usr/lib64/cmake/Qt6`
+  (Qt 6.11.2).
+- O alvo `citra_qt` compilou até `[123/123] Linking CXX static library
+  src/citra_qt/libcitra_qt.a`.
+- O alvo `citra_meta` compilou e linkou até
+  `[9/9] Linking CXX executable bin/Release/azahar`.
+- O executável `bin/Release/azahar` tem 62 MiB e `ldd` não reporta
+  bibliotecas ausentes.
+- `QT_QPA_PLATFORM=offscreen azahar --version` imprime `Azahar eed2358`, e
+  `--help` lista as opções, confirmando o carregamento do Qt 6.11.2.
 
 ## Alterações preexistentes do usuário
 
@@ -230,9 +246,9 @@ de testes existente e registrar limitações e comandos reproduzíveis.
     porque o `+` de `C++` no caminho quebra a regex do CMake do OpenAL Soft.
 15. O baseline configura `ENABLE_FFMPEG=OFF` porque o FFmpeg do sistema é 9.x
     e o projeto exige 7.x; o video dumping por FFmpeg fica fora do baseline.
-16. O Qt 6.10.3 é obtido manualmente via `aqtinstall` (`linux_gcc_64`) e
-    apontado por `CMAKE_PREFIX_PATH`, pois não há pacotes de desenvolvimento
-    Qt6 no sistema e o caminho de download do projeto não cobre Linux.
+16. O frontend usa o Qt 6.11.2 do sistema, instalado via `dnf`, porque o Qt
+    6.10.3 baixado via `aqtinstall` exige ICU 73 e o Fedora fornece ICU 78;
+    no Linux o projeto força `USE_SYSTEM_QT`.
 17. O baseline usa `ENABLE_LTO=OFF` para reduzir memória e tempo de build;
     isso não altera a semântica funcional.
 18. O baseline passa `-DCMAKE_CXX_FLAGS="-include climits"` para contornar o
@@ -240,23 +256,23 @@ de testes existente e registrar limitações e comandos reproduzíveis.
 
 ## Validações desta microação
 
-- `ctest --test-dir /home/henrique/epiphyllum-build -C Release
-  --output-on-failure` terminou com código 0:
-  `100% tests passed, 0 tests failed out of 68`.
-- As 5 entradas puladas foram identificadas: `DSP LLE vs HLE`,
-  `Verify SourceStatus::Status::last_buffer_id 1`,
-  `Verify SourceStatus::Status::last_buffer_id 2`, `DSP LLE Sanity` e
-  `AudioTest-BiquadFilter`; todas exigem `dspaudio.cdc`.
-- O binário direto resumiu `test cases: 67 | 62 passed | 5 skipped` e
-  `assertions: 1102 | 1102 passed`.
-- O tempo real da suíte foi de 13,19 s.
+- A reconfiguração com `-U 'Qt6*'` e `CMAKE_PREFIX_PATH=` resolveu o Qt
+  6.11.2 do sistema; o configure terminou sem erros.
+- `citra_qt` concluiu em `[123/123] Linking CXX static library
+  src/citra_qt/libcitra_qt.a`.
+- `citra_meta` concluiu em `[9/9] Linking CXX executable bin/Release/azahar`.
+- O executável tem 62 MiB e `ldd` não lista bibliotecas ausentes.
+- `QT_QPA_PLATFORM=offscreen azahar --version` retornou código 0 e imprimiu
+  `Azahar eed2358`.
+- `QT_QPA_PLATFORM=offscreen azahar --help` retornou código 0 e listou as
+  opções.
 - `git diff --check` foi executado sem encontrar erros.
 - O commit contém exclusivamente `.local_todo.md` e `STATE.md`.
 
 ## Pendências e riscos
 
-- A F0.A4 está em execução: M1–M4 concluídas; falta compilar o frontend
-  `citra_qt` (M5) e consolidar o baseline (M6).
+- A F0.A4 está em execução: M1–M5 concluídas; falta consolidar o baseline
+  (M6) e concluir a ação.
 - A F0.A4 deve executar as validações disponíveis neste ambiente e registrar
   explicitamente o que depender de GPU ou de CI.
 - As traduções em `dist/languages/` não serão editadas manualmente; a
@@ -269,20 +285,17 @@ de testes existente e registrar limitações e comandos reproduzíveis.
 
 ## Ponto exato de parada
 
-A microação F0.A4.M4 foi concluída. A ação F0.A4 permanece em execução e
-segue automaticamente para F0.A4.M5, sem parada para confirmação.
+A microação F0.A4.M5 foi concluída. A ação F0.A4 permanece em execução e
+segue automaticamente para F0.A4.M6, sem parada para confirmação.
 
 ## Próxima microação
 
-**F0.A4.M5 — Compilar o frontend desktop `citra_qt`.**
+**F0.A4.M6 — Documentar o baseline e concluir a ação.**
 
 Ao concluir essa microação:
 
-1. Reconfigurar o build para usar o Qt 6.11.2 do sistema (instalado via
-   `dnf`), removendo o prefixo do Qt 6.10.3 baixado por `aqt`.
-2. Executar `cmake --build /home/henrique/epiphyllum-build --target citra_qt
-   -j3`.
-3. Confirmar o binário gerado ou registrar a limitação com comando
-   reproduzível.
-4. Atualizar `.local_todo.md` e `STATE.md`, commitar e prosseguir para
-   F0.A4.M6.
+1. Consolidar em `STATE.md` os comandos reproduzíveis, os resultados e as
+   limitações do baseline.
+2. Marcar a F0.A4 como concluída no `TODO.md`.
+3. Executar as validações de fechamento, commitar e parar para confirmação
+   do desenvolvedor.
