@@ -44,7 +44,9 @@ microações de ações anteriores.
   resumido em `STATE.md`.
 - Não implemente uma ação diferente da que está marcada como ativa sem
   decisão explícita do desenvolvedor.
-- Não avance automaticamente para a próxima microação.
+- Avance automaticamente entre as microações da ação ativa. A execução só é
+  interrompida ao concluir a ação, salvo bloqueio ou decisão explícita do
+  desenvolvedor.
 
 ## 3. Workflow obrigatório de execução
 
@@ -63,8 +65,11 @@ Cada microação deve:
 3. Ser validada com os testes e verificações relevantes.
 4. Ter seu resultado registrado em `STATE.md`.
 5. Ser commitada com `STATE.md` no mesmo commit atômico.
-6. Encerrar a execução com uma pergunta explícita ao desenvolvedor sobre se
-   deve prosseguir para a próxima microação.
+6. Prosseguir automaticamente para a próxima microação da ação ativa; se esta
+   foi a última, seguir para a conclusão da ação.
+
+A execução só é interrompida ao final de uma ação, ou antes, quando houver
+bloqueio, ambiguidade ou uma decisão que exija o desenvolvedor.
 
 Use no commit o formato:
 
@@ -89,6 +94,9 @@ Não inclua alterações não relacionadas na mesma microação.
 3. Atualize `STATE.md` com o resultado e as pendências.
 4. Commit e pare para confirmação do desenvolvedor.
 5. Após a confirmação, reescreva `.local_todo.md` para a próxima ação.
+
+A parada para confirmação ocorre na conclusão da ação, não ao final de cada
+microação.
 
 ### Conclusão de uma fase
 
@@ -257,7 +265,8 @@ Uma microação está pronta quando:
 2. As validações relevantes foram executadas e registradas.
 3. `STATE.md` reflete o estado real e o próximo ponto de parada.
 4. O commit contém somente as alterações da microação.
-5. A execução foi interrompida para confirmação do desenvolvedor.
+5. A execução prosseguiu para a próxima microação da ação, ou para a
+   conclusão da ação quando esta foi a última.
 
 Uma ação está pronta quando todas as suas microações foram concluídas, a
 validação da ação passou e o checkbox correspondente foi marcado no

@@ -8,17 +8,17 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 - Fase: F0 — Governança, baseline e identidade documental
 - Ação: F0.A2 — Renomear a identidade documental para Epiphyllum Emulator
-- Microação: F0.A2.M1 — Atualizar `README.md`
+- Microação: F0.A2.M2 — Atualizar o workflow de parada no `AGENTS.md`
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: microação concluída; ação F0.A2 em execução; aguardando confirmação
+- Situação: microação concluída; ação F0.A2 em execução; prosseguindo para M3
 
 ## Progresso
 
-- Última microação concluída: F0.A2.M1
+- Última microação concluída: F0.A2.M2
 - Última ação concluída: F0.A1 — Inicializar governança
 - Última fase concluída e enviada: nenhuma
-- Próxima microação planejada: F0.A2.M2 — Atualizar documentação secundária
+- Próxima microação planejada: F0.A2.M3 — Atualizar documentação secundária
 
 ## Estado técnico
 
@@ -41,7 +41,8 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 ## Arquivos de governança
 
-- `AGENTS.md`: criado em F0.A1.M1 e revisado em F0.A1.M3.
+- `AGENTS.md`: criado em F0.A1.M1, revisado em F0.A1.M3 e atualizado em
+  F0.A2.M2 com o workflow de parada por ação.
 - `STATE.md`: criado em F0.A1.M1 e atualizado nas microações seguintes.
 - `.local_todo.md`: reescrito nesta ação para as microações de F0.A2.
 - `TODO.md`: F0.A1 concluída; F0.A2 ativa.
@@ -62,13 +63,15 @@ proveniência, atribuições legais e identificadores funcionais.
 ### Progresso da ação
 
 - [x] F0.A2.M1 — README principal atualizado.
-- [ ] F0.A2.M2 — Documentação secundária.
-- [ ] F0.A2.M3 — Templates de contribuição.
-- [ ] F0.A2.M4 — Validação final e conclusão.
+- [x] F0.A2.M2 — Workflow de parada atualizado no `AGENTS.md`.
+- [ ] F0.A2.M3 — Documentação secundária.
+- [ ] F0.A2.M4 — Templates de contribuição.
+- [ ] F0.A2.M5 — Validação final e conclusão.
 
 ### Arquivos que serão atualizados
 
 - `README.md`.
+- `AGENTS.md`, para o novo workflow de parada.
 - `tools/README.md`.
 - `dist/scripting/freecam/README.md`.
 - `.github/ISSUE_TEMPLATE/*.yml`.
@@ -105,8 +108,8 @@ proveniência, atribuições legais e identificadores funcionais.
 1. A hierarquia de execução será Fases → Ações → Microações.
 2. Existe apenas uma ação ativa por vez.
 3. `.local_todo.md` será reescrito do zero a cada nova ação.
-4. Cada microação terá commit próprio e parada para confirmação explícita do
-   desenvolvedor.
+4. Cada microação terá commit próprio; a execução continua automaticamente
+   para a próxima microação da mesma ação.
 5. `STATE.md` será incluído no commit da microação para manter o histórico
    atômico e o worktree limpo.
 6. O push ocorrerá somente ao concluir uma fase, salvo instrução explícita.
@@ -119,18 +122,19 @@ proveniência, atribuições legais e identificadores funcionais.
     `false` → Nearest, `true` → Bilinear, ausente ou inválido → Bilinear.
 11. A renomeação documental preservará traduções, licenças, identificadores
     funcionais, URLs externas e atribuições de proveniência.
+12. A parada para confirmação ocorre somente ao concluir uma ação, salvo
+    bloqueio, ambiguidade ou decisão explícita do desenvolvedor.
 
 ## Validações desta microação
 
-- `README.md` apresenta `# Epiphyllum Emulator` como título principal.
-- O conjunto de URLs do README foi comparado com `HEAD` e permaneceu
-  idêntico; nenhum link foi removido ou alterado.
-- As ocorrências restantes de Azahar no README estão limitadas à atribuição de
-  linhagem, ao logo de atribuição e a URLs/IDs funcionais preservados.
-- Identificadores como `azahar.AppImage`, `org.azahar_emu.Azahar` e o ID do
-  pacote Android permaneceram inalterados.
+- `AGENTS.md` agora determina avanço automático entre microações da ação
+  ativa e parada para confirmação somente na conclusão da ação.
+- A definição de pronto da microação e as regras de escopo foram alinhadas ao
+  novo workflow.
+- A busca textual confirmou que as paradas restantes são apenas as permitidas:
+  bloqueio, ambiguidade, conclusão de ação e conclusão de fase.
 - `git diff --check` foi executado sem encontrar erros.
-- O commit contém exclusivamente `README.md`, `STATE.md` e `.local_todo.md`.
+- O commit contém exclusivamente `AGENTS.md`, `STATE.md` e `.local_todo.md`.
 
 ## Pendências e riscos
 
@@ -147,13 +151,12 @@ proveniência, atribuições legais e identificadores funcionais.
 
 ## Ponto exato de parada
 
-A microação F0.A2.M1 foi concluída. A ação F0.A2 permanece em execução; o
-próximo passo, ainda não iniciado, é atualizar a documentação secundária em
-F0.A2.M2.
+A microação F0.A2.M2 foi concluída. A ação F0.A2 permanece em execução e
+segue automaticamente para F0.A2.M3, sem parada para confirmação.
 
 ## Próxima microação
 
-**F0.A2.M2 — Atualizar a documentação secundária de desenvolvimento.**
+**F0.A2.M3 — Atualizar a documentação secundária de desenvolvimento.**
 
 Arquivos:
 
@@ -165,4 +168,5 @@ Ao concluir essa microação:
 1. Atualizar a identidade textual para Epiphyllum Emulator.
 2. Preservar nomes de scripts, imagem Docker, comandos e identificadores
    funcionais.
-3. Atualizar `STATE.md` e `.local_todo.md`, commitar e parar para confirmação.
+3. Atualizar `STATE.md` e `.local_todo.md`, commitar e prosseguir para
+   F0.A2.M4.
