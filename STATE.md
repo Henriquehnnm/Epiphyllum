@@ -7,19 +7,19 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F0 — Governança, baseline e identidade documental
-- Ação: F0.A2 — Renomear a identidade documental para Epiphyllum Emulator
-- Microação: F0.A2.M5 — Validar e concluir a ação
+- Ação: F0.A3 — Documentar o pipeline de apresentação e filtros
+- Microação: F0.A3.M2 — Documentar o backend OpenGL
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: ação F0.A2 concluída; aguardando confirmação do desenvolvedor
+- Situação: M1 concluída; ação F0.A3 em execução; prosseguindo para M2
 
 ## Progresso
 
-- Última microação concluída: F0.A2.M5
+- Última microação concluída: F0.A3.M1
 - Última ação concluída: F0.A2 — Renomear a identidade documental
 - Última fase concluída e enviada: nenhuma
-- Próxima ação planejada: F0.A3 — Documentar o pipeline de apresentação e filtros
-- Ação F0.A3: não iniciada; depende de confirmação do desenvolvedor
+- Ação ativa: F0.A3 — Documentar o pipeline de apresentação e filtros
+- Próxima microação: F0.A3.M2 — Documentar o backend OpenGL
 
 ## Estado técnico
 
@@ -31,23 +31,23 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
   frames em voo.
 - O filtro atual `filter_mode` é booleano, tem default `true` e seleciona
   nearest ou linear durante a composição das telas do 3DS. Ele também aparece
-  no blit final de apresentação, que deverá ser ajustado para não reaplicar o
-  filtro.
-- `TextureFilter`, `WindowAdaptationFilter` e pós-processamento são etapas
-  distintas.
+  no blit final de apresentação Vulkan, que deverá ser ajustado para não
+  reaplicar o filtro.
+- O blit final OpenGL usa `GL_LINEAR` de forma independente de `filter_mode`.
+- `TextureFilter`, filtro de adaptação de janela e pós-processamento são
+  etapas distintas.
 - A implementação planejada usa AMD FSR 1 espacial, com passes EASU e RCAS.
 - O filtro será aplicado por tela/olho do 3DS antes da composição final.
 - Bilinear permanece o default para preservar o comportamento atual.
-- A renomeação para Epiphyllum será apenas documental.
+- A renomeação para Epiphyllum foi apenas documental e está concluída.
 
 ## Arquivos de governança
 
 - `AGENTS.md`: criado em F0.A1.M1, revisado em F0.A1.M3 e atualizado em
   F0.A2.M2 com o workflow de parada por ação.
 - `STATE.md`: criado em F0.A1.M1 e atualizado nas microações seguintes.
-- `.local_todo.md`: reescrito nesta ação para as microações de F0.A2, todas
-  concluídas.
-- `TODO.md`: F0.A1 e F0.A2 concluídas; F0.A3 pendente.
+- `.local_todo.md`: reescrito nesta ação para as microações de F0.A3.
+- `TODO.md`: F0.A1 e F0.A2 concluídas; F0.A3 ativa.
 
 ## Histórico da ação F0.A1
 
@@ -65,48 +65,39 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 | F0.A2.M2 | Workflow de parada por ação no `AGENTS.md` | `ee1c0366d` |
 | F0.A2.M3 | Documentação secundária de desenvolvimento | `ec2d1768f` |
 | F0.A2.M4 | Templates de contribuição do GitHub | `a2d34d79e` |
-| F0.A2.M5 | Validação final e conclusão da ação | este commit |
+| F0.A2.M5 | Validação final e conclusão da ação | `4f07f0fb4` |
 
-## Ação concluída: F0.A2
+## Resultado da ação F0.A2
 
-**Objetivo:** apresentar a documentação como Epiphyllum Emulator, preservando
-proveniência, atribuições legais e identificadores funcionais.
+- README, documentação secundária e templates do GitHub apresentam
+  Epiphyllum Emulator.
+- URLs, traduções, licenças, identificadores funcionais e atribuições de
+  proveniência foram preservados.
+- A referência legal à AI Policy do Azahar permaneceu no template de PR.
 
-### Progresso da ação
+## Ação em execução: F0.A3
 
-- [x] F0.A2.M1 — README principal atualizado.
-- [x] F0.A2.M2 — Workflow de parada atualizado no `AGENTS.md`.
-- [x] F0.A2.M3 — Documentação secundária atualizada.
-- [x] F0.A2.M4 — Templates de contribuição atualizados.
-- [x] F0.A2.M5 — Validação final e conclusão da ação.
+**Objetivo:** documentar a ordem real do pipeline de apresentação e separar
+as etapas de filtragem, preparando a implementação de F2 e F3 sem ambiguidade.
 
-### Arquivos atualizados
+### Escopo documental
 
-- `README.md`.
-- `AGENTS.md`, para o novo workflow de parada.
-- `tools/README.md`.
-- `dist/scripting/freecam/README.md`.
-- `.github/ISSUE_TEMPLATE/*.yml`.
-- `.github/PULL_REQUEST_TEMPLATE.md`, apenas na identidade do projeto.
+- Criar `docs/presentation_pipeline.md`.
+- Registrar a ordem: surface → filtro de adaptação por tela/olho → composição
+  → pós-processamento → captura/dumping → mailbox/swapchain.
+- Distinguir `TextureFilter`, filtro de adaptação de janela, pós-processamento
+  e `TextureSampling`.
+- Identificar os pontos de integração OpenGL, Vulkan e software.
+- Registrar a dupla aplicação atual no transporte final e as invariantes que
+  a implementação futura deve respeitar.
 
-### Arquivos e elementos preservados
+### Microações
 
-- `dist/languages/*.ts` e `dist/languages/README.md`: traduções e integração
-  com o Transifex.
-- `LICENSE*`, `misc/licenses/` e cabeçalhos históricos de copyright.
-- Nomes de binários, pacotes Android, IDs Flatpak, arquivos `.desktop`,
-  scripts Python, workflows, alvos CMake e demais identificadores funcionais.
-- URLs de releases, wiki, badges, Transifex, Discord, Flathub e Play Store.
-- O link e a referência à AI Policy do Azahar no template de PR.
-
-### Decisão editorial
-
-- O README principal usará um título textual `Epiphyllum Emulator` em vez de
-  reapresentar o logo Azahar como identidade do projeto.
-- A linhagem será preservada com a frase de atribuição a Azahar e Citra.
-- O template de PR manterá a referência legal à AI Policy do Azahar porque o
-  arquivo local `AI-POLICY.md` está excluído por trabalho preexistente do
-  usuário.
+- [x] F0.A3.M1 — Visão geral e taxonomia dos filtros.
+- [ ] F0.A3.M2 — Backend OpenGL.
+- [ ] F0.A3.M3 — Backend Vulkan.
+- [ ] F0.A3.M4 — Backend software, captura e transporte final.
+- [ ] F0.A3.M5 — Validação final e conclusão da ação.
 
 ## Alterações preexistentes do usuário
 
@@ -136,31 +127,27 @@ proveniência, atribuições legais e identificadores funcionais.
     funcionais, URLs externas e atribuições de proveniência.
 12. A parada para confirmação ocorre somente ao concluir uma ação, salvo
     bloqueio, ambiguidade ou decisão explícita do desenvolvedor.
+13. A documentação do pipeline deve refletir o código real, citando funções e
+    arquivos em vez de números de linha sujeitos a alteração.
 
 ## Validações desta microação
 
-- Todos os arquivos alterados pela ação são documentais ou de governança;
-  nenhum arquivo de código, tradução, licença ou build foi alterado.
-- Os conjuntos de URLs de todos os sete arquivos atualizados foram comparados
-  com o estado anterior à ação e permaneceram idênticos.
-- As ocorrências restantes de Azahar estão limitadas a atribuição de
-  proveniência, URLs/IDs funcionais, logo de atribuição, referência legal à
-  AI Policy e registros históricos da governança.
-- Identificadores funcionais como `azahar.AppImage`,
-  `azahar-wayland.AppImage`, `org.azahar_emu.Azahar`,
-  `io.github.lime3ds.android`, `azahar_freecam.py` e
-  `opensauce04/azahar-build-environment:latest` foram preservados.
-- Os arquivos YAML dos templates foram carregados com `yaml.safe_load` sem
-  erros.
+- `docs/presentation_pipeline.md` criado com terminologia, ordem canônica,
+  taxonomia das etapas de filtragem e tabela de configurações.
+- As referências a `TextureFilter`, `TextureSampling`, `filter_mode`,
+  `pp_shader_name`, `anaglyph_shader_name`, `Layout::FramebufferLayout` e ao
+  diretório `src/video_core/host_shaders/texture_filtering/` foram confirmadas
+  no código.
+- A seção de migração registra `false` → Nearest, `true` → Bilinear e
+  ausente/inválido → Bilinear.
 - `git diff --check` foi executado sem encontrar erros.
-- F0.A2 foi marcada como concluída no `TODO.md`.
-- A exclusão preexistente de `AI-POLICY.md` permaneceu fora de todos os
-  commits da ação.
+- O commit contém exclusivamente o novo documento, `STATE.md` e
+  `.local_todo.md`.
 
 ## Pendências e riscos
 
-- A ação F0.A2 está concluída; a próxima ação F0.A3 depende de confirmação
-  explícita do desenvolvedor.
+- `docs/presentation_pipeline.md` contém a visão geral; as seções específicas
+  de OpenGL, Vulkan e software ainda serão adicionadas.
 - As traduções em `dist/languages/` não serão editadas manualmente; a
   identidade nelas permanece sob o fluxo do Transifex.
 - A exclusão preexistente de `AI-POLICY.md` deve continuar isolada dos commits.
@@ -171,17 +158,19 @@ proveniência, atribuições legais e identificadores funcionais.
 
 ## Ponto exato de parada
 
-A ação F0.A2 está concluída e commitada. A execução está interrompida para
-confirmação do desenvolvedor, conforme o workflow vigente.
+A microação F0.A3.M1 foi concluída. A ação F0.A3 permanece em execução e
+segue automaticamente para F0.A3.M2, sem parada para confirmação.
 
-## Próxima ação
+## Próxima microação
 
-**F0.A3 — Documentar o pipeline de apresentação e filtros.**
+**F0.A3.M2 — Documentar o backend OpenGL.**
 
-A ação não foi iniciada. Após a confirmação do desenvolvedor:
+Ao concluir essa microação:
 
-1. Reescrever `.local_todo.md` do zero com as microações de F0.A3.
-2. Registrar F0.A3 e a primeira microação em `STATE.md`.
-3. Documentar a ordem surface → filtro → composição → pós-processamento →
-   mailbox/swapchain, os três tipos de filtro e os pontos de integração
-   OpenGL, Vulkan e software.
+1. Adicionar ao documento a ordem de `RendererOpenGL::SwapBuffers`,
+   `PrepareRendertarget`, `RenderScreenshot`, `RenderToMailbox`, `DrawScreens`,
+   `DrawSingleScreen`, `ReloadShader` e `TryPresent`.
+2. Registrar o mailbox, o frame dumper, o filtro aplicado na composição e o
+   blit linear do transporte final.
+3. Atualizar `STATE.md` e `.local_todo.md`, commitar e prosseguir para
+   F0.A3.M3.
