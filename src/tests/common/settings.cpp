@@ -58,3 +58,50 @@ TEST_CASE("fsr_sharpness clamps values to its declared range", "[common][setting
     sharpness.SetValue(0);
     REQUIRE(sharpness.GetValue() == 0);
 }
+
+TEST_CASE("MigrateFilterMode maps legacy modes", "[common][settings]") {
+    using Settings::WindowAdaptationFilter;
+
+    REQUIRE(static_cast<u32>(Settings::MigrateFilterMode(false)) ==
+            static_cast<u32>(WindowAdaptationFilter::Nearest));
+    REQUIRE(static_cast<u32>(Settings::MigrateFilterMode(true)) ==
+            static_cast<u32>(WindowAdaptationFilter::Bilinear));
+}
+
+TEST_CASE("MigrateFilterMode is total and constexpr", "[common][settings]") {
+    constexpr auto migrated = Settings::MigrateFilterMode(false);
+    STATIC_REQUIRE(static_cast<u32>(migrated) == 0);
+
+    constexpr auto migrated_true = Settings::MigrateFilterMode(true);
+    STATIC_REQUIRE(static_cast<u32>(migrated_true) == 1);
+}
+
+TEST_CASE("Window adaptation migration preserves a valid new value", "[common][settings]") {
+    using Settings::WindowAdaptationFilter;
+
+    for (const auto filter : {WindowAdaptationFilter::Nearest, WindowAdaptationFilter::Bilinear,
+                              WindowAdaptationFilter::Bicubic, WindowAdaptationFilter::Lanczos,
+                              WindowAdaptationFilter::Fsr1}) {
+        for (const bool legacy_filter_mode : {false, true}) {
+            REQUIRE(static_cast<u32>(Settings::MigrateWindowAdaptationFilter(
+                        filter, legacy_filter_mode)) == static_cast<u32>(filter));
+        }
+    }
+}
+
+TEST_CASE("Window adaptation migration handles missing and invalid values", "[common][settings]") {
+    using Settings::WindowAdaptationFilter;
+    constexpr auto invalid = static_cast<WindowAdaptationFilter>(42);
+
+    REQUIRE(static_cast<u32>(Settings::MigrateWindowAdaptationFilter(std::nullopt, false)) ==
+            static_cast<u32>(WindowAdaptationFilter::Nearest));
+    REQUIRE(static_cast<u32>(Settings::MigrateWindowAdaptationFilter(std::nullopt, true)) ==
+            static_cast<u32>(WindowAdaptationFilter::Bilinear));
+    REQUIRE(static_cast<u32>(Settings::MigrateWindowAdaptationFilter(invalid, false)) ==
+            static_cast<u32>(WindowAdaptationFilter::Nearest));
+    REQUIRE(static_cast<u32>(Settings::MigrateWindowAdaptationFilter(invalid, true)) ==
+            static_cast<u32>(WindowAdaptationFilter::Bilinear));
+
+    STATIC_REQUIRE(static_cast<u32>(Settings::MigrateWindowAdaptationFilter(std::nullopt, true)) ==
+                   static_cast<u32>(WindowAdaptationFilter::Bilinear));
+}

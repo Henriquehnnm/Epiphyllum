@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <optional>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -176,6 +177,33 @@ constexpr bool IsValidWindowAdaptationFilter(WindowAdaptationFilter filter) {
 
 constexpr WindowAdaptationFilter SanitizeWindowAdaptationFilter(WindowAdaptationFilter filter) {
     return IsValidWindowAdaptationFilter(filter) ? filter : WindowAdaptationFilter::Bilinear;
+}
+
+/**
+ * @brief Migrate the legacy `filter_mode` boolean to the new WindowAdaptationFilter.
+ *
+ * This helper preserves the exact visual behavior of the legacy filter_mode:
+ *   - `filter_mode == false`  → Nearest
+ *   - `filter_mode == true`   → Bilinear
+ *   - missing (default true) or any invalid value → Bilinear
+ *
+ * The function is constexpr so it can be used in static initialization,
+ * constexpr contexts, and unit tests.
+ */
+constexpr WindowAdaptationFilter MigrateFilterMode(bool filter_mode) {
+    return filter_mode ? WindowAdaptationFilter::Bilinear : WindowAdaptationFilter::Nearest;
+}
+
+/**
+ * Resolves a persisted window adaptation filter, migrating the legacy boolean when the new value
+ * is absent or invalid. A valid new value always takes precedence over the legacy setting.
+ */
+constexpr WindowAdaptationFilter MigrateWindowAdaptationFilter(
+    std::optional<WindowAdaptationFilter> filter, bool legacy_filter_mode) {
+    if (filter && IsValidWindowAdaptationFilter(*filter)) {
+        return *filter;
+    }
+    return MigrateFilterMode(legacy_filter_mode);
 }
 
 enum class AspectRatio : u32 {

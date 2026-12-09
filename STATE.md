@@ -6,21 +6,24 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 ## Posição atual
 
-- Fase: F1 — Modelo de configuração e opções de filtro (concluída)
-- Ação: F1.A4 — Integrar defaults e compatibilidade Android/libretro (concluída)
-- Microação: F1.A4.M2 — Atualizar libretro para usar os novos defaults (concluída)
+- Fase: F1 — Modelo de configuração e opções de filtro (reaberta para correção)
+- Ação: F1.R — Corrigir validação, migração e integração per-game (ativa)
+- Microação: F1.R.M2 — Corrigir a migração global e per-game no Qt (em
+  execução)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: fase F1 concluída, validada e enviada; aguardando confirmação para iniciar F2
+- Situação: a revisão encontrou bloqueadores na F1; o desenvolvedor autorizou a
+  correção antes da F2
 
 ## Progresso
 
-- Última microação concluída: F1.A4.M2
+- Última microação concluída: F1.R.M1
 - Última ação concluída: F1.A4 — Integrar defaults e compatibilidade Android/libretro
 - Última fase concluída e enviada: F0 — Governança, baseline e identidade
   documental
-- Ação ativa: nenhuma
+- Ação ativa: F1.R — Corrigir validação, migração e integração per-game
 - Próxima ação: F2.A1 — Criar a abstração comum de filtros de adaptação
+  (bloqueada até a conclusão da correção)
 
 ## Estado técnico
 
@@ -465,3 +468,20 @@ Após a confirmação do desenvolvedor:
 - F1.A4: Android JNI lê novas chaves em grupo `Renderer`; `default_ini.h` documenta defaults; libretro define `window_adaptation_filter=Nearest` (compatível com `filter_mode=false` legado).
 
 **Validação:** `ctest` 75/75 (70 passed, 5 skipped), build desktop OK, sem falhas. Chave legada `filter_mode` preservada apenas para migração.
+
+
+## Histórico da ação F1.R
+
+| Microação | Resultado | Commit |
+|---|---|---|
+| F1.R.M1 | Helper de migração recuperado e resolução compartilhada testada | pendente no registro |
+
+### Validação da F1.R.M1
+
+- `MigrateFilterMode` e os testes preexistentes no worktree foram preservados.
+- `MigrateWindowAdaptationFilter` resolve valor novo válido com precedência e
+  usa o legado para valores ausentes ou inválidos.
+- Declaração residual `QtConfig::ReadWindowAdaptationFilter` removida.
+- Build de `tests` concluído; `[common][settings]` passou com 9 casos e 46
+  asserções.
+- `git diff --check` sem erros.
