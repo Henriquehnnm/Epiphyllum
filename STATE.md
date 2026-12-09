@@ -7,19 +7,20 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F0 — Governança, baseline e identidade documental
-- Ação: F0.A4 — Registrar o baseline de build e testes
+- Ação: F0.A4 — Registrar o baseline de build e testes (concluída)
 - Microação: F0.A4.M6 — Documentar o baseline e concluir a ação
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: M5 concluída; ação F0.A4 em execução; prosseguindo para M6
+- Situação: F0.A4 concluída; aguardando confirmação para iniciar F1.A1
 
 ## Progresso
 
-- Última microação concluída: F0.A4.M5
-- Última ação concluída: F0.A3 — Documentar o pipeline de apresentação e filtros
+- Última microação concluída: F0.A4.M6
+- Última ação concluída: F0.A4 — Registrar o baseline de build e testes
 - Última fase concluída e enviada: nenhuma
-- Ação ativa: F0.A4 — Registrar o baseline de build e testes
-- Próxima microação: F0.A4.M6 — Documentar o baseline e concluir a ação
+- Ação ativa: nenhuma
+- Próxima ação: F1.A1 — Adicionar enum e settings do filtro de adaptação
+  (requer confirmação do desenvolvedor)
 
 ## Estado técnico
 
@@ -47,7 +48,7 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
   F0.A2.M2 com o workflow de parada por ação.
 - `STATE.md`: criado em F0.A1.M1 e atualizado nas microações seguintes.
 - `.local_todo.md`: reescrito do zero para as microações de F0.A4.
-- `TODO.md`: F0.A1, F0.A2 e F0.A3 concluídas; F0.A4 ativa.
+- `TODO.md`: F0.A1 a F0.A4 concluídas; F1.A1 aguardando confirmação.
 
 ## Histórico da ação F0.A1
 
@@ -85,7 +86,8 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 | F0.A4.M2 | Submodules e configure do baseline | `e8b96fe7b` |
 | F0.A4.M3 | Compilação do alvo `tests` | `2bd6ec31e` |
 | F0.A4.M4 | Execução da suíte de testes | `eed23583d` |
-| F0.A4.M5 | Compilação do frontend desktop | este commit |
+| F0.A4.M5 | Compilação do frontend desktop | `92eb366d2` |
+| F0.A4.M6 | Consolidação e conclusão da ação | este commit |
 
 ## Resultado da ação F0.A2
 
@@ -122,7 +124,7 @@ as etapas de filtragem, preparando a implementação de F2 e F3 sem ambiguidade.
 - [x] F0.A3.M4 — Software, captura e transporte final documentados.
 - [x] F0.A3.M5 — Validação final e conclusão da ação.
 
-## Ação em execução: F0.A4
+## Resultado da ação F0.A4
 
 **Objetivo:** confirmar o build desktop viável no ambiente, executar a suíte
 de testes existente e registrar limitações e comandos reproduzíveis.
@@ -133,8 +135,8 @@ de testes existente e registrar limitações e comandos reproduzíveis.
 - [x] F0.A4.M2 — Inicializar dependências e configurar o build.
 - [x] F0.A4.M3 — Compilar o alvo `tests`.
 - [x] F0.A4.M4 — Executar a suíte de testes.
-- [x] F0.A4.M5 — Compilar o frontend desktop `citra_qt`.
-- [ ] F0.A4.M6 — Documentar o baseline e concluir a ação.
+- [x] F0.A4.M5 — Compilar o frontend desktop (`citra_qt` e `citra_meta`).
+- [x] F0.A4.M6 — Documentar o baseline e concluir a ação.
 
 ### Auditoria do ambiente (M1)
 
@@ -212,6 +214,68 @@ de testes existente e registrar limitações e comandos reproduzíveis.
 - `QT_QPA_PLATFORM=offscreen azahar --version` imprime `Azahar eed2358`, e
   `--help` lista as opções, confirmando o carregamento do Qt 6.11.2.
 
+### Baseline reproduzível (M6)
+
+**Pré-requisitos**
+
+- Submodules: `git submodule update --init --recursive`.
+- Qt 6.11.2 do sistema com `qt6-qtbase-devel`, `qt6-qtbase-private-devel`,
+  `qt6-qtmultimedia-devel` e `qt6-qttools-devel`.
+- GCC 16.2.1, CMake 4.3.0 e Ninja 1.13.2.
+- Build fora do worktree, em `/home/henrique/epiphyllum-build`, porque o
+  `+` do caminho do repositório quebra a regex do CMake do OpenAL Soft.
+
+**Configuração**
+
+```bash
+cmake -S /home/henrique/Projetos/C++/Epiphyllum \
+  -B /home/henrique/epiphyllum-build -G Ninja \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DENABLE_FFMPEG=OFF \
+  -DENABLE_LTO=OFF \
+  -DCMAKE_CXX_FLAGS="-include climits"
+```
+
+Ao trocar de um prefixo Qt anterior, limpar as entradas antigas do cache:
+
+```bash
+cmake -S /home/henrique/Projetos/C++/Epiphyllum \
+  -B /home/henrique/epiphyllum-build \
+  -DCMAKE_PREFIX_PATH= -U 'Qt6*'
+```
+
+**Compilação e testes**
+
+```bash
+cmake --build /home/henrique/epiphyllum-build --target tests -j3
+cmake --build /home/henrique/epiphyllum-build --target citra_qt -j3
+cmake --build /home/henrique/epiphyllum-build --target citra_meta -j3
+ctest --test-dir /home/henrique/epiphyllum-build -C Release \
+  --output-on-failure
+```
+
+**Resultados**
+
+- `tests`: 68 entradas no CTest, 63 aprovadas, 5 puladas e 0 falhas; no
+  binário Catch2, 67 casos, 62 aprovados, 5 pulados e 1.102 asserções
+  aprovadas.
+- `citra_qt`: `libcitra_qt.a` gerada.
+- `citra_meta`: `bin/Release/azahar` gerado com 62 MiB; `ldd` sem
+  dependências ausentes; `--version` imprime `Azahar eed2358`.
+- `QT_QPA_PLATFORM=offscreen azahar --help` lista as opções.
+
+**Limitações**
+
+- `ENABLE_FFMPEG=OFF`: o video dumping por FFmpeg não foi compilado nem
+  validado; o sistema tem FFmpeg 9.x e o projeto exige 7.x.
+- Os 5 testes pulados dependem de `dspaudio.cdc`, ausente no ambiente.
+- Não houve validação visual nem medição de GPU neste baseline; isso
+  pertence às fases F2–F4.
+- O workaround `-include climits` é necessário com GCC 16 por causa do
+  teakra e pode ser removido com outro compilador.
+- O Qt 6.10.3 baixado via `aqtinstall` permanece no diretório de build, mas
+  não é usado.
+
 ## Alterações preexistentes do usuário
 
 - `AI-POLICY.md` está deletado no worktree antes do início da implementação.
@@ -256,25 +320,23 @@ de testes existente e registrar limitações e comandos reproduzíveis.
 
 ## Validações desta microação
 
-- A reconfiguração com `-U 'Qt6*'` e `CMAKE_PREFIX_PATH=` resolveu o Qt
-  6.11.2 do sistema; o configure terminou sem erros.
-- `citra_qt` concluiu em `[123/123] Linking CXX static library
-  src/citra_qt/libcitra_qt.a`.
-- `citra_meta` concluiu em `[9/9] Linking CXX executable bin/Release/azahar`.
-- O executável tem 62 MiB e `ldd` não lista bibliotecas ausentes.
-- `QT_QPA_PLATFORM=offscreen azahar --version` retornou código 0 e imprimiu
-  `Azahar eed2358`.
-- `QT_QPA_PLATFORM=offscreen azahar --help` retornou código 0 e listou as
-  opções.
+- O baseline reproduzível foi consolidado em `STATE.md` com pré-requisitos,
+  configuração, compilação, testes, resultados e limitações.
+- O `TODO.md` marca a F0.A4 como concluída e o histórico de conclusão
+  registra F0.A3 e F0.A4.
+- O `STATE.md` registra a F0.A4 como concluída e o ponto de parada antes de
+  F1.A1.
 - `git diff --check` foi executado sem encontrar erros.
-- O commit contém exclusivamente `.local_todo.md` e `STATE.md`.
+- O commit contém exclusivamente `.local_todo.md`, `STATE.md` e `TODO.md`.
 
 ## Pendências e riscos
 
-- A F0.A4 está em execução: M1–M5 concluídas; falta consolidar o baseline
-  (M6) e concluir a ação.
-- A F0.A4 deve executar as validações disponíveis neste ambiente e registrar
-  explicitamente o que depender de GPU ou de CI.
+- A F0.A4 está concluída; a fase F0 tem todas as ações concluídas.
+- A F1.A1 depende da confirmação do desenvolvedor e do fechamento da fase F0
+  (validação final, push e registro).
+- Limitações do baseline: `ENABLE_FFMPEG=OFF` deixa o video dumping fora da
+  validação; 5 testes de áudio são pulados por falta de `dspaudio.cdc`; não
+  houve validação visual nem medição de GPU.
 - As traduções em `dist/languages/` não serão editadas manualmente; a
   identidade nelas permanece sob o fluxo do Transifex.
 - A exclusão preexistente de `AI-POLICY.md` deve continuar isolada dos commits.
@@ -285,17 +347,17 @@ de testes existente e registrar limitações e comandos reproduzíveis.
 
 ## Ponto exato de parada
 
-A microação F0.A4.M5 foi concluída. A ação F0.A4 permanece em execução e
-segue automaticamente para F0.A4.M6, sem parada para confirmação.
+A microação F0.A4.M6 foi concluída e a ação F0.A4 está concluída. A fase F0
+tem todas as ações concluídas. A execução está parada para confirmação do
+desenvolvedor antes do fechamento da fase F0 e do início da F1.A1.
 
-## Próxima microação
+## Próximo passo
 
-**F0.A4.M6 — Documentar o baseline e concluir a ação.**
+Após a confirmação do desenvolvedor:
 
-Ao concluir essa microação:
-
-1. Consolidar em `STATE.md` os comandos reproduzíveis, os resultados e as
-   limitações do baseline.
-2. Marcar a F0.A4 como concluída no `TODO.md`.
-3. Executar as validações de fechamento, commitar e parar para confirmação
-   do desenvolvedor.
+1. Executar as validações de fechamento da fase F0.
+2. Confirmar o estado do worktree e o upstream `origin/master`.
+3. Fazer push do branch `master` sem `--force` e registrar o resultado em
+   `STATE.md`.
+4. Reescrever `.local_todo.md` para a ação F1.A1 — Adicionar enum e settings
+   do filtro de adaptação.

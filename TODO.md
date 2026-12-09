@@ -38,7 +38,7 @@ arquitetura gráfica antes de alterar código funcional.
   - Documentar `TextureFilter`, `WindowAdaptationFilter` e pós-processamento.
   - Identificar os pontos de integração OpenGL, Vulkan e software.
 
-- [ ] **F0.A4 — Registrar o baseline de build e testes**
+- [x] **F0.A4 — Registrar o baseline de build e testes**
   - Confirmar o build desktop disponível no ambiente.
   - Executar a suíte de testes existente e registrar o resultado.
   - Documentar limitações de GPU/CI e comandos reproduzíveis em `STATE.md`.
@@ -206,4 +206,6 @@ executar a validação final e preparar o fechamento da fase.
 |---|---|---|
 | F0.A1 | Concluída | Governança inicial validada; histórico em STATE.md |
 | F0.A2 | Concluída | Identidade documental renomeada; histórico em STATE.md |
-| Demais ações | Pendentes | Aguardando execução sequencial |
+| F0.A3 | Concluída | Pipeline de apresentação documentado; histórico em STATE.md |
+| F0.A4 | Concluída | Baseline de build e testes registrado; histórico em STATE.md |
+| F1–F5 | Pendentes | Aguardando execução sequencial |
