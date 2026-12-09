@@ -157,6 +157,27 @@ enum class TextureSampling : u32 {
     Linear = 2,
 };
 
+/**
+ * Filter used when adapting the emulated 3DS screens to the window layout.
+ * This stage is distinct from TextureFilter (guest textures) and from the
+ * configurable post-processing shader (composed image).
+ */
+enum class WindowAdaptationFilter : u32 {
+    Nearest = 0,
+    Bilinear = 1,
+    Bicubic = 2,
+    Lanczos = 3,
+    Fsr1 = 4,
+};
+
+constexpr bool IsValidWindowAdaptationFilter(WindowAdaptationFilter filter) {
+    return filter >= WindowAdaptationFilter::Nearest && filter <= WindowAdaptationFilter::Fsr1;
+}
+
+constexpr WindowAdaptationFilter SanitizeWindowAdaptationFilter(WindowAdaptationFilter filter) {
+    return IsValidWindowAdaptationFilter(filter) ? filter : WindowAdaptationFilter::Bilinear;
+}
+
 enum class AspectRatio : u32 {
     Default = 0,
     R16_9 = 1,

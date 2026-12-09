@@ -6,22 +6,23 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 ## Posição atual
 
-- Fase: F0 — Governança, baseline e identidade documental (concluída)
-- Ação: F0.A4 — Registrar o baseline de build e testes (concluída)
-- Microação: F0.A4.M6 — Documentar o baseline e concluir a ação (concluída)
+- Fase: F1 — Modelo de configuração e opções de filtro (ativa)
+- Ação: F1.A1 — Adicionar enum e settings do filtro de adaptação (ativa)
+- Microação: F1.A1.M2 — Adicionar as chaves e os valores persistentes (em
+  execução)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: fase F0 concluída e enviada; aguardando confirmação para iniciar F1.A1
+- Situação: o desenvolvedor autorizou executar toda a F1 sem paradas entre as
+  ações; a F1.A1 foi iniciada
 
 ## Progresso
 
-- Última microação concluída: F0.A4.M6
+- Última microação concluída: F1.A1.M1
 - Última ação concluída: F0.A4 — Registrar o baseline de build e testes
 - Última fase concluída e enviada: F0 — Governança, baseline e identidade
   documental
-- Ação ativa: nenhuma
-- Próxima ação: F1.A1 — Adicionar enum e settings do filtro de adaptação
-  (requer confirmação do desenvolvedor)
+- Ação ativa: F1.A1 — Adicionar enum e settings do filtro de adaptação
+- Próxima ação: F1.A2 — Implementar migração e compatibilidade de configuração
 
 ## Estado técnico
 
@@ -89,6 +90,25 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 | F0.A4.M4 | Execução da suíte de testes | `eed23583d` |
 | F0.A4.M5 | Compilação do frontend desktop | `92eb366d2` |
 | F0.A4.M6 | Consolidação e conclusão da ação | `58eb8023e` |
+
+## Histórico da ação F1.A1
+
+| Microação | Resultado | Commit |
+|---|---|---|
+| F1.A1.M1 | Enum `WindowAdaptationFilter`, helpers e testes | pendente no registro |
+
+### Validações da F1.A1.M1
+
+- `WindowAdaptationFilter` definido com valores persistidos estáveis:
+  `Nearest=0`, `Bilinear=1`, `Bicubic=2`, `Lanczos=3`, `Fsr1=4`.
+- `IsValidWindowAdaptationFilter` e `SanitizeWindowAdaptationFilter` validam
+  a faixa declarada e convergem valores desconhecidos para `Bilinear`.
+- `cmake --build /home/henrique/epiphyllum-build --target tests -j3`
+  concluído com sucesso.
+- `/home/henrique/epiphyllum-build/bin/Release/tests "[common][settings]"`
+  passou: 3 casos, 21 asserções.
+- Suíte completa passou: 70 casos, 65 aprovados, 5 pulados e 1.123 asserções
+  aprovadas; os pulos continuam sendo os testes de áudio sem `dspaudio.cdc`.
 
 ## Resultado da ação F0.A2
 
