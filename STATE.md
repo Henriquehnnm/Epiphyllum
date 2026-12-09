@@ -8,17 +8,17 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 - Fase: F0 — Governança, baseline e identidade documental
 - Ação: F0.A2 — Renomear a identidade documental para Epiphyllum Emulator
-- Microação: F0.A2.M2 — Atualizar o workflow de parada no `AGENTS.md`
+- Microação: F0.A2.M3 — Atualizar a documentação secundária
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: microação concluída; ação F0.A2 em execução; prosseguindo para M3
+- Situação: microação concluída; ação F0.A2 em execução; prosseguindo para M4
 
 ## Progresso
 
-- Última microação concluída: F0.A2.M2
+- Última microação concluída: F0.A2.M3
 - Última ação concluída: F0.A1 — Inicializar governança
 - Última fase concluída e enviada: nenhuma
-- Próxima microação planejada: F0.A2.M3 — Atualizar documentação secundária
+- Próxima microação planejada: F0.A2.M4 — Atualizar templates de contribuição
 
 ## Estado técnico
 
@@ -64,7 +64,7 @@ proveniência, atribuições legais e identificadores funcionais.
 
 - [x] F0.A2.M1 — README principal atualizado.
 - [x] F0.A2.M2 — Workflow de parada atualizado no `AGENTS.md`.
-- [ ] F0.A2.M3 — Documentação secundária.
+- [x] F0.A2.M3 — Documentação secundária atualizada.
 - [ ] F0.A2.M4 — Templates de contribuição.
 - [ ] F0.A2.M5 — Validação final e conclusão.
 
@@ -127,20 +127,20 @@ proveniência, atribuições legais e identificadores funcionais.
 
 ## Validações desta microação
 
-- `AGENTS.md` agora determina avanço automático entre microações da ação
-  ativa e parada para confirmação somente na conclusão da ação.
-- A definição de pronto da microação e as regras de escopo foram alinhadas ao
-  novo workflow.
-- A busca textual confirmou que as paradas restantes são apenas as permitidas:
-  bloqueio, ambiguidade, conclusão de ação e conclusão de fase.
+- `tools/README.md` e `dist/scripting/freecam/README.md` apresentam
+  Epiphyllum Emulator na prosa.
+- As ocorrências restantes de Azahar nesses arquivos estão limitadas ao nome
+  do script `azahar_freecam.py` e à imagem Docker
+  `opensauce04/azahar-build-environment:latest`.
+- O comando `python azahar_freecam.py` permaneceu inalterado.
 - `git diff --check` foi executado sem encontrar erros.
-- O commit contém exclusivamente `AGENTS.md`, `STATE.md` e `.local_todo.md`.
+- O commit contém exclusivamente `tools/README.md`,
+  `dist/scripting/freecam/README.md`, `STATE.md` e `.local_todo.md`.
 
 ## Pendências e riscos
 
-- O README principal foi atualizado; `tools/README.md`,
-  `dist/scripting/freecam/README.md` e os templates do GitHub ainda
-  apresentam a identidade Azahar.
+- O README principal e a documentação secundária foram atualizados; os
+  templates do GitHub ainda apresentam a identidade Azahar.
 - As traduções em `dist/languages/` não serão editadas manualmente; a
   identidade nelas permanece sob o fluxo do Transifex.
 - A exclusão preexistente de `AI-POLICY.md` deve continuar isolada dos commits.
@@ -151,22 +151,22 @@ proveniência, atribuições legais e identificadores funcionais.
 
 ## Ponto exato de parada
 
-A microação F0.A2.M2 foi concluída. A ação F0.A2 permanece em execução e
-segue automaticamente para F0.A2.M3, sem parada para confirmação.
+A microação F0.A2.M3 foi concluída. A ação F0.A2 permanece em execução e
+segue automaticamente para F0.A2.M4, sem parada para confirmação.
 
 ## Próxima microação
 
-**F0.A2.M3 — Atualizar a documentação secundária de desenvolvimento.**
+**F0.A2.M4 — Atualizar os templates de contribuição do GitHub.**
 
 Arquivos:
 
-- `tools/README.md`.
-- `dist/scripting/freecam/README.md`.
+- `.github/ISSUE_TEMPLATE/*.yml`.
+- `.github/PULL_REQUEST_TEMPLATE.md`.
 
 Ao concluir essa microação:
 
 1. Atualizar a identidade textual para Epiphyllum Emulator.
-2. Preservar nomes de scripts, imagem Docker, comandos e identificadores
-   funcionais.
-3. Atualizar `STATE.md` e `.local_todo.md`, commitar e prosseguir para
-   F0.A2.M4.
+2. Preservar o link e a referência legal à AI Policy do Azahar.
+3. Preservar URLs de Discord e demais integrações externas.
+4. Atualizar `STATE.md` e `.local_todo.md`, commitar e prosseguir para
+   F0.A2.M5.
