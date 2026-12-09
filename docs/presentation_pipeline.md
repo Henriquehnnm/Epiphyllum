@@ -267,3 +267,141 @@ todos os frames, diferentemente do mailbox de apresentação.
 - Preservar `OpenGLState`, as fences e o mailbox existentes.
 - Não aplicar o filtro de adaptação em `TryPresent`; o blit final deve apenas
   transportar a composição.
+
+## 6. Backend Vulkan
+
+Arquivos principais:
+
+- `src/video_core/renderer_vulkan/renderer_vulkan.cpp`.
+- `src/video_core/renderer_vulkan/renderer_vulkan.h`.
+- `src/video_core/renderer_vulkan/vk_present_window.cpp`.
+- `src/video_core/renderer_vulkan/vk_present_window.h`.
+- `src/video_core/renderer_vulkan/vk_swapchain.cpp`.
+- `src/video_core/renderer_vulkan/vk_scheduler.cpp`.
+- Shaders `vulkan_present.frag`, `vulkan_present_anaglyph.frag` e
+  `vulkan_present_interlaced.frag`.
+
+### 6.1 Entrada do frame
+
+`RendererVulkan::SwapBuffers` é a entrada da apresentação:
+
+1. Determina se há janela secundária.
+2. Obtém o layout da janela principal.
+3. Chama `PrepareRendertarget()`.
+4. Chama `RenderScreenshot()`, quando há captura pendente.
+5. Chama `RenderToWindow(main_present_window, layout, false)` e, se aplicável,
+   renderiza a janela secundária.
+6. Se nenhuma tela foi renderizada, submete o trabalho pendente com
+   `scheduler.Flush()`.
+7. Finaliza com `rasterizer.TickFrame()` e `EndFrame()`.
+
+### 6.2 Aquisição da surface
+
+`PrepareRendertarget` percorre as três entradas de `screen_infos` e chama
+`LoadFBToScreenInfo`, que tenta `rasterizer.AccelerateDisplay`. A `ScreenInfo`
+resultante contém a imagem e a image view usadas na composição. Color fill é
+tratado por `FillScreen`.
+
+### 6.3 Adaptação de janela e composição
+
+`CompileShaders` cria dois samplers de apresentação:
+
+- Índice `0`: linear.
+- Índice `1`: nearest.
+
+`PrepareDraw` seleciona o sampler com
+`present_samplers[!Settings::values.filter_mode.GetValue()]`. Assim,
+`filter_mode=true` usa o sampler linear e `filter_mode=false` usa o nearest.
+O descriptor set associa as três image views de tela a esse sampler, e o
+render pass da janela é iniciado com o pipeline de apresentação corrente.
+
+`DrawScreens` atualiza a cor de fundo, recarrega o pipeline quando solicitado,
+chama `PrepareDraw`, define a matriz ortográfica e desenha as telas de topo,
+inferior e adicional. O cursor é desenhado por `DrawCursor` dentro do mesmo
+render pass.
+
+`DrawSingleScreen` e `DrawSingleScreenStereo` registram os draws com push
+constants. O fragment shader `vulkan_present.frag` amostra
+`screen_textures[screen_id]` com o sampler já associado. Esse é o ponto atual
+da adaptação de janela no Vulkan: o filtro é aplicado por tela/olho durante a
+composição.
+
+`ReloadPipeline` seleciona pipelines embutidos para os modos normal, anáglifo
+e entrelaçado. O Vulkan não consome `pp_shader_name` nem
+`anaglyph_shader_name`; não há pós-processamento customizado nesse backend.
+
+### 6.4 Destino, scheduler e frames em voo
+
+`RenderToWindow` obtém um frame do `PresentWindow`. Em resize, espera a
+apresentação e executa `scheduler.Finish()` antes de recriar o frame. Fora
+desses casos excepcionais, o caminho normal não espera a GPU ociosa.
+
+A composição é gravada no frame por `DrawScreens`. Em seguida,
+`scheduler.Flush(frame->render_ready)` submete o trabalho e sinaliza o
+semáforo de renderização. O frame é então entregue a `window.Present(frame)`.
+
+O `PresentWindow` mantém a swapchain, uma fila de frames livres, uma fila de
+frames a apresentar e uma thread de apresentação. Cada frame possui o semáforo
+`render_ready` e a fence `present_done`. O `Scheduler` registra e submete os
+command buffers, mantém os frames em voo e permite limitar a distância entre a
+CPU e a GPU por `LimitFramesAheadOfGpu`.
+
+### 6.5 Transporte final
+
+`PresentWindow::Present` enfileira o frame. A thread de apresentação chama
+`CopyToSwapchain`, que adquire a imagem da swapchain e registra as barreiras de
+transição de layout.
+
+Quando o blit é suportado, a cópia para a swapchain usa:
+
+```cpp
+cmdbuf.blitImage(frame->image, vk::ImageLayout::eTransferSrcOptimal,
+                 swapchain_image, vk::ImageLayout::eTransferDstOptimal,
+                 MakeImageBlit(frame->width, frame->height, extent.width, extent.height),
+                 Settings::values.filter_mode.GetValue() ? vk::Filter::eLinear
+                                                         : vk::Filter::eNearest);
+```
+
+Quando o blit não é suportado, `copyImage` é usado. O submit espera os
+semáforos `image_acquired` e `render_ready`, sinaliza `present_ready` e chama
+`swapchain.Present()`.
+
+O uso de `filter_mode` no `blitImage` é a segunda aplicação do filtro de
+adaptação no Vulkan, depois da composição em `PrepareDraw`. A implementação
+futura deve remover essa segunda aplicação e deixar o transporte final apenas
+copiar ou apresentar a composição já filtrada.
+
+### 6.6 Screenshot
+
+`RenderScreenshot` consome o pedido e tenta primeiro
+`TryRenderScreenshotWithHostMemory`; se não for possível, usa
+`RenderScreenshotWithStagingCopy`. Os dois caminhos renderizam a composição
+com `DrawScreens` em uma imagem própria, usando o mesmo render pass e os
+mesmos samplers da apresentação, e depois copiam os pixels para o buffer da
+captura.
+
+As barreiras, a cópia e a espera explícita existem apenas no caminho de
+screenshot; elas não fazem parte do caminho normal de apresentação.
+
+### 6.7 Video dumping e pós-processamento
+
+`RendererVulkan` não sobrescreve `PrepareVideoDumping`. O video dumping é
+implementado apenas no backend OpenGL no código atual.
+
+O Vulkan também não possui pós-processamento customizado. Os shaders de
+apresentação são embutidos e selecionados por `ReloadPipeline`; as opções
+`pp_shader_name` e `anaglyph_shader_name` não são aplicadas nesse backend.
+
+### 6.8 Pontos de integração
+
+- Substituir `present_samplers[!filter_mode]` pela seleção do futuro
+  `WindowAdaptationFilter` em `PrepareDraw`.
+- Para FSR 1, criar imagens intermediárias e passes EASU/RCAS integrados ao
+  `Scheduler` e aos frames em voo, com layouts e barreiras corretos.
+- Evitar feedback loop entre a imagem amostrada e a mesma imagem usada como
+  color attachment.
+- Reutilizar imagens intermediárias por dimensões e formato; não alocar por
+  frame.
+- Preservar semáforos, fences e frames em voo; não usar `device.waitIdle` no
+  caminho normal.
+- Não reaplicar o filtro de adaptação no blit para a swapchain.
