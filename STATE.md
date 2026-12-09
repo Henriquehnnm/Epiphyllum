@@ -8,8 +8,7 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 - Fase: F1 — Modelo de configuração e opções de filtro (ativa)
 - Ação: F1.A2 — Implementar migração e compatibilidade de configuração (ativa)
-- Microação: F1.A2.M1 — Adicionar o helper de migração de `filter_mode` (em
-  execução)
+- Microação: F1.A2.M2 — Migrar a leitura e a escrita no Qt (em execução)
 - Branch: `master`
 - Upstream: `origin/master`
 - Situação: o desenvolvedor autorizou executar toda a F1 sem paradas entre as
@@ -17,7 +16,7 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 ## Progresso
 
-- Última microação concluída: F1.A1.M3
+- Última microação concluída: F1.A2.M1
 - Última ação concluída: F1.A1 — Adicionar enum e settings do filtro de
   adaptação
 - Última fase concluída e enviada: F0 — Governança, baseline e identidade
