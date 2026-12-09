@@ -8,8 +8,7 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 - Fase: F1 — Modelo de configuração e opções de filtro (ativa)
 - Ação: F1.A1 — Adicionar enum e settings do filtro de adaptação (ativa)
-- Microação: F1.A1.M2 — Adicionar as chaves e os valores persistentes (em
-  execução)
+- Microação: F1.A1.M3 — Validar e concluir a ação (em execução)
 - Branch: `master`
 - Upstream: `origin/master`
 - Situação: o desenvolvedor autorizou executar toda a F1 sem paradas entre as
@@ -17,7 +16,7 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 ## Progresso
 
-- Última microação concluída: F1.A1.M1
+- Última microação concluída: F1.A1.M2
 - Última ação concluída: F0.A4 — Registrar o baseline de build e testes
 - Última fase concluída e enviada: F0 — Governança, baseline e identidade
   documental
@@ -95,7 +94,8 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 | Microação | Resultado | Commit |
 |---|---|---|
-| F1.A1.M1 | Enum `WindowAdaptationFilter`, helpers e testes | pendente no registro |
+| F1.A1.M1 | Enum `WindowAdaptationFilter`, helpers e testes | `12ef219ef` |
+| F1.A1.M2 | Chaves, valores persistentes, log e documentação | pendente no registro |
 
 ### Validações da F1.A1.M1
 
@@ -109,6 +109,21 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
   passou: 3 casos, 21 asserções.
 - Suíte completa passou: 70 casos, 65 aprovados, 5 pulados e 1.123 asserções
   aprovadas; os pulos continuam sendo os testes de áudio sem `dspaudio.cdc`.
+
+### Validações da F1.A1.M2
+
+- `window_adaptation_filter` e `fsr_sharpness` foram adicionados às chaves
+  compartilhadas em `CMakeModules/GenerateSettingKeys.cmake`; o header gerado
+  contém as duas definições.
+- `Settings::values.window_adaptation_filter` tem default `Bilinear` e
+  `Settings::values.fsr_sharpness` tem default `25`, faixa 0–200 com clamp
+  determinístico.
+- Log e `RestoreGlobalState` cobrem as duas configurações.
+- `docs/presentation_pipeline.md` atualizado com tipo, default, faixa,
+  semântica e estágio de cada configuração.
+- `cmake --build /home/henrique/epiphyllum-build --target tests -j3`
+  concluído com sucesso após a regeneração das chaves.
+- Testes de settings passaram: 5 casos e 27 asserções.
 
 ## Resultado da ação F0.A2
 

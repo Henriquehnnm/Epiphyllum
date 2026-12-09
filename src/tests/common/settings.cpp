@@ -38,3 +38,23 @@ TEST_CASE("WindowAdaptationFilter falls back to Bilinear for unknown values",
                 static_cast<u32>(WindowAdaptationFilter::Bilinear));
     }
 }
+
+TEST_CASE("Window adaptation settings expose the expected defaults", "[common][settings]") {
+    using Settings::WindowAdaptationFilter;
+
+    REQUIRE(Settings::values.window_adaptation_filter.GetLabel() == "window_adaptation_filter");
+    REQUIRE(static_cast<u32>(Settings::values.window_adaptation_filter.GetDefault()) ==
+            static_cast<u32>(WindowAdaptationFilter::Bilinear));
+    REQUIRE(Settings::values.fsr_sharpness.GetLabel() == "fsr_sharpness");
+    REQUIRE(Settings::values.fsr_sharpness.GetDefault() == 25);
+}
+
+TEST_CASE("fsr_sharpness clamps values to its declared range", "[common][settings]") {
+    Settings::SwitchableSetting<u32, true> sharpness{25, 0, 200, "fsr_sharpness_test"};
+
+    sharpness.SetValue(500);
+    REQUIRE(sharpness.GetValue() == 200);
+
+    sharpness.SetValue(0);
+    REQUIRE(sharpness.GetValue() == 0);
+}

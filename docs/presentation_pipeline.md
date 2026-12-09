@@ -116,11 +116,17 @@ adaptação da imagem final e não substitui `TextureFilter`.
 |---|---|---|---|---|
 | `texture_filter` | `Settings::TextureFilter` | `NoFilter` | Textura do jogo | Upscaling de texturas guest no rasterizer cache |
 | `texture_sampling` | `Settings::TextureSampling` | `GameControlled` | Amostragem de textura | Substitui a filtragem definida pelo jogo |
-| `filter_mode` | `bool` | `true` | Adaptação de janela | `true` = linear, `false` = nearest; será migrado |
+| `filter_mode` | `bool` | `true` | Adaptação de janela (legado) | `true` = linear, `false` = nearest; permanece apenas como chave legada de leitura e migração |
 | `pp_shader_name` | `std::string` | `None (builtin)` | Pós-processamento | Consumido apenas pelo OpenGL atualmente |
 | `anaglyph_shader_name` | `std::string` | `Dubois (builtin)` | Pós-processamento anáglifo | Consumido apenas pelo OpenGL atualmente |
-| `window_adaptation_filter` | planejado: enum | planejado: Bilinear | Adaptação de janela | Nearest=0, Bilinear=1, Bicubic=2, Lanczos=3, Fsr1=4 |
-| `fsr_sharpness` | planejado: float | definido em F1 | RCAS do FSR 1 | Faixa e validação serão definidas na implementação |
+| `window_adaptation_filter` | `Settings::WindowAdaptationFilter` | `Bilinear` | Adaptação de janela | Nearest=0, Bilinear=1, Bicubic=2, Lanczos=3, Fsr1=4; valores inválidos caem em Bilinear |
+| `fsr_sharpness` | `u32` (0–200%) | `25` | RCAS do FSR 1 | `0` desliga o sharpening; `200` é o máximo; a F3 aplica `fsr_sharpness / 100.0` em `FsrRcasCon` |
+
+`window_adaptation_filter` e `fsr_sharpness` são `SwitchableSetting`s e
+respeitam o escopo global e as configurações por jogo do frontend. Na F1 elas
+apenas persistem a escolha, sem alterar o pipeline; a F2 passa a consumi-las
+na composição por tela/olho. `filter_mode` permanece como chave legada
+somente para leitura e migração, sem ser ressignificada.
 
 `filter_mode` é uma `SwitchableSetting`, portanto respeita o escopo global e
 as configurações por jogo do frontend. A migração para

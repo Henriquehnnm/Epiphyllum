@@ -687,6 +687,9 @@ struct Values {
     Setting<s32> cardboard_y_shift{0, Keys::cardboard_y_shift};
 
     SwitchableSetting<bool> filter_mode{true, Keys::filter_mode};
+    SwitchableSetting<WindowAdaptationFilter> window_adaptation_filter{
+        WindowAdaptationFilter::Bilinear, Keys::window_adaptation_filter};
+    SwitchableSetting<u32, true> fsr_sharpness{25, 0, 200, Keys::fsr_sharpness};
     SwitchableSetting<std::string> pp_shader_name{"None (builtin)", Keys::pp_shader_name};
     SwitchableSetting<std::string> anaglyph_shader_name{"Dubois (builtin)",
                                                         Keys::anaglyph_shader_name};

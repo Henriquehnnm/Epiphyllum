@@ -73,6 +73,23 @@ std::string_view GetTextureSamplingName(TextureSampling sampling) {
     }
 }
 
+std::string_view GetWindowAdaptationFilterName(WindowAdaptationFilter filter) {
+    switch (filter) {
+    case WindowAdaptationFilter::Nearest:
+        return "Nearest";
+    case WindowAdaptationFilter::Bilinear:
+        return "Bilinear";
+    case WindowAdaptationFilter::Bicubic:
+        return "Bicubic";
+    case WindowAdaptationFilter::Lanczos:
+        return "Lanczos";
+    case WindowAdaptationFilter::Fsr1:
+        return "Fsr1";
+    default:
+        return "Invalid";
+    }
+}
+
 } // Anonymous namespace
 
 Values values = {};
@@ -111,6 +128,9 @@ void LogSettings() {
                 values.use_limit_frames_ahead_of_gpu.GetValue());
     log_setting("Renderer_PostProcessingShader", values.pp_shader_name.GetValue());
     log_setting("Renderer_FilterMode", values.filter_mode.GetValue());
+    log_setting("Renderer_WindowAdaptationFilter",
+                GetWindowAdaptationFilterName(values.window_adaptation_filter.GetValue()));
+    log_setting("Renderer_FsrSharpness", values.fsr_sharpness.GetValue());
     log_setting("Renderer_TextureFilter", GetTextureFilterName(values.texture_filter.GetValue()));
     log_setting("Renderer_TextureSampling",
                 GetTextureSamplingName(values.texture_sampling.GetValue()));
@@ -253,6 +273,8 @@ void RestoreGlobalState(bool is_powered_on) {
     values.swap_eyes_3d.SetGlobal(true);
     values.factor_3d.SetGlobal(true);
     values.filter_mode.SetGlobal(true);
+    values.window_adaptation_filter.SetGlobal(true);
+    values.fsr_sharpness.SetGlobal(true);
     values.pp_shader_name.SetGlobal(true);
     values.anaglyph_shader_name.SetGlobal(true);
     values.dump_textures.SetGlobal(true);
