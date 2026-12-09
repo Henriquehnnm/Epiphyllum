@@ -11,15 +11,15 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 - Microação: F0.A3.M5 — Validar e concluir a ação
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: M4 concluída; ação F0.A3 em execução; prosseguindo para M5
+- Situação: ação F0.A3 concluída; aguardando confirmação do desenvolvedor
 
 ## Progresso
 
-- Última microação concluída: F0.A3.M4
-- Última ação concluída: F0.A2 — Renomear a identidade documental
+- Última microação concluída: F0.A3.M5
+- Última ação concluída: F0.A3 — Documentar o pipeline de apresentação e filtros
 - Última fase concluída e enviada: nenhuma
-- Ação ativa: F0.A3 — Documentar o pipeline de apresentação e filtros
-- Próxima microação: F0.A3.M5 — Validar e concluir a ação
+- Ação ativa: nenhuma; F0.A3 concluída aguardando confirmação
+- Próxima ação: F0.A4 — Registrar o baseline de build e testes, após confirmação
 
 ## Estado técnico
 
@@ -46,8 +46,9 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 - `AGENTS.md`: criado em F0.A1.M1, revisado em F0.A1.M3 e atualizado em
   F0.A2.M2 com o workflow de parada por ação.
 - `STATE.md`: criado em F0.A1.M1 e atualizado nas microações seguintes.
-- `.local_todo.md`: reescrito nesta ação para as microações de F0.A3.
-- `TODO.md`: F0.A1 e F0.A2 concluídas; F0.A3 ativa.
+- `.local_todo.md`: contém as microações concluídas de F0.A3; será reescrito
+  para a próxima ação após a confirmação do desenvolvedor.
+- `TODO.md`: F0.A1, F0.A2 e F0.A3 concluídas; F0.A4 pendente.
 
 ## Histórico da ação F0.A1
 
@@ -74,7 +75,8 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 | F0.A3.M1 | Visão geral e taxonomia dos filtros | `2440e9427` |
 | F0.A3.M2 | Caminho OpenGL | `e7a354353` |
 | F0.A3.M3 | Caminho Vulkan | `1228ee8e6` |
-| F0.A3.M4 | Software, captura e transporte final | este commit |
+| F0.A3.M4 | Software, captura e transporte final | `221400227` |
+| F0.A3.M5 | Validação final e conclusão da ação | este commit |
 
 ## Resultado da ação F0.A2
 
@@ -84,21 +86,24 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
   proveniência foram preservados.
 - A referência legal à AI Policy do Azahar permaneceu no template de PR.
 
-## Ação em execução: F0.A3
+## Resultado da ação F0.A3
 
 **Objetivo:** documentar a ordem real do pipeline de apresentação e separar
 as etapas de filtragem, preparando a implementação de F2 e F3 sem ambiguidade.
 
-### Escopo documental
+### Entregas
 
-- Criar `docs/presentation_pipeline.md`.
-- Registrar a ordem: surface → filtro de adaptação por tela/olho → composição
-  → pós-processamento → captura/dumping → mailbox/swapchain.
-- Distinguir `TextureFilter`, filtro de adaptação de janela, pós-processamento
-  e `TextureSampling`.
-- Identificar os pontos de integração OpenGL, Vulkan e software.
-- Registrar a dupla aplicação atual no transporte final e as invariantes que
-  a implementação futura deve respeitar.
+- `docs/presentation_pipeline.md` criado e completo, com seções 1 a 10.
+- Ordem real documentada: surface → adaptação por tela/olho → composição →
+  captura/dumping → transporte final.
+- `TextureFilter`, `TextureSampling`, filtro de adaptação de janela e
+  pós-processamento descritos como etapas distintas.
+- Pontos de integração OpenGL, Vulkan e software identificados.
+- Dupla aplicação atual no transporte final registrada: OpenGL com
+  `glBlitFramebuffer(..., GL_LINEAR)` e Vulkan com `filter_mode` no
+  `blitImage` para a swapchain.
+- Invariantes de performance, cache, sincronização e fallback registradas para
+  a implementação futura.
 
 ### Microações
 
@@ -106,8 +111,7 @@ as etapas de filtragem, preparando a implementação de F2 e F3 sem ambiguidade.
 - [x] F0.A3.M2 — Backend OpenGL documentado.
 - [x] F0.A3.M3 — Backend Vulkan documentado.
 - [x] F0.A3.M4 — Software, captura e transporte final documentados.
-- [ ] F0.A3.M5 — Validação final e conclusão da ação.
-- [ ] F0.A3.M5 — Validação final e conclusão da ação.
+- [x] F0.A3.M5 — Validação final e conclusão da ação.
 
 ## Alterações preexistentes do usuário
 
@@ -142,24 +146,43 @@ as etapas de filtragem, preparando a implementação de F2 e F3 sem ambiguidade.
 
 ## Validações desta microação
 
-- A seção de software documenta `SwapBuffers`, `PrepareRenderTarget`,
-  `LoadFBToScreenInfo`, `TryPresent` vazio e o consumo de `ScreenInfo` pelo
-  Qt (`LoadFramebuffer`, `QImage::scaled`) e pelo libretro (`blit_screen`).
-- A seção de captura documenta `RenderScreenshot` nos dois backends
-  acelerados, `FrameLayoutFromResolutionScale`, `FrameDumperOpenGL` e
-  `PresentLoop`.
-- `RendererSettings::screenshot_requested`, a ausência de
-  `PrepareVideoDumping` em Vulkan/software e a ausência de consumo de
-  screenshot no renderer software foram confirmadas no código.
-- A seção de transporte final registra a dupla filtragem atual (OpenGL com
-  `GL_LINEAR`, Vulkan com `filter_mode` no `blitImage`) e a tabela de
-  invariantes para a implementação.
+- `docs/presentation_pipeline.md` revisado integralmente contra o código.
+- Numeração corrigida: havia dois "## 5"; as seções agora vão de 1 a 10, com
+  subseções consistentes.
+- Símbolos e arquivos conferidos: `RendererOpenGL::SwapBuffers`,
+  `PrepareRendertarget`, `RenderScreenshot`, `RenderToMailbox`, `DrawScreens`,
+  `DrawSingleScreen`, `DrawSingleScreenStereo`, `ReloadShader`, `TryPresent`,
+  `ConfigureFramebufferTexture`, `LoadFBToScreenInfo`, `DrawTopScreen`,
+  `DrawBottomScreen`, `FrameDumperOpenGL`, `OGLVideoDumpingMailbox`,
+  `RendererVulkan::SwapBuffers`, `PrepareRendertarget`, `PrepareDraw`,
+  `DrawScreens`, `RenderToWindow`, `CompileShaders`, `ReloadPipeline`,
+  `DrawCursor`, `LimitFramesAheadOfGpu`, `FillScreen`,
+  `TryRenderScreenshotWithHostMemory`, `RenderScreenshotWithStagingCopy`,
+  `PresentWindow::Present`, `PresentThread`, `CopyToSwapchain`,
+  `RendererSoftware::SwapBuffers`, `PrepareRenderTarget`,
+  `LoadFBToScreenInfo`, `TryPresent`, `RendererSettings::screenshot_requested`,
+  `FrameLayoutFromResolutionScale`, `GRenderWindow::LoadFramebuffer`,
+  `QImage::scaled` e o `blit_screen` do libretro.
+- Os valores de `TextureFilter` (`NoFilter`, `Anime4K`, `Bicubic`,
+  `ScaleForce`, `xBRZ`, `MMPX`), `TextureSampling` (`GameControlled`,
+  `NearestNeighbor`, `Linear`) e os defaults de `texture_filter`,
+  `texture_sampling`, `filter_mode`, `pp_shader_name` e
+  `anaglyph_shader_name` foram confirmados.
+- `FrameDumperOpenGL::PresentLoop` foi confirmado: espera `render_fence` com
+  `glWaitSync`, lê para PBO e entrega ao `VideoDumper`.
+- A ausência de `PrepareVideoDumping` em Vulkan/software e a ausência de
+  consumo de screenshot no renderer software foram confirmadas.
+- `git diff --check` foi executado sem encontrar erros.
+- A F0.A3 foi marcada como concluída no `TODO.md`.
+- O commit contém exclusivamente o documento, `TODO.md`, `STATE.md` e
+  `.local_todo.md`.
 
 ## Pendências e riscos
 
-- `docs/presentation_pipeline.md` está completo em conteúdo; falta apenas a
-  validação final da ação (coerência interna, referências e marcação no
-  `TODO.md`) na F0.A3.M5.
+- A F0.A3 está concluída; a F0.A4 (baseline de build e testes) depende da
+  confirmação do desenvolvedor antes de iniciar.
+- A F0.A4 deve executar as validações disponíveis neste ambiente e registrar
+  explicitamente o que depender de GPU ou de CI.
 - As traduções em `dist/languages/` não serão editadas manualmente; a
   identidade nelas permanece sob o fluxo do Transifex.
 - A exclusão preexistente de `AI-POLICY.md` deve continuar isolada dos commits.
@@ -170,19 +193,19 @@ as etapas de filtragem, preparando a implementação de F2 e F3 sem ambiguidade.
 
 ## Ponto exato de parada
 
-A microação F0.A3.M4 foi concluída. A ação F0.A3 permanece em execução e
-segue automaticamente para F0.A3.M5, sem parada para confirmação.
+A ação F0.A3 foi concluída e validada. A execução está parada aguardando a
+confirmação do desenvolvedor, conforme o workflow. Nenhum trabalho da F0.A4
+foi iniciado.
 
-## Próxima microação
+## Próxima ação
 
-**F0.A3.M5 — Validar e concluir a ação.**
+**F0.A4 — Registrar o baseline de build e testes**, somente após a
+confirmação do desenvolvedor.
 
-Ao concluir essa microação:
+Ao iniciar essa ação:
 
-1. Revisar o documento completo contra o código, os links internos e a
-   nomenclatura real.
-2. Executar `git diff --check` e conferir o conteúdo do commit.
-3. Marcar F0.A3 como concluída no `TODO.md`.
-4. Atualizar `STATE.md` com o resultado da ação e o ponto de parada para
-   confirmação do desenvolvedor.
-5. Commitar e parar para confirmação, conforme o workflow.
+1. Reescrever `.local_todo.md` do zero com as microações da F0.A4.
+2. Registrar a ação e a primeira microação em `STATE.md`.
+3. Confirmar o build desktop disponível no ambiente.
+4. Executar a suíte de testes existente e registrar o resultado.
+5. Documentar limitações de GPU/CI e comandos reproduzíveis.

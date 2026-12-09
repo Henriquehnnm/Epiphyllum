@@ -32,7 +32,7 @@ arquitetura gráfica antes de alterar código funcional.
   - Preservar copyrights, atribuições, URLs, namespaces e identificadores.
   - Não alterar binários, pacotes, alvos de build ou chaves de configuração.
 
-- [ ] **F0.A3 — Documentar o pipeline de apresentação e filtros**
+- [x] **F0.A3 — Documentar o pipeline de apresentação e filtros**
   - Registrar a ordem: surface → filtro → composição → pós-processamento →
     mailbox/swapchain.
   - Documentar `TextureFilter`, `WindowAdaptationFilter` e pós-processamento.

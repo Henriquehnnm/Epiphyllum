@@ -146,7 +146,7 @@ seguinte equivalência:
 - Uma nova etapa gráfica deve ser registrada neste documento com sua posição
   na ordem canônica e seu critério de cache.
 
-## 5. Backend OpenGL
+## 6. Backend OpenGL
 
 Arquivos principais:
 
@@ -158,7 +158,7 @@ Arquivos principais:
 - Shaders `opengl_present.frag`, `opengl_present_anaglyph.frag` e
   `opengl_present_interlaced.frag`.
 
-### 5.1 Entrada do frame
+### 6.1 Entrada do frame
 
 `RendererOpenGL::SwapBuffers` é a entrada da apresentação:
 
@@ -176,7 +176,7 @@ No caminho libretro (`HAVE_LIBRETRO`), `SwapBuffers` chama `DrawScreens`
 diretamente no framebuffer padrão e depois `render_window.SwapBuffers()`, sem
 mailbox.
 
-### 5.2 Aquisição da surface
+### 6.2 Aquisição da surface
 
 `PrepareRendertarget` percorre as três entradas de `screen_infos` (topo
 esquerdo, topo direito e tela inferior). Quando dimensões ou formato mudam,
@@ -187,7 +187,7 @@ puder ser acelerada, ou se houver color fill, o framebuffer guest é enviado
 para a textura de tela com `glTexSubImage2D`. A surface acelerada é reutilizada
 enquanto formato e dimensões permanecerem válidos.
 
-### 5.3 Adaptação de janela e composição
+### 6.3 Adaptação de janela e composição
 
 `DrawScreens` atualiza a cor de fundo e o shader de apresentação quando
 solicitado, define viewport e matriz ortográfica, e desenha as telas conforme
@@ -212,7 +212,7 @@ composição.
 pós-processamento é concatenado ao fragment shader de apresentação, portanto
 não existe um passe separado de pós-processamento no OpenGL atual.
 
-### 5.4 Destino e mailbox
+### 6.4 Destino e mailbox
 
 `RenderToMailbox` obtém um frame livre do `OGLTextureMailbox`, espera as fences
 de apresentação anteriores, recria o frame se o layout mudou e chama
@@ -225,7 +225,7 @@ apresentação. O FBO de renderização e o FBO de apresentação compartilham o
 mesmo renderbuffer de cor. O frontend consome os frames pela thread de
 apresentação.
 
-### 5.5 Transporte final
+### 6.5 Transporte final
 
 `RendererOpenGL::TryPresent` é executado pela thread de apresentação do
 frontend. Ele obtém o frame, espera `render_fence` e faz:
@@ -243,7 +243,7 @@ filtragem no transporte final. A implementação futura deve remover essa
 segunda aplicação do filtro de adaptação, deixando o transporte apenas copiar
 ou apresentar a composição final.
 
-### 5.6 Captura e video dumping
+### 6.6 Captura e video dumping
 
 `RenderScreenshot` cria um FBO temporário com renderbuffer `GL_RGB8` nas
 dimensões do layout solicitado, chama `DrawScreens(layout, false)`, lê os
@@ -257,7 +257,7 @@ flipped=true)`. A `PresentLoop` espera a fence de renderização, lê os pixels
 para um PBO e entrega o frame ao `VideoDumper`. O mailbox de dumping preserva
 todos os frames, diferentemente do mailbox de apresentação.
 
-### 5.7 Pontos de integração
+### 6.7 Pontos de integração
 
 - Substituir a seleção `samplers[filter_mode]` em `DrawSingleScreen` e
   `DrawSingleScreenStereo` pela seleção do futuro `WindowAdaptationFilter`.
@@ -268,7 +268,7 @@ todos os frames, diferentemente do mailbox de apresentação.
 - Não aplicar o filtro de adaptação em `TryPresent`; o blit final deve apenas
   transportar a composição.
 
-## 6. Backend Vulkan
+## 7. Backend Vulkan
 
 Arquivos principais:
 
@@ -281,7 +281,7 @@ Arquivos principais:
 - Shaders `vulkan_present.frag`, `vulkan_present_anaglyph.frag` e
   `vulkan_present_interlaced.frag`.
 
-### 6.1 Entrada do frame
+### 7.1 Entrada do frame
 
 `RendererVulkan::SwapBuffers` é a entrada da apresentação:
 
@@ -295,14 +295,14 @@ Arquivos principais:
    `scheduler.Flush()`.
 7. Finaliza com `rasterizer.TickFrame()` e `EndFrame()`.
 
-### 6.2 Aquisição da surface
+### 7.2 Aquisição da surface
 
 `PrepareRendertarget` percorre as três entradas de `screen_infos` e chama
 `LoadFBToScreenInfo`, que tenta `rasterizer.AccelerateDisplay`. A `ScreenInfo`
 resultante contém a imagem e a image view usadas na composição. Color fill é
 tratado por `FillScreen`.
 
-### 6.3 Adaptação de janela e composição
+### 7.3 Adaptação de janela e composição
 
 `CompileShaders` cria dois samplers de apresentação:
 
@@ -330,7 +330,7 @@ composição.
 e entrelaçado. O Vulkan não consome `pp_shader_name` nem
 `anaglyph_shader_name`; não há pós-processamento customizado nesse backend.
 
-### 6.4 Destino, scheduler e frames em voo
+### 7.4 Destino, scheduler e frames em voo
 
 `RenderToWindow` obtém um frame do `PresentWindow`. Em resize, espera a
 apresentação e executa `scheduler.Finish()` antes de recriar o frame. Fora
@@ -346,7 +346,7 @@ frames a apresentar e uma thread de apresentação. Cada frame possui o semáfor
 command buffers, mantém os frames em voo e permite limitar a distância entre a
 CPU e a GPU por `LimitFramesAheadOfGpu`.
 
-### 6.5 Transporte final
+### 7.5 Transporte final
 
 `PresentWindow::Present` enfileira o frame. A thread de apresentação chama
 `CopyToSwapchain`, que adquire a imagem da swapchain e registra as barreiras de
@@ -371,7 +371,7 @@ adaptação no Vulkan, depois da composição em `PrepareDraw`. A implementaçã
 futura deve remover essa segunda aplicação e deixar o transporte final apenas
 copiar ou apresentar a composição já filtrada.
 
-### 6.6 Screenshot
+### 7.6 Screenshot
 
 `RenderScreenshot` consome o pedido e tenta primeiro
 `TryRenderScreenshotWithHostMemory`; se não for possível, usa
@@ -383,7 +383,7 @@ captura.
 As barreiras, a cópia e a espera explícita existem apenas no caminho de
 screenshot; elas não fazem parte do caminho normal de apresentação.
 
-### 6.7 Video dumping e pós-processamento
+### 7.7 Video dumping e pós-processamento
 
 `RendererVulkan` não sobrescreve `PrepareVideoDumping`. O video dumping é
 implementado apenas no backend OpenGL no código atual.
@@ -392,7 +392,7 @@ O Vulkan também não possui pós-processamento customizado. Os shaders de
 apresentação são embutidos e selecionados por `ReloadPipeline`; as opções
 `pp_shader_name` e `anaglyph_shader_name` não são aplicadas nesse backend.
 
-### 6.8 Pontos de integração
+### 7.8 Pontos de integração
 
 - Substituir `present_samplers[!filter_mode]` pela seleção do futuro
   `WindowAdaptationFilter` em `PrepareDraw`.
@@ -406,7 +406,7 @@ apresentação são embutidos e selecionados por `ReloadPipeline`; as opções
   caminho normal.
 - Não reaplicar o filtro de adaptação no blit para a swapchain.
 
-## 7. Backend software
+## 8. Backend software
 
 `VideoCore::CreateRenderer` seleciona `SwRenderer::RendererSoftware` quando a
 API gráfica é `Settings::GraphicsAPI::Software`.
@@ -431,9 +431,9 @@ dumping. Ele é um caminho de referência e não é o alvo inicial do
 fallback explícito e documentado para esse backend, sem prometer paridade com
 OpenGL e Vulkan.
 
-## 8. Captura e video dumping
+## 9. Captura e video dumping
 
-### 8.1 Screenshots
+### 9.1 Screenshots
 
 Os dois backends acelerados renderizam a captura como uma composição
 adicional, usando os mesmos samplers e o mesmo filtro de adaptação da
@@ -457,7 +457,7 @@ nessa composição.
 O backend software não consome `RendererSettings::screenshot_requested`;
 portanto, a captura via renderer não é concluída nesse backend.
 
-### 8.2 Video dumping
+### 9.2 Video dumping
 
 O video dumping é implementado apenas no backend OpenGL. `FrameDumperOpenGL`
 usa um contexto compartilhado e um `OGLVideoDumpingMailbox`. Durante
@@ -469,16 +469,16 @@ O mailbox de dumping preserva todos os frames, enquanto o mailbox de
 apresentação pode descartar frames antigos. `RendererVulkan` e
 `RendererSoftware` não sobrescrevem `PrepareVideoDumping`.
 
-### 8.3 Requisito de consistência
+### 9.3 Requisito de consistência
 
 Screenshots e video dumping devem usar exatamente a mesma composição filtrada
 da apresentação. Eles não devem aplicar uma segunda vez o filtro de adaptação
 nem divergir na escolha de layout, dimensões ou shader. Os testes de F4 devem
 cobrir todos os filtros e layouts suportados.
 
-## 9. Transporte final e invariantes
+## 10. Transporte final e invariantes
 
-### 9.1 Situação atual
+### 10.1 Situação atual
 
 | Backend | Composição | Transporte final | Segunda filtragem |
 |---|---|---|---|
@@ -491,7 +491,7 @@ blit final. O Vulkan aplica `filter_mode` na composição e novamente no
 `blitImage` para a swapchain. Os dois comportamentos precisam ser corrigidos
 para que o filtro de adaptação seja aplicado uma única vez.
 
-### 9.2 Invariantes para a implementação
+### 10.2 Invariantes para a implementação
 
 1. Aplicar o filtro de adaptação uma única vez por tela/olho, antes da
    composição final.
@@ -519,7 +519,7 @@ para que o filtro de adaptação seja aplicado uma única vez.
 12. Registrar neste documento qualquer nova etapa gráfica, sua posição na
     ordem canônica e seu critério de cache.
 
-### 9.3 Pontos de integração
+### 10.3 Pontos de integração
 
 | Etapa | OpenGL | Vulkan | Software |
 |---|---|---|---|
