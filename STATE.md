@@ -8,18 +8,18 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 - Fase: F0 — Governança, baseline e identidade documental
 - Ação: F0.A4 — Registrar o baseline de build e testes
-- Microação: F0.A4.M1 — Auditar o ambiente e registrar o inventário
+- Microação: F0.A4.M3 — Compilar o alvo `tests`
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: ação iniciada e confirmada pelo desenvolvedor; M1 em execução
+- Situação: M2 concluída; ação F0.A4 em execução; prosseguindo para M3
 
 ## Progresso
 
-- Última microação concluída: F0.A3.M5
+- Última microação concluída: F0.A4.M2
 - Última ação concluída: F0.A3 — Documentar o pipeline de apresentação e filtros
 - Última fase concluída e enviada: nenhuma
 - Ação ativa: F0.A4 — Registrar o baseline de build e testes
-- Próxima microação: F0.A4.M1 — Auditar o ambiente e registrar o inventário
+- Próxima microação: F0.A4.M3 — Compilar o alvo `tests`
 
 ## Estado técnico
 
@@ -81,7 +81,8 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 | Microação | Resultado | Commit |
 |---|---|---|
-| F0.A4.M1 | Auditoria do ambiente de build | este commit |
+| F0.A4.M1 | Auditoria do ambiente de build | `6febcbec5` |
+| F0.A4.M2 | Submodules e configure do baseline | este commit |
 
 ## Resultado da ação F0.A2
 
@@ -125,8 +126,8 @@ de testes existente e registrar limitações e comandos reproduzíveis.
 
 ### Microações
 
-- [ ] F0.A4.M1 — Auditar o ambiente e registrar o inventário.
-- [ ] F0.A4.M2 — Inicializar dependências e configurar o build.
+- [x] F0.A4.M1 — Auditar o ambiente e registrar o inventário.
+- [x] F0.A4.M2 — Inicializar dependências e configurar o build.
 - [ ] F0.A4.M3 — Compilar o alvo `tests`.
 - [ ] F0.A4.M4 — Executar a suíte de testes.
 - [ ] F0.A4.M5 — Compilar o frontend desktop `citra_qt`.
@@ -164,11 +165,17 @@ de testes existente e registrar limitações e comandos reproduzíveis.
 ### Consequências para o baseline
 
 - Os submodules precisam ser inicializados antes do configure.
-- O Qt será obtido pelo mecanismo `download_qt(6.10.3)` do próprio projeto.
+- O Qt 6.10.3 é baixado manualmente via `aqtinstall` (`linux_gcc_64`) e
+  apontado por `CMAKE_PREFIX_PATH`; o caminho de download do projeto para
+  Linux é desativado por `USE_SYSTEM_QT` e usa um nome de arquitetura que o
+  aqt atual não aceita.
+- O build fica em `/home/henrique/epiphyllum-build`, fora do worktree,
+  porque o `+` de `C++` no caminho quebra a regex do CMake do OpenAL Soft.
 - `ENABLE_FFMPEG=OFF` evita a exigência de FFmpeg 7.x; video dumping por
   FFmpeg fica fora do baseline.
 - `ENABLE_LTO=OFF` reduz memória e tempo de build sem alterar a semântica.
-- O diretório `build-epiphyllum/` é ignorado por `build-*/` no `.gitignore`.
+- O configure foi concluído com `Release`, Qt, OpenGL, Vulkan e testes
+  habilitados; os alvos `tests` e `citra_qt` existem.
 
 ## Alterações preexistentes do usuário
 
@@ -200,26 +207,29 @@ de testes existente e registrar limitações e comandos reproduzíveis.
     bloqueio, ambiguidade ou decisão explícita do desenvolvedor.
 13. A documentação do pipeline deve refletir o código real, citando funções e
     arquivos em vez de números de linha sujeitos a alteração.
-14. O baseline usa `build-epiphyllum/`, ignorado por `build-*/`, para manter o
-    worktree limpo.
+14. O baseline usa `/home/henrique/epiphyllum-build`, fora do worktree,
+    porque o `+` de `C++` no caminho quebra a regex do CMake do OpenAL Soft.
 15. O baseline configura `ENABLE_FFMPEG=OFF` porque o FFmpeg do sistema é 9.x
     e o projeto exige 7.x; o video dumping por FFmpeg fica fora do baseline.
-16. O Qt é obtido pelo `download_qt(6.10.3)` do projeto, pois não há pacotes
-    de desenvolvimento Qt6 no sistema.
+16. O Qt 6.10.3 é obtido manualmente via `aqtinstall` (`linux_gcc_64`) e
+    apontado por `CMAKE_PREFIX_PATH`, pois não há pacotes de desenvolvimento
+    Qt6 no sistema e o caminho de download do projeto não cobre Linux.
 17. O baseline usa `ENABLE_LTO=OFF` para reduzir memória e tempo de build;
     isso não altera a semântica funcional.
 
 ## Validações desta microação
 
-- Ferramentas e versões registradas a partir da saída dos próprios comandos.
-- `git submodule status` confirmou que todos os submodules estão sem conteúdo.
-- `rpm -q` confirmou a ausência de `qt6-qtbase-devel` e dos pacotes Boost de
-  desenvolvimento; `Qt6Config.cmake` não existe.
-- FFmpeg 9.0.2 detectado via `rpm`; o projeto exige a série 7.x.
-- `vulkaninfo --summary` e `glxinfo -B` confirmaram Intel Iris Xe, Vulkan 1.4
-  e OpenGL 4.6.
-- `df -h`, `free -h` e `swapon --show` registraram disco, RAM e zram.
-- Nenhum `CMakeCache.txt` foi encontrado em `/home/henrique` (profundidade 4).
+- `git submodule update --init --recursive` concluiu; `git submodule status`
+  não mostra mais entradas com `-`.
+- O Qt 6.10.3 foi instalado via `aqtinstall` em
+  `/home/henrique/epiphyllum-build/externals/qt/6.10.3/gcc_64`; o
+  `Qt6Config.cmake` foi confirmado.
+- O configure foi concluído sem erros; o cache confirma
+  `CMAKE_BUILD_TYPE=Release`, `ENABLE_FFMPEG=OFF`, `ENABLE_LTO=OFF`,
+  `ENABLE_QT=ON`, `ENABLE_VULKAN=ON`, `ENABLE_TESTS=ON` e `Qt6_DIR` apontando
+  para o prefixo baixado.
+- Os alvos Ninja `tests` e `citra_qt` foram confirmados.
+- O log `aqtinstall.log` gerado na raiz foi removido e não entrou no commit.
 - `git diff --check` foi executado sem encontrar erros.
 - O commit contém exclusivamente `.local_todo.md` e `STATE.md`.
 
@@ -239,16 +249,17 @@ de testes existente e registrar limitações e comandos reproduzíveis.
 
 ## Ponto exato de parada
 
-A ação F0.A4 foi iniciada após confirmação do desenvolvedor. A microação
-F0.A4.M1 (auditoria do ambiente) está em execução; o próximo passo é validar
-o inventário registrado e commitar.
+A microação F0.A4.M2 foi concluída. A ação F0.A4 permanece em execução e
+segue automaticamente para F0.A4.M3, sem parada para confirmação.
 
 ## Próxima microação
 
-**F0.A4.M1 — Auditar o ambiente e registrar o inventário.**
+**F0.A4.M3 — Compilar o alvo `tests`.**
 
 Ao concluir essa microação:
 
-1. Conferir os dados de ferramentas, dependências, GPU, disco e memória.
-2. Registrar os comandos executados e as limitações encontradas em `STATE.md`.
-3. Atualizar `.local_todo.md`, commitar e prosseguir para F0.A4.M2.
+1. Executar `cmake --build /home/henrique/epiphyllum-build --target tests
+   -j3`.
+2. Confirmar o binário em `bin/Release/tests` e registrar eventuais avisos.
+3. Atualizar `.local_todo.md` e `STATE.md`, commitar e prosseguir para
+   F0.A4.M4.
