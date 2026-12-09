@@ -27,7 +27,7 @@ arquitetura gráfica antes de alterar código funcional.
   - Definir hierarquia Fases → Ações → Microações, regras de commit e push.
   - Validar consistência dos documentos e isolar alterações preexistentes.
 
-- [ ] **F0.A2 — Renomear a identidade documental para Epiphyllum Emulator**
+- [x] **F0.A2 — Renomear a identidade documental para Epiphyllum Emulator**
   - Atualizar README e documentação de usuário/desenvolvedor.
   - Preservar copyrights, atribuições, URLs, namespaces e identificadores.
   - Não alterar binários, pacotes, alvos de build ou chaves de configuração.
@@ -205,4 +205,5 @@ executar a validação final e preparar o fechamento da fase.
 | Item | Estado | Commit/observação |
 |---|---|---|
 | F0.A1 | Concluída | Governança inicial validada; histórico em STATE.md |
+| F0.A2 | Concluída | Identidade documental renomeada; histórico em STATE.md |
 | Demais ações | Pendentes | Aguardando execução sequencial |
