@@ -212,10 +212,98 @@
           </widget>
       </item>
       <item>
-       <widget class="QCheckBox" name="toggle_linear_filter">
-        <property name="text">
-         <string>Enable Linear Filtering</string>
-        </property>
+       <widget class="QWidget" name="widget_window_adaptation_filter" native="true">
+        <layout class="QHBoxLayout" name="horizontalLayout_window_adaptation_filter">
+         <property name="leftMargin">
+          <number>0</number>
+         </property>
+         <property name="topMargin">
+          <number>0</number>
+         </property>
+         <property name="rightMargin">
+          <number>0</number>
+         </property>
+         <property name="bottomMargin">
+          <number>0</number>
+         </property>
+         <item>
+          <widget class="QLabel" name="window_adaptation_filter_label">
+           <property name="text">
+            <string>Window Adaptation Filter</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QComboBox" name="window_adaptation_filter_combobox">
+           <item>
+            <property name="text">
+             <string>Nearest</string>
+            </property>
+           </item>
+           <item>
+            <property name="text">
+             <string>Bilinear</string>
+            </property>
+           </item>
+           <item>
+            <property name="text">
+             <string>Bicubic</string>
+            </property>
+           </item>
+           <item>
+            <property name="text">
+             <string>Lanczos</string>
+            </property>
+           </item>
+           <item>
+            <property name="text">
+             <string>Fsr1</string>
+            </property>
+           </item>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item>
+       <widget class="QWidget" name="widget_fsr_sharpness" native="true">
+        <layout class="QHBoxLayout" name="horizontalLayout_fsr_sharpness">
+         <property name="leftMargin">
+          <number>0</number>
+         </property>
+         <property name="topMargin">
+          <number>0</number>
+         </property>
+         <property name="rightMargin">
+          <number>0</number>
+         </property>
+         <property name="bottomMargin">
+          <number>0</number>
+         </property>
+         <item>
+          <widget class="QLabel" name="fsr_sharpness_label">
+           <property name="text">
+            <string>FSR Sharpness</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QSpinBox" name="fsr_sharpness_spinbox">
+           <property name="minimum">
+            <number>0</number>
+           </property>
+           <property name="maximum">
+            <number>200</number>
+           </property>
+           <property name="suffix">
+            <string notr="true">%</string>
+           </property>
+           <property name="singleStep">
+            <number>5</number>
+           </property>
+          </widget>
+         </item>
+        </layout>
        </widget>
       </item>
       <item>
@@ -504,7 +592,8 @@
  </widget>
  <tabstops>
   <tabstop>resolution_factor_combobox</tabstop>
-  <tabstop>toggle_linear_filter</tabstop>
+  <tabstop>window_adaptation_filter_combobox</tabstop>
+  <tabstop>fsr_sharpness_spinbox</tabstop>
   <tabstop>shader_combobox</tabstop>
   <tabstop>texture_filter_combobox</tabstop>
   <tabstop>render_3d_combobox</tabstop>
