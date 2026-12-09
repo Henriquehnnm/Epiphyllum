@@ -232,6 +232,8 @@ void Config::ReadValues() {
     Settings::values.pp_shader_name =
         GetSettingFromKey<std::string>("Renderer", "pp_shader_name", default_shader);
     ReadSetting("Renderer", Settings::values.filter_mode);
+    ReadSetting("Renderer", Settings::values.window_adaptation_filter);
+    ReadSetting("Renderer", Settings::values.fsr_sharpness);
     ReadSetting("Renderer", Settings::values.use_integer_scaling);
 
     ReadSetting("Renderer", Settings::values.bg_red);

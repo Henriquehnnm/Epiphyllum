@@ -248,6 +248,14 @@ static const char* android_config_default_file_content = (BOOST_HANA_STRING(R"(
 # 0: Nearest, 1 (default): Linear
 )") DECLARE_KEY(filter_mode) BOOST_HANA_STRING(R"(
 
+# Window adaptation filter
+# 0: Nearest, 1: Bilinear (default), 2: Bicubic, 3: Lanczos, 4: Fsr1
+)") DECLARE_KEY(window_adaptation_filter) BOOST_HANA_STRING(R"(
+
+# FSR Sharpness (0-200%, default 25)
+# 0 disables sharpening, 200 is maximum
+)") DECLARE_KEY(fsr_sharpness) BOOST_HANA_STRING(R"(
+
 # Delays the game render thread by the specified amount of microseconds
 # Set to 0 for no delay, only useful in dynamic-fps games to simulate GPU delay.
 )") DECLARE_KEY(delay_game_render_thread_us) BOOST_HANA_STRING(R"(

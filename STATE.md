@@ -8,7 +8,7 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 - Fase: F1 — Modelo de configuração e opções de filtro (ativa)
 - Ação: F1.A2 — Implementar migração e compatibilidade de configuração (ativa)
-- Microação: F1.A3.M1 — Adicionar controles de filtro e nitidez FSR na UI (concluída)
+- Microação: F1.A4.M2 — Atualizar libretro para usar os novos defaults (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
 - Situação: o desenvolvedor autorizou executar toda a F1 sem paradas entre as
@@ -16,12 +16,12 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 ## Progresso
 
-- Última microação concluída: F1.A3.M1
+- Última microação concluída: F1.A4.M2
 - Última ação concluída: F1.A1 — Adicionar enum e settings do filtro de
   adaptação
 - Última fase concluída e enviada: F0 — Governança, baseline e identidade
   documental
-- Ação ativa: F1.A3 — Expor as opções no frontend Qt
+- Ação ativa: F1.A4 — Integrar defaults e compatibilidade Android/libretro
 - Próxima ação: F1.A4 — Integrar defaults e compatibilidade Android/libretro
 
 ## Estado técnico
@@ -100,7 +100,9 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 | F1.A1.M3 | Validação completa e conclusão da ação | `5a5db5f32` |
 | F1.A2.M1 | Helper de migração `filter_mode` e testes | `607f22dd3` |
 | F1.A2.M2 | Leitura/escrita Qt com migração de `filter_mode` | `87170a93d` |
-| F1.A3.M1 | Controles de filtro e nitidez FSR na UI | pendente no registro |
+| F1.A3.M1 | Controles de filtro e nitidez FSR na UI | `c4792e641` |
+| F1.A4.M1 | Android JNI e default INI | pendente no registro |
+| F1.A4.M2 | Libretro defaults atualizados | pendente no registro |
 
 ### Validações da F1.A1.M1
 

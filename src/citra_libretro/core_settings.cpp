@@ -1161,6 +1161,8 @@ void ParseCoreOptions(void) {
     Settings::values.use_gles = false;
 #endif
     Settings::values.filter_mode = false;
+    Settings::values.window_adaptation_filter = Settings::WindowAdaptationFilter::Nearest;
+    Settings::values.fsr_sharpness = 25;
 
     ParseCpuOptions();
     ParseSystemOptions();
