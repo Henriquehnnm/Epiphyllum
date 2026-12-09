@@ -7,19 +7,19 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F0 — Governança, baseline e identidade documental
-- Ação: F0.A3 — Documentar o pipeline de apresentação e filtros
-- Microação: F0.A3.M5 — Validar e concluir a ação
+- Ação: F0.A4 — Registrar o baseline de build e testes
+- Microação: F0.A4.M1 — Auditar o ambiente e registrar o inventário
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: ação F0.A3 concluída; aguardando confirmação do desenvolvedor
+- Situação: ação iniciada e confirmada pelo desenvolvedor; M1 em execução
 
 ## Progresso
 
 - Última microação concluída: F0.A3.M5
 - Última ação concluída: F0.A3 — Documentar o pipeline de apresentação e filtros
 - Última fase concluída e enviada: nenhuma
-- Ação ativa: nenhuma; F0.A3 concluída aguardando confirmação
-- Próxima ação: F0.A4 — Registrar o baseline de build e testes, após confirmação
+- Ação ativa: F0.A4 — Registrar o baseline de build e testes
+- Próxima microação: F0.A4.M1 — Auditar o ambiente e registrar o inventário
 
 ## Estado técnico
 
@@ -46,9 +46,8 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 - `AGENTS.md`: criado em F0.A1.M1, revisado em F0.A1.M3 e atualizado em
   F0.A2.M2 com o workflow de parada por ação.
 - `STATE.md`: criado em F0.A1.M1 e atualizado nas microações seguintes.
-- `.local_todo.md`: contém as microações concluídas de F0.A3; será reescrito
-  para a próxima ação após a confirmação do desenvolvedor.
-- `TODO.md`: F0.A1, F0.A2 e F0.A3 concluídas; F0.A4 pendente.
+- `.local_todo.md`: reescrito do zero para as microações de F0.A4.
+- `TODO.md`: F0.A1, F0.A2 e F0.A3 concluídas; F0.A4 ativa.
 
 ## Histórico da ação F0.A1
 
@@ -76,7 +75,13 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 | F0.A3.M2 | Caminho OpenGL | `e7a354353` |
 | F0.A3.M3 | Caminho Vulkan | `1228ee8e6` |
 | F0.A3.M4 | Software, captura e transporte final | `221400227` |
-| F0.A3.M5 | Validação final e conclusão da ação | este commit |
+| F0.A3.M5 | Validação final e conclusão da ação | `1c9b1d976` |
+
+## Histórico da ação F0.A4
+
+| Microação | Resultado | Commit |
+|---|---|---|
+| F0.A4.M1 | Auditoria do ambiente de build | este commit |
 
 ## Resultado da ação F0.A2
 
@@ -113,6 +118,58 @@ as etapas de filtragem, preparando a implementação de F2 e F3 sem ambiguidade.
 - [x] F0.A3.M4 — Software, captura e transporte final documentados.
 - [x] F0.A3.M5 — Validação final e conclusão da ação.
 
+## Ação em execução: F0.A4
+
+**Objetivo:** confirmar o build desktop viável no ambiente, executar a suíte
+de testes existente e registrar limitações e comandos reproduzíveis.
+
+### Microações
+
+- [ ] F0.A4.M1 — Auditar o ambiente e registrar o inventário.
+- [ ] F0.A4.M2 — Inicializar dependências e configurar o build.
+- [ ] F0.A4.M3 — Compilar o alvo `tests`.
+- [ ] F0.A4.M4 — Executar a suíte de testes.
+- [ ] F0.A4.M5 — Compilar o frontend desktop `citra_qt`.
+- [ ] F0.A4.M6 — Documentar o baseline e concluir a ação.
+
+### Auditoria do ambiente (M1)
+
+| Item | Resultado |
+|---|---|
+| Sistema | Fedora Linux |
+| Compilador C/C++ | GCC 16.2.1; Clang 23.1.6 disponível |
+| CMake / Ninja | 4.3.0 / 1.13.2 |
+| Python | 3.15.2; pip 26.1.2 |
+| CPU / RAM | 8 núcleos; 7,4 GiB de RAM e zram de 7,4 GiB |
+| Disco | 319 GiB livres em `/home` |
+| GPU | Intel Iris Xe (TGL GT2), Mesa 26.2.8 |
+| OpenGL / Vulkan | 4.6 / 1.4.354 |
+| Submodules | `externals/*` e `dist/compatibility_list` sem conteúdo |
+| Qt6 | runtime presente; `Qt6Config.cmake` e headers de desenvolvimento ausentes |
+| FFmpeg | sistema 9.0.2; projeto exige 7.x |
+| SDL2 | headers e CMake presentes |
+| Boost | runtime 1.90.0; sem `boost-devel`/`boost-serialization-devel` |
+| Build anterior | nenhum `CMakeCache.txt` encontrado |
+| ccache | ausente |
+
+### Comandos da auditoria
+
+- `cmake --version`, `ninja --version`, `gcc --version`, `clang --version`,
+  `python3 --version`.
+- `git submodule status`.
+- `rpm -qa` e `rpm -q` para Qt6, Boost e FFmpeg.
+- `vulkaninfo --summary` e `glxinfo -B`.
+- `df -h /home /tmp`, `free -h` e `swapon --show`.
+
+### Consequências para o baseline
+
+- Os submodules precisam ser inicializados antes do configure.
+- O Qt será obtido pelo mecanismo `download_qt(6.10.3)` do próprio projeto.
+- `ENABLE_FFMPEG=OFF` evita a exigência de FFmpeg 7.x; video dumping por
+  FFmpeg fica fora do baseline.
+- `ENABLE_LTO=OFF` reduz memória e tempo de build sem alterar a semântica.
+- O diretório `build-epiphyllum/` é ignorado por `build-*/` no `.gitignore`.
+
 ## Alterações preexistentes do usuário
 
 - `AI-POLICY.md` está deletado no worktree antes do início da implementação.
@@ -143,39 +200,28 @@ as etapas de filtragem, preparando a implementação de F2 e F3 sem ambiguidade.
     bloqueio, ambiguidade ou decisão explícita do desenvolvedor.
 13. A documentação do pipeline deve refletir o código real, citando funções e
     arquivos em vez de números de linha sujeitos a alteração.
+14. O baseline usa `build-epiphyllum/`, ignorado por `build-*/`, para manter o
+    worktree limpo.
+15. O baseline configura `ENABLE_FFMPEG=OFF` porque o FFmpeg do sistema é 9.x
+    e o projeto exige 7.x; o video dumping por FFmpeg fica fora do baseline.
+16. O Qt é obtido pelo `download_qt(6.10.3)` do projeto, pois não há pacotes
+    de desenvolvimento Qt6 no sistema.
+17. O baseline usa `ENABLE_LTO=OFF` para reduzir memória e tempo de build;
+    isso não altera a semântica funcional.
 
 ## Validações desta microação
 
-- `docs/presentation_pipeline.md` revisado integralmente contra o código.
-- Numeração corrigida: havia dois "## 5"; as seções agora vão de 1 a 10, com
-  subseções consistentes.
-- Símbolos e arquivos conferidos: `RendererOpenGL::SwapBuffers`,
-  `PrepareRendertarget`, `RenderScreenshot`, `RenderToMailbox`, `DrawScreens`,
-  `DrawSingleScreen`, `DrawSingleScreenStereo`, `ReloadShader`, `TryPresent`,
-  `ConfigureFramebufferTexture`, `LoadFBToScreenInfo`, `DrawTopScreen`,
-  `DrawBottomScreen`, `FrameDumperOpenGL`, `OGLVideoDumpingMailbox`,
-  `RendererVulkan::SwapBuffers`, `PrepareRendertarget`, `PrepareDraw`,
-  `DrawScreens`, `RenderToWindow`, `CompileShaders`, `ReloadPipeline`,
-  `DrawCursor`, `LimitFramesAheadOfGpu`, `FillScreen`,
-  `TryRenderScreenshotWithHostMemory`, `RenderScreenshotWithStagingCopy`,
-  `PresentWindow::Present`, `PresentThread`, `CopyToSwapchain`,
-  `RendererSoftware::SwapBuffers`, `PrepareRenderTarget`,
-  `LoadFBToScreenInfo`, `TryPresent`, `RendererSettings::screenshot_requested`,
-  `FrameLayoutFromResolutionScale`, `GRenderWindow::LoadFramebuffer`,
-  `QImage::scaled` e o `blit_screen` do libretro.
-- Os valores de `TextureFilter` (`NoFilter`, `Anime4K`, `Bicubic`,
-  `ScaleForce`, `xBRZ`, `MMPX`), `TextureSampling` (`GameControlled`,
-  `NearestNeighbor`, `Linear`) e os defaults de `texture_filter`,
-  `texture_sampling`, `filter_mode`, `pp_shader_name` e
-  `anaglyph_shader_name` foram confirmados.
-- `FrameDumperOpenGL::PresentLoop` foi confirmado: espera `render_fence` com
-  `glWaitSync`, lê para PBO e entrega ao `VideoDumper`.
-- A ausência de `PrepareVideoDumping` em Vulkan/software e a ausência de
-  consumo de screenshot no renderer software foram confirmadas.
+- Ferramentas e versões registradas a partir da saída dos próprios comandos.
+- `git submodule status` confirmou que todos os submodules estão sem conteúdo.
+- `rpm -q` confirmou a ausência de `qt6-qtbase-devel` e dos pacotes Boost de
+  desenvolvimento; `Qt6Config.cmake` não existe.
+- FFmpeg 9.0.2 detectado via `rpm`; o projeto exige a série 7.x.
+- `vulkaninfo --summary` e `glxinfo -B` confirmaram Intel Iris Xe, Vulkan 1.4
+  e OpenGL 4.6.
+- `df -h`, `free -h` e `swapon --show` registraram disco, RAM e zram.
+- Nenhum `CMakeCache.txt` foi encontrado em `/home/henrique` (profundidade 4).
 - `git diff --check` foi executado sem encontrar erros.
-- A F0.A3 foi marcada como concluída no `TODO.md`.
-- O commit contém exclusivamente o documento, `TODO.md`, `STATE.md` e
-  `.local_todo.md`.
+- O commit contém exclusivamente `.local_todo.md` e `STATE.md`.
 
 ## Pendências e riscos
 
@@ -193,19 +239,16 @@ as etapas de filtragem, preparando a implementação de F2 e F3 sem ambiguidade.
 
 ## Ponto exato de parada
 
-A ação F0.A3 foi concluída e validada. A execução está parada aguardando a
-confirmação do desenvolvedor, conforme o workflow. Nenhum trabalho da F0.A4
-foi iniciado.
+A ação F0.A4 foi iniciada após confirmação do desenvolvedor. A microação
+F0.A4.M1 (auditoria do ambiente) está em execução; o próximo passo é validar
+o inventário registrado e commitar.
 
-## Próxima ação
+## Próxima microação
 
-**F0.A4 — Registrar o baseline de build e testes**, somente após a
-confirmação do desenvolvedor.
+**F0.A4.M1 — Auditar o ambiente e registrar o inventário.**
 
-Ao iniciar essa ação:
+Ao concluir essa microação:
 
-1. Reescrever `.local_todo.md` do zero com as microações da F0.A4.
-2. Registrar a ação e a primeira microação em `STATE.md`.
-3. Confirmar o build desktop disponível no ambiente.
-4. Executar a suíte de testes existente e registrar o resultado.
-5. Documentar limitações de GPU/CI e comandos reproduzíveis.
+1. Conferir os dados de ferramentas, dependências, GPU, disco e memória.
+2. Registrar os comandos executados e as limitações encontradas em `STATE.md`.
+3. Atualizar `.local_todo.md`, commitar e prosseguir para F0.A4.M2.
