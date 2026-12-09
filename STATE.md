@@ -6,23 +6,21 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 ## Posição atual
 
-- Fase: F1 — Modelo de configuração e opções de filtro (ativa)
-- Ação: F1.A2 — Implementar migração e compatibilidade de configuração (ativa)
+- Fase: F1 — Modelo de configuração e opções de filtro (concluída)
+- Ação: F1.A4 — Integrar defaults e compatibilidade Android/libretro (concluída)
 - Microação: F1.A4.M2 — Atualizar libretro para usar os novos defaults (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: o desenvolvedor autorizou executar toda a F1 sem paradas entre as
-  ações; a F1.A1 foi concluída e a F1.A2 foi iniciada
+- Situação: fase F1 concluída e validada; aguardando confirmação para push e início de F2
 
 ## Progresso
 
 - Última microação concluída: F1.A4.M2
-- Última ação concluída: F1.A1 — Adicionar enum e settings do filtro de
-  adaptação
+- Última ação concluída: F1.A4 — Integrar defaults e compatibilidade Android/libretro
 - Última fase concluída e enviada: F0 — Governança, baseline e identidade
   documental
-- Ação ativa: F1.A4 — Integrar defaults e compatibilidade Android/libretro
-- Próxima ação: F1.A4 — Integrar defaults e compatibilidade Android/libretro
+- Ação ativa: nenhuma
+- Próxima ação: F2.A1 — Criar a abstração comum de filtros de adaptação
 
 ## Estado técnico
 
@@ -101,8 +99,8 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 | F1.A2.M1 | Helper de migração `filter_mode` e testes | `607f22dd3` |
 | F1.A2.M2 | Leitura/escrita Qt com migração de `filter_mode` | `87170a93d` |
 | F1.A3.M1 | Controles de filtro e nitidez FSR na UI | `c4792e641` |
-| F1.A4.M1 | Android JNI e default INI | pendente no registro |
-| F1.A4.M2 | Libretro defaults atualizados | pendente no registro |
+| F1.A4.M1 | Android JNI e default INI | `51866ad63` |
+| F1.A4.M2 | Libretro defaults atualizados | `51866ad63` |
 
 ### Validações da F1.A1.M1
 
@@ -131,6 +129,27 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 - `cmake --build /home/henrique/epiphyllum-build --target tests -j3`
   concluído com sucesso após a regeneração das chaves.
 - Testes de settings passaram: 5 casos e 27 asserções.
+
+### Validação de conclusão da F1
+
+- `ctest --test-dir /home/henrique/epiphyllum-build -C Release
+  --output-on-failure` passou: 75 entradas, 70 aprovadas, 5 puladas e 0
+  falhas em 15,38 s. Os pulos continuam restritos aos testes de áudio sem
+  `dspaudio.cdc`.
+- Build do frontend desktop e do alvo `tests` concluído com sucesso.
+- Defaults confirmados: `window_adaptation_filter=Bilinear` e
+  `fsr_sharpness=25`, com faixa 0–200 e clamp determinístico.
+- Migração de `filter_mode` implementada: `false` → Nearest, `true` → Bilinear,
+  ausente → Bilinear.
+- Qt expõe `QComboBox` com 5 opções e `QSpinBox` 0–200%, com suporte a
+  `/use_global` e `/default`.
+- Android JNI lê as novas chaves; `default_ini.h` documenta os defaults.
+- Libretro define `window_adaptation_filter = Nearest` (compatível com o
+  comportamento anterior de `filter_mode = false`).
+- Nenhuma chave persistente existente foi ressignificada; `filter_mode` permanece
+  apenas para migração.
+- `docs/presentation_pipeline.md`, `TODO.md`, `STATE.md` e `.local_todo.md`
+  estão consistentes com o estado real.
 
 ### Validação de conclusão da F1.A1
 

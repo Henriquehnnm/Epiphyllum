@@ -59,17 +59,17 @@ pipeline gráfico.
     `CMakeModules/GenerateSettingKeys.cmake` e em `Settings::values`.
   - Definir Bilinear como default e validação determinística de valores.
 
-- [ ] **F1.A2 — Implementar migração e compatibilidade de configuração**
+- [x] **F1.A2 — Implementar migração e compatibilidade de configuração**
   - Mapear `filter_mode=false` para Nearest e `filter_mode=true` para Bilinear.
   - Preservar o comportamento anterior na ausência ou invalidez da nova chave.
   - Manter `/use_global` e `/default` no frontend Qt.
 
-- [ ] **F1.A3 — Expor as opções no frontend Qt**
+- [x] **F1.A3 — Expor as opções no frontend Qt**
   - Adicionar controles de filtro e nitidez FSR na configuração de melhorias.
   - Aplicar mudanças no limite do frame, sem reiniciar a emulação.
   - Garantir que a UI reflita os valores persistidos e os defaults.
 
-- [ ] **F1.A4 — Integrar defaults e compatibilidade Android/libretro**
+- [x] **F1.A4 — Integrar defaults e compatibilidade Android/libretro**
   - Garantir que Android e JNI leiam a nova configuração sem regressão.
   - Manter o libretro em Nearest ou no comportamento anterior documentado.
   - Validar que nenhuma chave persistente existente foi ressignificada.
