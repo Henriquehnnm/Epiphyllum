@@ -7,21 +7,23 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F1 — Modelo de configuração e opções de filtro (ativa)
-- Ação: F1.A1 — Adicionar enum e settings do filtro de adaptação (ativa)
-- Microação: F1.A1.M3 — Validar e concluir a ação (em execução)
+- Ação: F1.A2 — Implementar migração e compatibilidade de configuração (ativa)
+- Microação: F1.A2.M1 — Adicionar o helper de migração de `filter_mode` (em
+  execução)
 - Branch: `master`
 - Upstream: `origin/master`
 - Situação: o desenvolvedor autorizou executar toda a F1 sem paradas entre as
-  ações; a F1.A1 foi iniciada
+  ações; a F1.A1 foi concluída e a F1.A2 foi iniciada
 
 ## Progresso
 
-- Última microação concluída: F1.A1.M2
-- Última ação concluída: F0.A4 — Registrar o baseline de build e testes
+- Última microação concluída: F1.A1.M3
+- Última ação concluída: F1.A1 — Adicionar enum e settings do filtro de
+  adaptação
 - Última fase concluída e enviada: F0 — Governança, baseline e identidade
   documental
-- Ação ativa: F1.A1 — Adicionar enum e settings do filtro de adaptação
-- Próxima ação: F1.A2 — Implementar migração e compatibilidade de configuração
+- Ação ativa: F1.A2 — Implementar migração e compatibilidade de configuração
+- Próxima ação: F1.A3 — Expor as opções no frontend Qt
 
 ## Estado técnico
 
@@ -95,7 +97,8 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 | Microação | Resultado | Commit |
 |---|---|---|
 | F1.A1.M1 | Enum `WindowAdaptationFilter`, helpers e testes | `12ef219ef` |
-| F1.A1.M2 | Chaves, valores persistentes, log e documentação | pendente no registro |
+| F1.A1.M2 | Chaves, valores persistentes, log e documentação | `fbea0524b` |
+| F1.A1.M3 | Validação completa e conclusão da ação | pendente no registro |
 
 ### Validações da F1.A1.M1
 
@@ -124,6 +127,18 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 - `cmake --build /home/henrique/epiphyllum-build --target tests -j3`
   concluído com sucesso após a regeneração das chaves.
 - Testes de settings passaram: 5 casos e 27 asserções.
+
+### Validação de conclusão da F1.A1
+
+- `ctest --test-dir /home/henrique/epiphyllum-build -C Release
+  --output-on-failure` passou: 73 entradas, 68 aprovadas, 5 puladas e 0
+  falhas em 13,65 s. Os pulos continuam restritos aos testes de áudio sem
+  `dspaudio.cdc`.
+- Defaults confirmados: `window_adaptation_filter=Bilinear` e
+  `fsr_sharpness=25`, com faixa 0–200 e clamp determinístico.
+- Nenhuma alteração de pipeline gráfico foi feita nesta ação.
+- `docs/presentation_pipeline.md`, `TODO.md`, `STATE.md` e `.local_todo.md`
+  estão consistentes com o estado real.
 
 ## Resultado da ação F0.A2
 

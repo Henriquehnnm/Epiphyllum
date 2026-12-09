@@ -52,7 +52,7 @@ arquitetura gráfica antes de alterar código funcional.
 de janela, com migração segura e exposição nos frontends, sem alterar ainda o
 pipeline gráfico.
 
-- [ ] **F1.A1 — Adicionar enum e settings do filtro de adaptação**
+- [x] **F1.A1 — Adicionar enum e settings do filtro de adaptação**
   - Introduzir `WindowAdaptationFilter` com Nearest, Bilinear, Bicubic,
     Lanczos e Fsr1.
   - Adicionar `window_adaptation_filter` e `fsr_sharpness` em
