@@ -2,6 +2,8 @@
 // Licensed under GPLv3 or any later version
 // Refer to the LICENSE.txt file included.
 
+#include <algorithm>
+#include <cmath>
 #include "common/logging/log.h"
 #include "common/microprofile.h"
 #include "common/settings.h"
@@ -21,6 +23,8 @@
 #include "video_core/host_shaders/opengl_present_frag.h"
 #include "video_core/host_shaders/opengl_present_interlaced_frag.h"
 #include "video_core/host_shaders/opengl_present_vert.h"
+#include "video_core/host_shaders/window_adaptation/opengl_bicubic_frag.h"
+#include "video_core/host_shaders/window_adaptation/opengl_lanczos_frag.h"
 
 namespace OpenGL {
 
@@ -362,6 +366,17 @@ void RendererOpenGL::InitOpenGLObjects() {
         glSamplerParameteri(samplers[i].handle, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
     }
 
+    adaptation_programs[0].Create(HostShaders::OPENGL_PRESENT_VERT,
+                                  HostShaders::OPENGL_BICUBIC_FRAG);
+    adaptation_programs[1].Create(HostShaders::OPENGL_PRESENT_VERT,
+                                  HostShaders::OPENGL_LANCZOS_FRAG);
+    for (std::size_t i = 0; i < adaptation_programs.size(); ++i) {
+        adaptation_modelview_matrix[i] =
+            glGetUniformLocation(adaptation_programs[i].handle, "modelview_matrix");
+        adaptation_i_resolution[i] =
+            glGetUniformLocation(adaptation_programs[i].handle, "i_resolution");
+    }
+
     ReloadShader(Settings::values.render_3d.GetValue());
 
     // Generate VBO handle for drawing
@@ -535,59 +550,285 @@ void RendererOpenGL::ConfigureFramebufferTexture(TextureInfo& texture,
     state.Apply();
 }
 
+void AdaptationTarget::EnsureSize(u32 new_width, u32 new_height) {
+    if (new_width == 0 || new_height == 0) {
+        return;
+    }
+    if (texture.handle != 0 && width == new_width && height == new_height) {
+        return;
+    }
+
+    Release();
+    width = new_width;
+    height = new_height;
+
+    texture.Create();
+    glBindTexture(GL_TEXTURE_2D, texture.handle);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, 0);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
+    glBindTexture(GL_TEXTURE_2D, 0);
+
+    framebuffer.Create();
+    GLint previous_framebuffer = 0;
+    glGetIntegerv(GL_FRAMEBUFFER_BINDING, &previous_framebuffer);
+    glBindFramebuffer(GL_FRAMEBUFFER, framebuffer.handle);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, texture.handle, 0);
+    ASSERT(glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE);
+    glBindFramebuffer(GL_FRAMEBUFFER, static_cast<GLuint>(previous_framebuffer));
+}
+
+void AdaptationTarget::Release() {
+    framebuffer.Release();
+    texture.Release();
+    width = 0;
+    height = 0;
+}
+
+AdaptationTarget& AdaptationTargetCache::Get(u32 width, u32 height) {
+    width = std::max(width, 1u);
+    height = std::max(height, 1u);
+
+    for (std::size_t i = 0; i < MAX_TARGETS; ++i) {
+        if (targets[i].width == width && targets[i].height == height) {
+            last_used[i] = ++clock;
+            return targets[i];
+        }
+    }
+
+    std::size_t index = 0;
+    for (std::size_t i = 1; i < MAX_TARGETS; ++i) {
+        if (last_used[i] < last_used[index]) {
+            index = i;
+        }
+    }
+    last_used[index] = ++clock;
+    targets[index].EnsureSize(width, height);
+    return targets[index];
+}
+
+void AdaptationTargetCache::Release() {
+    for (auto& target : targets) {
+        target.Release();
+    }
+    last_used.fill(0);
+    clock = 0;
+}
+
+namespace {
+VideoCore::WindowAdaptationCapabilities GetOpenGLCapabilities() {
+    return {
+        .shader_pass = true,
+        .fsr1 = false,
+    };
+}
+
+std::array<ScreenRectVertex, 4> BuildScreenRectVertices(float x, float y, float w, float h,
+                                                        Layout::DisplayOrientation orientation,
+                                                        const Common::Rectangle<float>& texcoords) {
+    switch (orientation) {
+    case Layout::DisplayOrientation::Landscape:
+        return {{
+            ScreenRectVertex(x, y, texcoords.bottom, texcoords.left),
+            ScreenRectVertex(x + w, y, texcoords.bottom, texcoords.right),
+            ScreenRectVertex(x, y + h, texcoords.top, texcoords.left),
+            ScreenRectVertex(x + w, y + h, texcoords.top, texcoords.right),
+        }};
+    case Layout::DisplayOrientation::Portrait:
+        return {{
+            ScreenRectVertex(x, y, texcoords.bottom, texcoords.right),
+            ScreenRectVertex(x + w, y, texcoords.top, texcoords.right),
+            ScreenRectVertex(x, y + h, texcoords.bottom, texcoords.left),
+            ScreenRectVertex(x + w, y + h, texcoords.top, texcoords.left),
+        }};
+    case Layout::DisplayOrientation::LandscapeFlipped:
+        return {{
+            ScreenRectVertex(x, y, texcoords.top, texcoords.right),
+            ScreenRectVertex(x + w, y, texcoords.top, texcoords.left),
+            ScreenRectVertex(x, y + h, texcoords.bottom, texcoords.right),
+            ScreenRectVertex(x + w, y + h, texcoords.bottom, texcoords.left),
+        }};
+    case Layout::DisplayOrientation::PortraitFlipped:
+        return {{
+            ScreenRectVertex(x, y, texcoords.top, texcoords.left),
+            ScreenRectVertex(x + w, y, texcoords.bottom, texcoords.left),
+            ScreenRectVertex(x, y + h, texcoords.top, texcoords.right),
+            ScreenRectVertex(x + w, y + h, texcoords.bottom, texcoords.right),
+        }};
+    default:
+        LOG_ERROR(Render_OpenGL, "Unknown DisplayOrientation: {}", orientation);
+        return {};
+    }
+}
+} // Anonymous namespace
+
+void RendererOpenGL::RenderAdaptationPass(AdaptationTarget& target, const ScreenInfo& screen_info,
+                                          float w, float h, Layout::DisplayOrientation orientation,
+                                          Settings::WindowAdaptationFilter filter) {
+    const u32 target_width = std::max(1u, static_cast<u32>(std::lround(w)));
+    const u32 target_height = std::max(1u, static_cast<u32>(std::lround(h)));
+
+    const std::size_t program_index = filter == Settings::WindowAdaptationFilter::Lanczos ? 1 : 0;
+    const auto vertices = BuildScreenRectVertices(0.0f, 0.0f, static_cast<float>(target_width),
+                                                  static_cast<float>(target_height), orientation,
+                                                  screen_info.display_texcoords);
+
+    const GLuint previous_framebuffer = state.draw.draw_framebuffer;
+    state.draw.draw_framebuffer = target.framebuffer.handle;
+    state.draw.shader_program = adaptation_programs[program_index].handle;
+    state.texture_units[0].texture_2d = screen_info.display_texture;
+    state.texture_units[0].sampler = 0;
+    state.Apply();
+
+    glViewport(0, 0, target_width, target_height);
+    const auto ortho = MakeOrthographicMatrix(static_cast<float>(target_width),
+                                              static_cast<float>(target_height), layout_flipped);
+    glUniformMatrix3x2fv(adaptation_modelview_matrix[program_index], 1, GL_FALSE, ortho.data());
+
+    const u32 scale_factor = GetResolutionScaleFactor();
+    const u32 source_width = std::max(1u, screen_info.texture.width * scale_factor);
+    const u32 source_height = std::max(1u, screen_info.texture.height * scale_factor);
+    glUniform4f(adaptation_i_resolution[program_index], static_cast<float>(source_width),
+                static_cast<float>(source_height), 1.0f / static_cast<float>(source_width),
+                1.0f / static_cast<float>(source_height));
+
+    glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(vertices), vertices.data());
+    glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+
+    state.texture_units[0].texture_2d = 0;
+    state.texture_units[0].sampler = 0;
+    state.draw.draw_framebuffer = previous_framebuffer;
+    state.Apply();
+}
+
+void RendererOpenGL::RestoreWindowState() {
+    glViewport(0, 0, layout_width, layout_height);
+    state.draw.shader_program = shader.handle;
+    state.Apply();
+    const auto ortho = MakeOrthographicMatrix(static_cast<float>(layout_width),
+                                              static_cast<float>(layout_height), layout_flipped);
+    glUniformMatrix3x2fv(uniform_modelview_matrix, 1, GL_FALSE, ortho.data());
+}
+
+void RendererOpenGL::DrawAdaptedTexture(GLuint texture, float x, float y, float w, float h) {
+    if (w <= 0.0f || h <= 0.0f) {
+        return;
+    }
+    const std::array<ScreenRectVertex, 4> vertices{{
+        ScreenRectVertex(x, y, 0.0f, 0.0f),
+        ScreenRectVertex(x + w, y, 1.0f, 0.0f),
+        ScreenRectVertex(x, y + h, 0.0f, 1.0f),
+        ScreenRectVertex(x + w, y + h, 1.0f, 1.0f),
+    }};
+    const GLuint sampler =
+        samplers[static_cast<std::size_t>(VideoCore::WindowAdaptationSampler::Nearest)].handle;
+    glUniform4f(uniform_i_resolution, w, h, 1.0f / w, 1.0f / h);
+    glUniform4f(uniform_o_resolution, w, h, 1.0f / w, 1.0f / h);
+    state.texture_units[0].texture_2d = texture;
+    state.texture_units[0].sampler = sampler;
+    state.Apply();
+
+    glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(vertices), vertices.data());
+    glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+
+    state.texture_units[0].texture_2d = 0;
+    state.texture_units[0].sampler = 0;
+    state.Apply();
+}
+
+bool RendererOpenGL::TryDrawAdaptedScreen(const ScreenInfo& screen_info, float x, float y, float w,
+                                          float h, Layout::DisplayOrientation orientation) {
+    const auto capabilities = GetOpenGLCapabilities();
+    const auto requested = Settings::values.window_adaptation_filter.GetValue();
+    if (!VideoCore::UsesWindowAdaptationShaderPass(requested, capabilities)) {
+        return false;
+    }
+    if (w <= 0.0f || h <= 0.0f) {
+        return true;
+    }
+
+    const auto resolved = VideoCore::ResolveWindowAdaptationFilter(requested, capabilities);
+    auto& target = adaptation_targets[0].Get(std::max(1u, static_cast<u32>(std::lround(w))),
+                                             std::max(1u, static_cast<u32>(std::lround(h))));
+    RenderAdaptationPass(target, screen_info, w, h, orientation, resolved);
+
+    RestoreWindowState();
+    DrawAdaptedTexture(target.texture.handle, x, y, w, h);
+    return true;
+}
+
+bool RendererOpenGL::TryDrawAdaptedScreenStereo(const ScreenInfo& screen_info_l,
+                                                const ScreenInfo& screen_info_r, float x, float y,
+                                                float w, float h,
+                                                Layout::DisplayOrientation orientation) {
+    const auto capabilities = GetOpenGLCapabilities();
+    const auto requested = Settings::values.window_adaptation_filter.GetValue();
+    if (!VideoCore::UsesWindowAdaptationShaderPass(requested, capabilities)) {
+        return false;
+    }
+    if (w <= 0.0f || h <= 0.0f) {
+        return true;
+    }
+
+    const auto resolved = VideoCore::ResolveWindowAdaptationFilter(requested, capabilities);
+    const u32 target_width = std::max(1u, static_cast<u32>(std::lround(w)));
+    const u32 target_height = std::max(1u, static_cast<u32>(std::lround(h)));
+    auto& target_l = adaptation_targets[0].Get(target_width, target_height);
+    auto& target_r = adaptation_targets[1].Get(target_width, target_height);
+    RenderAdaptationPass(target_l, screen_info_l, w, h, orientation, resolved);
+    RenderAdaptationPass(target_r, screen_info_r, w, h, orientation, resolved);
+
+    RestoreWindowState();
+    const std::array<ScreenRectVertex, 4> vertices{{
+        ScreenRectVertex(x, y, 0.0f, 0.0f),
+        ScreenRectVertex(x + w, y, 1.0f, 0.0f),
+        ScreenRectVertex(x, y + h, 0.0f, 1.0f),
+        ScreenRectVertex(x + w, y + h, 1.0f, 1.0f),
+    }};
+    const GLuint sampler =
+        samplers[static_cast<std::size_t>(VideoCore::WindowAdaptationSampler::Nearest)].handle;
+    glUniform4f(uniform_i_resolution, w, h, 1.0f / w, 1.0f / h);
+    glUniform4f(uniform_o_resolution, w, h, 1.0f / w, 1.0f / h);
+    state.texture_units[0].texture_2d = target_l.texture.handle;
+    state.texture_units[1].texture_2d = target_r.texture.handle;
+    state.texture_units[0].sampler = sampler;
+    state.texture_units[1].sampler = sampler;
+    state.Apply();
+
+    glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(vertices), vertices.data());
+    glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+
+    state.texture_units[0].texture_2d = 0;
+    state.texture_units[1].texture_2d = 0;
+    state.texture_units[0].sampler = 0;
+    state.texture_units[1].sampler = 0;
+    state.Apply();
+    return true;
+}
+
 /**
  * Draws a single texture to the emulator window, rotating the texture to correct for the 3DS's LCD
  * rotation.
  */
 void RendererOpenGL::DrawSingleScreen(const ScreenInfo& screen_info, float x, float y, float w,
                                       float h, Layout::DisplayOrientation orientation) {
-    const auto& texcoords = screen_info.display_texcoords;
+    if (TryDrawAdaptedScreen(screen_info, x, y, w, h, orientation)) {
+        return;
+    }
 
-    std::array<ScreenRectVertex, 4> vertices;
-    switch (orientation) {
-    case Layout::DisplayOrientation::Landscape:
-        vertices = {{
-            ScreenRectVertex(x, y, texcoords.bottom, texcoords.left),
-            ScreenRectVertex(x + w, y, texcoords.bottom, texcoords.right),
-            ScreenRectVertex(x, y + h, texcoords.top, texcoords.left),
-            ScreenRectVertex(x + w, y + h, texcoords.top, texcoords.right),
-        }};
-        break;
-    case Layout::DisplayOrientation::Portrait:
-        vertices = {{
-            ScreenRectVertex(x, y, texcoords.bottom, texcoords.right),
-            ScreenRectVertex(x + w, y, texcoords.top, texcoords.right),
-            ScreenRectVertex(x, y + h, texcoords.bottom, texcoords.left),
-            ScreenRectVertex(x + w, y + h, texcoords.top, texcoords.left),
-        }};
+    const auto vertices =
+        BuildScreenRectVertices(x, y, w, h, orientation, screen_info.display_texcoords);
+    if (orientation == Layout::DisplayOrientation::Portrait ||
+        orientation == Layout::DisplayOrientation::PortraitFlipped) {
         std::swap(h, w);
-        break;
-    case Layout::DisplayOrientation::LandscapeFlipped:
-        vertices = {{
-            ScreenRectVertex(x, y, texcoords.top, texcoords.right),
-            ScreenRectVertex(x + w, y, texcoords.top, texcoords.left),
-            ScreenRectVertex(x, y + h, texcoords.bottom, texcoords.right),
-            ScreenRectVertex(x + w, y + h, texcoords.bottom, texcoords.left),
-        }};
-        break;
-    case Layout::DisplayOrientation::PortraitFlipped:
-        vertices = {{
-            ScreenRectVertex(x, y, texcoords.top, texcoords.left),
-            ScreenRectVertex(x + w, y, texcoords.bottom, texcoords.left),
-            ScreenRectVertex(x, y + h, texcoords.top, texcoords.right),
-            ScreenRectVertex(x + w, y + h, texcoords.bottom, texcoords.right),
-        }};
-        std::swap(h, w);
-        break;
-    default:
-        LOG_ERROR(Render_OpenGL, "Unknown DisplayOrientation: {}", orientation);
-        break;
     }
 
     const u32 scale_factor = GetResolutionScaleFactor();
-    const auto adaptation_sampler =
-        VideoCore::GetWindowAdaptationSampler(Settings::values.window_adaptation_filter.GetValue(),
-                                              VideoCore::WindowAdaptationCapabilities{});
+    const auto adaptation_sampler = VideoCore::GetWindowAdaptationSampler(
+        Settings::values.window_adaptation_filter.GetValue(), GetOpenGLCapabilities());
     const GLuint sampler = samplers[static_cast<std::size_t>(adaptation_sampler)].handle;
     glUniform4f(uniform_i_resolution, static_cast<float>(screen_info.texture.width * scale_factor),
                 static_cast<float>(screen_info.texture.height * scale_factor),
@@ -614,53 +855,20 @@ void RendererOpenGL::DrawSingleScreenStereo(const ScreenInfo& screen_info_l,
                                             const ScreenInfo& screen_info_r, float x, float y,
                                             float w, float h,
                                             Layout::DisplayOrientation orientation) {
-    const auto& texcoords = screen_info_l.display_texcoords;
+    if (TryDrawAdaptedScreenStereo(screen_info_l, screen_info_r, x, y, w, h, orientation)) {
+        return;
+    }
 
-    std::array<ScreenRectVertex, 4> vertices;
-    switch (orientation) {
-    case Layout::DisplayOrientation::Landscape:
-        vertices = {{
-            ScreenRectVertex(x, y, texcoords.bottom, texcoords.left),
-            ScreenRectVertex(x + w, y, texcoords.bottom, texcoords.right),
-            ScreenRectVertex(x, y + h, texcoords.top, texcoords.left),
-            ScreenRectVertex(x + w, y + h, texcoords.top, texcoords.right),
-        }};
-        break;
-    case Layout::DisplayOrientation::Portrait:
-        vertices = {{
-            ScreenRectVertex(x, y, texcoords.bottom, texcoords.right),
-            ScreenRectVertex(x + w, y, texcoords.top, texcoords.right),
-            ScreenRectVertex(x, y + h, texcoords.bottom, texcoords.left),
-            ScreenRectVertex(x + w, y + h, texcoords.top, texcoords.left),
-        }};
+    const auto vertices =
+        BuildScreenRectVertices(x, y, w, h, orientation, screen_info_l.display_texcoords);
+    if (orientation == Layout::DisplayOrientation::Portrait ||
+        orientation == Layout::DisplayOrientation::PortraitFlipped) {
         std::swap(h, w);
-        break;
-    case Layout::DisplayOrientation::LandscapeFlipped:
-        vertices = {{
-            ScreenRectVertex(x, y, texcoords.top, texcoords.right),
-            ScreenRectVertex(x + w, y, texcoords.top, texcoords.left),
-            ScreenRectVertex(x, y + h, texcoords.bottom, texcoords.right),
-            ScreenRectVertex(x + w, y + h, texcoords.bottom, texcoords.left),
-        }};
-        break;
-    case Layout::DisplayOrientation::PortraitFlipped:
-        vertices = {{
-            ScreenRectVertex(x, y, texcoords.top, texcoords.left),
-            ScreenRectVertex(x + w, y, texcoords.bottom, texcoords.left),
-            ScreenRectVertex(x, y + h, texcoords.top, texcoords.right),
-            ScreenRectVertex(x + w, y + h, texcoords.bottom, texcoords.right),
-        }};
-        std::swap(h, w);
-        break;
-    default:
-        LOG_ERROR(Render_OpenGL, "Unknown DisplayOrientation: {}", orientation);
-        break;
     }
 
     const u32 scale_factor = GetResolutionScaleFactor();
-    const auto adaptation_sampler =
-        VideoCore::GetWindowAdaptationSampler(Settings::values.window_adaptation_filter.GetValue(),
-                                              VideoCore::WindowAdaptationCapabilities{});
+    const auto adaptation_sampler = VideoCore::GetWindowAdaptationSampler(
+        Settings::values.window_adaptation_filter.GetValue(), GetOpenGLCapabilities());
     const GLuint sampler = samplers[static_cast<std::size_t>(adaptation_sampler)].handle;
     glUniform4f(uniform_i_resolution,
                 static_cast<float>(screen_info_l.texture.width * scale_factor),
@@ -688,6 +896,10 @@ void RendererOpenGL::DrawSingleScreenStereo(const ScreenInfo& screen_info_l,
  * Draws the emulated screens to the emulator window.
  */
 void RendererOpenGL::DrawScreens(const Layout::FramebufferLayout& layout, bool flipped) {
+    layout_width = layout.width;
+    layout_height = layout.height;
+    layout_flipped = flipped;
+
     if (settings.bg_color_update_requested.exchange(false)) {
         // Update background color before drawing
         glClearColor(Settings::values.bg_red.GetValue(), Settings::values.bg_green.GetValue(),

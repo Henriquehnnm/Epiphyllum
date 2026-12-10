@@ -118,9 +118,9 @@ inteira e fração, avalia os pesos e normaliza o resultado.
 
 A implementação de referência dos pesos e do clamp fica em
 `src/video_core/window_adaptation_kernel.h`, com testes CPU em
-`src/tests/video_core/window_adaptation.cpp`. Os shaders ainda não estão
-integrados ao caminho de composição; a integração ocorre nas ações OpenGL e
-Vulkan da F2, e até lá esses filtros resolvem para Bilinear.
+`src/tests/video_core/window_adaptation.cpp`. O backend OpenGL já executa os
+shaders em um passe intermediário; no Vulkan, Bicubic e Lanczos ainda resolvem
+para Bilinear até a integração correspondente da F2.
 
 ### 3.3 Pós-processamento
 
@@ -257,7 +257,25 @@ O índice `0` é nearest e o índice `1` é linear, na mesma ordem de
 `WindowAdaptationSampler`. Filtros cujo passe ainda não está disponível no
 backend resolvem para Bilinear. O sampler é associado à unidade de textura e
 aplicado por `OpenGLState::Apply()`. Esse é o ponto da adaptação de janela no
-OpenGL: o filtro é aplicado por tela/olho durante a composição.
+OpenGL para Nearest e Bilinear.
+
+Para Bicubic e Lanczos, `TryDrawAdaptedScreen` e `TryDrawAdaptedScreenStereo`
+executam um passe intermediário antes da composição:
+
+1. Uma textura/FBO intermediária é obtida de `AdaptationTargetCache`, indexada
+   por tamanho de destino. O cache mantém até dois tamanhos por alvo, com
+   evicção LRU, para não realocar em resize alternado.
+2. O passe desenha a tela/olho no FBO intermediário com o shader de adaptação e
+   o mesmo mapeamento de orientação usado pela composição direta.
+3. `RestoreWindowState` restaura viewport, matriz ortográfica e o programa de
+   apresentação.
+4. A composição desenha o intermediário 1:1 com o sampler nearest, aplicando o
+   shader de pós-processamento normalmente.
+
+No modo estéreo de tela única, dois alvos intermediários são mantidos para os
+olhos esquerdo e direito e o shader anáglifo/entrelaçado amostra ambos. O
+caminho intermediário não adiciona sincronizações, fences ou esperas ociosas.
+
 
 `ReloadShader` monta o programa de apresentação. Para o modo anáglifo, usa
 `anaglyph_shader_name`; para os demais modos, usa `pp_shader_name`. O shader de
@@ -311,8 +329,8 @@ todos os frames, diferentemente do mailbox de apresentação.
 ### 6.7 Pontos de integração
 
 - A seleção por `WindowAdaptationFilter` já está ativa em `DrawSingleScreen` e
-  `DrawSingleScreenStereo`; Bicubic, Lanczos e Fsr1 ainda resolvem para
-  Bilinear.
+  `DrawSingleScreenStereo`; Nearest/Bilinear usam sampler direto e
+  Bicubic/Lanczos usam o passe intermediário. Fsr1 ainda resolve para Bilinear.
 - Manter a aplicação do filtro por tela/olho antes da composição final.
 - Reutilizar programas, samplers e destinos intermediários; não compilar
   shaders nem alocar recursos por frame.

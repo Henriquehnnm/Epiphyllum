@@ -7,22 +7,23 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F2 — Abstração de filtros e pipeline de composição
-- Ação: F2.A3 — Implementar shaders Bicubic e Lanczos (concluída)
-- Microação: F2.A3.M1 — Adicionar shaders e kernel de referência (concluída)
+- Ação: F2.A4 — Integrar filtros convencionais na composição OpenGL
+  (concluída)
+- Microação: F2.A4.M1 — Integrar o passe de adaptação no OpenGL (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: F2.A1 a F2.A3 concluídas localmente; integrações OpenGL e Vulkan
-  pendentes
+- Situação: F2.A1 a F2.A4 concluídas localmente; integração Vulkan e validação
+  final pendentes
 
 ## Progresso
 
-- Última microação concluída: F2.A3.M1
+- Última microação concluída: F2.A4.M1
 - Última ação concluída: F1.R — Corrigir validação, migração e integração
   per-game
 - Última fase concluída e enviada: F0 — Governança, baseline e identidade
   documental
 - Ação ativa: nenhuma
-- Próxima ação: F2.A4 — Integrar filtros convencionais na composição OpenGL
+- Próxima ação: F2.A5 — Integrar filtros convencionais na composição Vulkan
 
 ## Estado técnico
 
@@ -627,7 +628,7 @@ Após a confirmação do desenvolvedor:
 
 | Microação | Resultado | Commit |
 |---|---|---|
-| F2.A3.M1 | Shaders Bicubic/Lanczos e kernel de referência | pendente no registro |
+| F2.A3.M1 | Shaders Bicubic/Lanczos e kernel de referência | `c2591939d` |
 
 ### Validação da F2.A3.M1
 
@@ -642,3 +643,27 @@ Após a confirmação do desenvolvedor:
   GLES 320 e Vulkan SPIR-V, sem erros.
 - Integração no caminho de composição fica para F2.A4 (OpenGL) e F2.A5
   (Vulkan); até lá Bicubic/Lanczos resolvem para Bilinear.
+
+
+## Histórico da ação F2.A4
+
+| Microação | Resultado | Commit |
+|---|---|---|
+| F2.A4.M1 | Passe de adaptação integrado ao OpenGL | pendente no registro |
+
+### Validação da F2.A4.M1
+
+- `AdaptationTarget` e `AdaptationTargetCache` mantêm até dois tamanhos por
+  alvo, com evicção LRU, e reutilizam textura/FBO.
+- Bicubic e Lanczos renderizam em intermediário por tela/olho; a composição
+  amostra o resultado 1:1 com sampler nearest.
+- O caminho estéreo mantém dois intermediários e reutiliza o shader de
+  apresentação anáglifo/entrelaçado.
+- O passe restaura viewport, matriz ortográfica e programa de apresentação.
+- Nenhuma sincronização, fence ou espera ociosa foi adicionada.
+- Build de `video_core`, `tests` e `citra_qt` concluído.
+- `ctest --test-dir /home/henrique/epiphyllum-build`: 84 entradas, 79
+  aprovadas, 5 puladas e 0 falhas.
+- `git diff --check` sem erros.
+- A validação visual de layouts, estéreo e pós-processamento fica para a
+  F2.A6, pois não há GPU/inspeção interativa neste ambiente.

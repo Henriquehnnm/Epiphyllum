@@ -20,6 +20,10 @@ namespace Core {
 class System;
 }
 
+namespace Settings {
+enum class WindowAdaptationFilter : u32;
+}
+
 namespace OpenGL {
 
 /// Structure used for storing information about the textures for each 3DS screen
@@ -37,6 +41,31 @@ struct ScreenInfo {
     GLuint display_texture;
     Common::Rectangle<float> display_texcoords;
     TextureInfo texture;
+};
+
+/// Intermediate color target used by the window adaptation shader pass.
+struct AdaptationTarget {
+    OGLTexture texture;
+    OGLFramebuffer framebuffer;
+    u32 width = 0;
+    u32 height = 0;
+
+    /// Allocates storage for the requested size, reusing it while the size is unchanged.
+    void EnsureSize(u32 new_width, u32 new_height);
+
+    void Release();
+};
+
+/// Small LRU cache so alternating window sizes do not reallocate every frame.
+struct AdaptationTargetCache {
+    static constexpr std::size_t MAX_TARGETS = 2;
+
+    std::array<AdaptationTarget, MAX_TARGETS> targets;
+    std::array<u64, MAX_TARGETS> last_used{};
+    u64 clock = 0;
+
+    AdaptationTarget& Get(u32 width, u32 height);
+    void Release();
 };
 
 class RendererOpenGL : public VideoCore::RendererBase {
@@ -77,6 +106,16 @@ private:
     void DrawSingleScreenStereo(const ScreenInfo& screen_info_l, const ScreenInfo& screen_info_r,
                                 float x, float y, float w, float h,
                                 Layout::DisplayOrientation orientation);
+    void RenderAdaptationPass(AdaptationTarget& target, const ScreenInfo& screen_info, float w,
+                              float h, Layout::DisplayOrientation orientation,
+                              Settings::WindowAdaptationFilter filter);
+    void DrawAdaptedTexture(GLuint texture, float x, float y, float w, float h);
+    void RestoreWindowState();
+    bool TryDrawAdaptedScreen(const ScreenInfo& screen_info, float x, float y, float w, float h,
+                              Layout::DisplayOrientation orientation);
+    bool TryDrawAdaptedScreenStereo(const ScreenInfo& screen_info_l,
+                                    const ScreenInfo& screen_info_r, float x, float y, float w,
+                                    float h, Layout::DisplayOrientation orientation);
 
     // Loads framebuffer from emulated memory into the display information structure
     void LoadFBToScreenInfo(const Pica::FramebufferConfig& framebuffer, ScreenInfo& screen_info,
@@ -92,8 +131,10 @@ private:
     OGLVertexArray vertex_array;
     OGLBuffer vertex_buffer;
     OGLProgram shader;
+    std::array<OGLProgram, 2> adaptation_programs;
     OGLFramebuffer screenshot_framebuffer;
     std::array<OGLSampler, 2> samplers;
+    std::array<AdaptationTargetCache, 2> adaptation_targets;
 
     // Display information for top and bottom screens respectively
     std::array<ScreenInfo, 3> screen_infos;
@@ -107,6 +148,15 @@ private:
     GLuint uniform_i_resolution;
     GLuint uniform_o_resolution;
     GLuint uniform_layer;
+
+    // Window adaptation pass uniforms, indexed like adaptation_programs.
+    std::array<GLuint, 2> adaptation_modelview_matrix{};
+    std::array<GLuint, 2> adaptation_i_resolution{};
+
+    // Window state captured at the start of DrawScreens, restored after adaptation passes.
+    u32 layout_width = 0;
+    u32 layout_height = 0;
+    bool layout_flipped = false;
 
     // Shader attribute input indices
     GLuint attrib_position;

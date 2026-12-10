@@ -112,7 +112,7 @@ sem dupla aplicação no transporte final.
   - Definir coordenadas, bordas e normalização dos pesos.
   - Adicionar testes CPU de pesos e bordas.
 
-- [ ] **F2.A4 — Integrar filtros convencionais na composição OpenGL**
+- [x] **F2.A4 — Integrar filtros convencionais na composição OpenGL**
   - Aplicar o filtro por tela/olho antes da composição final.
   - Usar mailbox e `OpenGLState` sem sincronizações adicionais.
   - Reutilizar recursos GPU por formato e dimensões.
