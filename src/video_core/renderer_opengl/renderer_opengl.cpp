@@ -677,15 +677,19 @@ void RendererOpenGL::RenderAdaptationPass(AdaptationTarget& target, const Screen
                                                   screen_info.display_texcoords);
 
     const GLuint previous_framebuffer = state.draw.draw_framebuffer;
+    const bool blend_was_enabled = state.blend.enabled;
     state.draw.draw_framebuffer = target.framebuffer.handle;
     state.draw.shader_program = adaptation_programs[program_index].handle;
+    state.blend.enabled = false;
     state.texture_units[0].texture_2d = screen_info.display_texture;
     state.texture_units[0].sampler = 0;
     state.Apply();
 
     glViewport(0, 0, target_width, target_height);
+    // The intermediate keeps the source orientation; the final composition applies
+    // `layout_flipped` exactly once.
     const auto ortho = MakeOrthographicMatrix(static_cast<float>(target_width),
-                                              static_cast<float>(target_height), layout_flipped);
+                                              static_cast<float>(target_height), false);
     glUniformMatrix3x2fv(adaptation_modelview_matrix[program_index], 1, GL_FALSE, ortho.data());
 
     const u32 scale_factor = GetResolutionScaleFactor();
@@ -701,6 +705,7 @@ void RendererOpenGL::RenderAdaptationPass(AdaptationTarget& target, const Screen
     state.texture_units[0].texture_2d = 0;
     state.texture_units[0].sampler = 0;
     state.draw.draw_framebuffer = previous_framebuffer;
+    state.blend.enabled = blend_was_enabled;
     state.Apply();
 }
 

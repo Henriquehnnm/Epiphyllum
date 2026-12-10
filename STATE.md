@@ -8,8 +8,7 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 - Fase: F2 — Abstração de filtros e pipeline de composição
 - Ação: F2.R — Corrigir as invariantes do pré-passe de adaptação (em execução)
-- Microação: F2.R.M1 — Remover os comandos de opacidade do pré-passe Vulkan
-  (concluída)
+- Microação: F2.R.M2 — Corrigir flip e blending do pré-passe OpenGL (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
 - Situação: F2 enviada, com correção local F2.R em execução; F3 autorizada na
@@ -17,12 +16,12 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 ## Progresso
 
-- Última microação concluída: F2.R.M1
+- Última microação concluída: F2.R.M2
 - Última ação concluída: F2.A6 — Validar filtros convencionais
 - Última fase concluída e enviada: F2 — Abstração de filtros e pipeline de
   composição
 - Ação ativa: nenhuma
-- Próxima ação: F2.R.M2 — Corrigir flip e blending do pré-passe OpenGL
+- Próxima ação: F2.R.M3 — Revalidar, documentar e fechar a correção
 
 ## Estado técnico
 
@@ -767,7 +766,7 @@ começa após a conclusão da F2.R.
 
 | Microação | Resultado | Commit |
 |---|---|---|
-| F2.R.M1 | Opacidade removida do pré-passe Vulkan | pendente no registro |
+| F2.R.M1 | Opacidade removida do pré-passe Vulkan | `c37b97cd2` |
 | F2.R.M2 | Flip e blending corrigidos no pré-passe OpenGL | pendente no registro |
 | F2.R.M3 | Revalidação e documentação da correção | pendente no registro |
 
@@ -778,3 +777,11 @@ começa após a conclusão da F2.R.
 - O pré-passe Vulkan passa a executar antes de `PrepareDraw` sem invocar
   `vkCmdSetBlendConstants` fora de um render pass.
 - A opacidade continua sendo aplicada uma única vez na composição final.
+
+### Validação da F2.R.M2
+
+- `RenderAdaptationPass` usa `flipped=false`, mantendo a orientação da origem
+  no intermediário; a composição final aplica `layout_flipped` uma única vez.
+- O blending é desabilitado durante o passe intermediário e restaurado antes
+  do draw final, evitando opacidade dupla e leitura de dados não inicializados.
+- `video_core` compilou com as duas correções; `git diff --check` limpo.
