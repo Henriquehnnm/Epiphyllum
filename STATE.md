@@ -7,22 +7,22 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F3 — Integração AMD FSR 1
-- Ação: F3.A1 — Vendorizar o FidelityFX FSR 1 (em execução)
-- Microação: F3.A1.M1 — Vendorizar cabeçalhos, licença, proveniência e CMake
+- Ação: F3.A2 — Implementar EASU e RCAS no backend OpenGL (em execução)
+- Microação: F3.A2.M3 — Validar builds/testes e documentar a integração OpenGL
   (em execução)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: F2.R concluída localmente; F3.A1 em execução
+- Situação: F3.A1 concluída; F3.A2 com shaders e integração OpenGL
+  implementados, validação em andamento
 
 ## Progresso
 
-- Última microação concluída: F2.R.M3
-- Última ação concluída: F2.R — Corrigir as invariantes do pré-passe de
-  adaptação
+- Última microação concluída: F3.A2.M2
+- Última ação concluída: F3.A1 — Vendorizar o FidelityFX FSR 1
 - Última fase concluída e enviada: F2 — Abstração de filtros e pipeline de
   composição
-- Ação ativa: nenhuma
-- Ação ativa: F3.A1 — Vendorizar o FidelityFX FSR 1
+- Ação ativa: F3.A2 — Implementar EASU e RCAS no backend OpenGL
+- Ação ativa: F3.A2 — Implementar EASU e RCAS no backend OpenGL
 
 ## Estado técnico
 
@@ -35,7 +35,8 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 - O pipeline consulta `window_adaptation_filter`; `filter_mode` permanece
   apenas como fonte de migração.
 - Nearest e Bilinear usam os samplers de apresentação. Bicubic e Lanczos usam
-  um passe intermediário em OpenGL e Vulkan; Fsr1 ainda resolve para Bilinear.
+  um passe intermediário em OpenGL e Vulkan. Fsr1 usa passes EASU e RCAS nos
+  dois backends, com fallback Bilinear para entradas fora do domínio suportado.
 - O transporte final (mailbox OpenGL e swapchain Vulkan) usa filtragem linear
   fixa e não reaplica a escolha do usuário.
 - `TextureFilter`, filtro de adaptação de janela e pós-processamento são
@@ -451,8 +452,8 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
 
 ## Próximo passo
 
-1. Concluir F3.A1.M1 e validar o alvo CMake.
-2. Prosseguir automaticamente por F3.A2 a F3.A6.
+1. Concluir a validação e o fechamento de F3.A2.
+2. Prosseguir automaticamente por F3.A3 a F3.A6.
 
 ## Fechamento da fase F2
 
@@ -807,7 +808,7 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
 
 | Microação | Resultado | Commit |
 |---|---|---|
-| F3.A1.M1 | Fonte oficial, licença, proveniência e alvo CMake | pendente no registro |
+| F3.A1.M1 | Fonte oficial, licença, proveniência e alvo CMake | `b7758c781` |
 
 ### Validação da F3.A1.M1
 
@@ -815,3 +816,32 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
 - SHA-256 registrado em `externals/fidelityfx-fsr1/README.md`.
 - Alvo `fidelityfx-fsr1` é `INTERFACE` e não introduz dependência dinâmica.
 - O CMake do projeto inclui o diretório em `externals/CMakeLists.txt`.
+
+
+## Histórico da ação F3.A2
+
+| Microação | Resultado | Commit |
+|---|---|---|
+| F3.A2.M1 | Shaders EASU/RCAS/fallback OpenGL/GLES e build | pendente no registro |
+| F3.A2.M2 | Integração OpenGL, fallback e cache por dimensões | pendente no registro |
+| F3.A2.M3 | Validação e documentação da integração OpenGL | pendente no registro |
+
+### Validação da F3.A2.M1
+
+- `opengl_fsr_easu.frag`, `opengl_fsr_rcas.frag` e `opengl_fsr_fallback.frag`
+  concatenam os cabeçalhos oficiais e compilam como GLSL 430 e GLES 320.
+- A geração usa `FSR1_GENERATED_DIR`; apenas literais `0u` necessários ao GLES
+  são ajustados no texto gerado, preservando os cabeçalhos vendorizados.
+- `glslang` em `/tmp/opencode/glslang-build/StandAlone/glslang` validou os três
+  shaders nos dois perfis sem erros.
+
+### Validação da F3.A2.M2
+
+- `RenderAdaptationDraw` generaliza o pré-passe com sampler, dimensões e
+  programa; `RenderFsrScreen` executa EASU seguido de RCAS.
+- Os caches 0/1 servem às telas/olhos e 2/3 aos resultados RCAS, com LRU de 2
+  destinos por dimensão e sem alocação no caminho estável.
+- `IsWindowAdaptationFsrApplicable` rejeita zero, 1:1, downscale e escala acima
+  de 4x por eixo; esses casos usam o shader fallback com sampler linear.
+- `video_core` e `tests` compilaram; `[window_adaptation]` passou com 9 casos e
+  138 asserções.
