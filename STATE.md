@@ -6,18 +6,19 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 ## Posição atual
 
-- Fase: F3 — Integração AMD FSR 1 (concluída localmente)
-- Ação: F3.A6 — Validar qualidade e performance do FSR (concluída)
-- Microação: F3.A6.M2 — Validação final da fase e fechamento (concluída)
+- Fase: F3 — Integração AMD FSR 1 (correção F3.R em andamento)
+- Ação: F3.R — Corrigir a orientação dos passes de adaptação
+- Microação: F3.R.M1 — Corrigir a inversão vertical da composição OpenGL
+  (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: F3.A1 a F3.A6 concluídas; FSR 1 integrado em OpenGL e Vulkan com
-  fallback seguro, nitidez configurável e validações estáticas e de build
-  aprovadas; push de fechamento da fase é o próximo passo
+- Situação: o desenvolvedor relatou imagem de cabeça para baixo em Bicubic,
+  Lanczos e Fsr1 e pediu para não enviar; a correção F3.R está em andamento e
+  o push segue bloqueado até a validação visual
 
 ## Progresso
 
-- Última microação concluída: F3.A6.M2
+- Última microação concluída: F3.R.M1
 - Última ação concluída: F3.A6 — Validar qualidade e performance do FSR
 - Última fase concluída e enviada: F2 — Abstração de filtros e pipeline de
   composição
@@ -997,3 +998,36 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
 - Sem NDK/SDK Android, o backend GLES Android não foi compilado; a
   compatibilidade foi validada estaticamente e via glslang ES320.
 - `ENABLE_FFMPEG=OFF`: video dumping permanece fora da validação.
+
+## Histórico da ação F3.R
+
+| Microação | Resultado | Commit |
+|---|---|---|
+| F3.R.M1 | Inversão vertical da composição OpenGL corrigida | deste registro |
+
+### Diagnóstico da F3.R
+
+- O relato do desenvolvedor é imagem de cabeça para baixo em Bicubic, Lanczos
+  e Fsr1, justamente os filtros com passe de shader.
+- O pré-passe OpenGL renderiza com `MakeOrthographicMatrix(..., false)`, então
+  o topo da tela fica em `t=1` no intermediário. A composição amostrava
+  `v=0` no topo em `DrawAdaptedTexture` e nos dois desvios estéreo, invertendo
+  a imagem. A composição Vulkan usa vértices identidade e já estava correta.
+- O EASU dos dois backends amostra por `gl_FragCoord` e ignora a rotação de
+  90° da textura do 3DS e o subretângulo `display_texcoords`; será corrigido
+  na F3.R.M2.
+- A aplicabilidade do FSR usa as dimensões cruas da textura (retrato) contra o
+  destino (paisagem); será corrigida na F3.R.M2 com as dimensões lógicas.
+
+### Validação da F3.R.M1
+
+- Os três blocos de vértices da composição OpenGL (`DrawAdaptedTexture` e os
+  dois caminhos estéreo) passam a amostrar o intermediário com V invertido
+  (`v=1` no topo, `v=0` na base), independentemente de `layout_flipped`.
+- `clang-format` aplicado em `renderer_opengl.cpp`.
+- `cmake --build /home/henrique/epiphyllum-build --target tests citra_qt -j3`
+  concluído.
+- `ctest --test-dir /home/henrique/epiphyllum-build`: 86 entradas, 81
+  aprovadas, 5 puladas e 0 falhas (12,39 s).
+- `git diff --check` sem erros.
+- A confirmação visual depende do desenvolvedor; nenhum push foi feito.

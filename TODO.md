@@ -169,6 +169,11 @@ aplicáveis.
   - Verificar ausência de stalls, alocações por frame e dupla aplicação.
   - Executar validation layers Vulkan quando disponíveis.
 
+- [ ] **F3.R — Corrigir a orientação dos passes de adaptação**
+  - Corrigir a inversão vertical da composição OpenGL dos intermediários.
+  - Aplicar rotação e subretângulo da origem no EASU dos dois backends.
+  - Usar dimensões lógicas da origem na aplicabilidade do FSR.
+
 ## F4 — Apresentação, captura e dumping
 
 **Objetivo:** garantir que screenshots e video dumping usem exatamente a

@@ -803,11 +803,14 @@ void RendererOpenGL::DrawAdaptedTexture(GLuint texture, float x, float y, float 
     if (w <= 0.0f || h <= 0.0f) {
         return;
     }
+    // The adaptation prepass renders with a non-flipped orthographic matrix, so
+    // the intermediate stores the top of the screen at t=1. The composition must
+    // sample it with an inverted V, independently of `layout_flipped`.
     const std::array<ScreenRectVertex, 4> vertices{{
-        ScreenRectVertex(x, y, 0.0f, 0.0f),
-        ScreenRectVertex(x + w, y, 1.0f, 0.0f),
-        ScreenRectVertex(x, y + h, 0.0f, 1.0f),
-        ScreenRectVertex(x + w, y + h, 1.0f, 1.0f),
+        ScreenRectVertex(x, y, 0.0f, 1.0f),
+        ScreenRectVertex(x + w, y, 1.0f, 1.0f),
+        ScreenRectVertex(x, y + h, 0.0f, 0.0f),
+        ScreenRectVertex(x + w, y + h, 1.0f, 0.0f),
     }};
     const GLuint sampler =
         samplers[static_cast<std::size_t>(VideoCore::WindowAdaptationSampler::Nearest)].handle;
@@ -920,11 +923,12 @@ bool RendererOpenGL::TryDrawAdaptedScreenStereo(const ScreenInfo& screen_info_l,
         const GLuint texture_r = render_eye(screen_info_r, 1, 3);
 
         RestoreWindowState();
+        // Sample the intermediate with inverted V: its top content lives at t=1.
         const std::array<ScreenRectVertex, 4> vertices{{
-            ScreenRectVertex(x, y, 0.0f, 0.0f),
-            ScreenRectVertex(x + w, y, 1.0f, 0.0f),
-            ScreenRectVertex(x, y + h, 0.0f, 1.0f),
-            ScreenRectVertex(x + w, y + h, 1.0f, 1.0f),
+            ScreenRectVertex(x, y, 0.0f, 1.0f),
+            ScreenRectVertex(x + w, y, 1.0f, 1.0f),
+            ScreenRectVertex(x, y + h, 0.0f, 0.0f),
+            ScreenRectVertex(x + w, y + h, 1.0f, 0.0f),
         }};
         const GLuint sampler =
             samplers[static_cast<std::size_t>(VideoCore::WindowAdaptationSampler::Nearest)].handle;
@@ -953,11 +957,14 @@ bool RendererOpenGL::TryDrawAdaptedScreenStereo(const ScreenInfo& screen_info_l,
     RenderAdaptationPass(target_r, screen_info_r, w, h, orientation, resolved);
 
     RestoreWindowState();
+    // The adaptation prepass renders with a non-flipped orthographic matrix, so
+    // the intermediate stores the top of the screen at t=1. The composition must
+    // sample it with an inverted V, independently of `layout_flipped`.
     const std::array<ScreenRectVertex, 4> vertices{{
-        ScreenRectVertex(x, y, 0.0f, 0.0f),
-        ScreenRectVertex(x + w, y, 1.0f, 0.0f),
-        ScreenRectVertex(x, y + h, 0.0f, 1.0f),
-        ScreenRectVertex(x + w, y + h, 1.0f, 1.0f),
+        ScreenRectVertex(x, y, 0.0f, 1.0f),
+        ScreenRectVertex(x + w, y, 1.0f, 1.0f),
+        ScreenRectVertex(x, y + h, 0.0f, 0.0f),
+        ScreenRectVertex(x + w, y + h, 1.0f, 0.0f),
     }};
     const GLuint sampler =
         samplers[static_cast<std::size_t>(VideoCore::WindowAdaptationSampler::Nearest)].handle;
