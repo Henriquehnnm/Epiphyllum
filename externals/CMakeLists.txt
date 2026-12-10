@@ -393,6 +393,9 @@ if (ENABLE_WEB_SERVICE)
     endif()
 endif()
 
+# AMD FidelityFX Super Resolution 1 (vendored shader headers)
+add_subdirectory(fidelityfx-fsr1 EXCLUDE_FROM_ALL)
+
 # lodepng
 if(USE_SYSTEM_LODEPNG)
     add_library(lodepng INTERFACE)

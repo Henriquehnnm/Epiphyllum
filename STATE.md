@@ -6,13 +6,13 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 ## Posição atual
 
-- Fase: F2 — Abstração de filtros e pipeline de composição
-- Ação: F2.R — Corrigir as invariantes do pré-passe de adaptação (em execução)
-- Microação: F2.R.M3 — Revalidar, documentar e fechar a correção (concluída)
+- Fase: F3 — Integração AMD FSR 1
+- Ação: F3.A1 — Vendorizar o FidelityFX FSR 1 (em execução)
+- Microação: F3.A1.M1 — Vendorizar cabeçalhos, licença, proveniência e CMake
+  (em execução)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: F2 enviada, com correção local F2.R em execução; F3 autorizada na
-  sequência
+- Situação: F2.R concluída localmente; F3.A1 em execução
 
 ## Progresso
 
@@ -22,7 +22,7 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 - Última fase concluída e enviada: F2 — Abstração de filtros e pipeline de
   composição
 - Ação ativa: nenhuma
-- Próxima ação: F3.A1 — Vendorizar o FidelityFX FSR 1
+- Ação ativa: F3.A1 — Vendorizar o FidelityFX FSR 1
 
 ## Estado técnico
 
@@ -446,15 +446,13 @@ ctest --test-dir /home/henrique/epiphyllum-build -C Release \
 
 ## Ponto exato de parada
 
-A auditoria pós-F2 encontrou três defeitos no pré-passe de adaptação. A ação
-corretiva F2.R está em execução; a F3 foi autorizada pelo desenvolvedor e
-começa após a conclusão da F2.R.
+A F2.R foi concluída localmente e a F3 foi iniciada com a vendorização do
+FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
 
 ## Próximo passo
 
-1. Concluir F2.R.M2 e F2.R.M3.
-2. Reescrever `.local_todo.md` para a ação F3.A1 — Vendorizar o FidelityFX
-   FSR 1 e executar a F3.
+1. Concluir F3.A1.M1 e validar o alvo CMake.
+2. Prosseguir automaticamente por F3.A2 a F3.A6.
 
 ## Fechamento da fase F2
 
@@ -804,3 +802,16 @@ começa após a conclusão da F2.R.
 - Os três defeitos identificados na auditoria pós-F2 foram corrigidos.
 - A ação está concluída localmente; o push permanece reservado ao fechamento da
   fase F3.
+
+## Histórico da ação F3.A1
+
+| Microação | Resultado | Commit |
+|---|---|---|
+| F3.A1.M1 | Fonte oficial, licença, proveniência e alvo CMake | pendente no registro |
+
+### Validação da F3.A1.M1
+
+- `ffx_a.h`, `ffx_fsr1.h` e `license.txt` vindos do commit fixado, sem edição.
+- SHA-256 registrado em `externals/fidelityfx-fsr1/README.md`.
+- Alvo `fidelityfx-fsr1` é `INTERFACE` e não introduz dependência dinâmica.
+- O CMake do projeto inclui o diretório em `externals/CMakeLists.txt`.

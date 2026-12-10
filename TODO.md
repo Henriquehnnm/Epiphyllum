@@ -139,7 +139,7 @@ sem dupla aplicação no transporte final.
 filtro de adaptação de janela, com fallback seguro e suporte aos backends
 aplicáveis.
 
-- [ ] **F3.A1 — Vendorizar o FidelityFX FSR 1**
+- [x] **F3.A1 — Vendorizar o FidelityFX FSR 1**
   - Fixar a fonte oficial em `externals/fidelityfx-fsr1/`.
   - Incluir licença, proveniência e versão de referência.
   - Registrar a integração de build sem dependência dinâmica.
