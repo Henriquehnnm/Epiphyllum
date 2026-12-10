@@ -450,14 +450,39 @@ ctest --test-dir /home/henrique/epiphyllum-build -C Release \
 A F2.R foi concluída localmente e a F3 foi iniciada com a vendorização do
 FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
 
+## Fechamento da fase F3
+
+**Data:** 2026-12-10
+
+- Todas as ações F3.A1 a F3.A6 e a correção F3.R estão concluídas e marcadas
+  no `TODO.md`.
+- Validações de fechamento:
+  - `cmake --build /home/henrique/epiphyllum-build -j3` concluído, incluindo
+    `bin/Release/azahar`.
+  - `ctest --test-dir /home/henrique/epiphyllum-build`: 87 entradas, 82
+    aprovadas, 5 puladas e 0 falhas.
+  - Shaders FSR revalidados com glslang em GL430, ES320 e SPIR-V.
+  - `git diff --check` sem erros.
+- Validação visual do desenvolvedor aprovada: Bicubic, Lanczos e Fsr1
+  corretos após a F3.R.
+- Worktree: apenas a exclusão preexistente de `AI-POLICY.md`, isolada dos
+  commits.
+- Upstream configurado: `origin` →
+  `https://github.com/Henriquehnnm/Epiphyllum.git`; `upstream` →
+  `https://github.com/azahar-emu/azahar.git`.
+- Push sem `--force`: `master` → `origin/master`,
+  `eb44ce8d1..e54d53f05`, concluído com sucesso.
+- Todos os commits locais da fase (F3.A1 a F3.A6 e F3.R) foram enviados; o
+  commit deste registro é enviado na sequência, ainda no mesmo fechamento de
+  fase.
+- Limitações registradas: `VK_LAYER_KHRONOS_validation` e NDK/SDK Android
+  ausentes no ambiente; `ENABLE_FFMPEG=OFF` mantém o video dumping fora da
+  validação; a confirmação visual final foi executada pelo desenvolvedor.
+
 ## Próximo passo
 
-1. Confirmação visual do desenvolvedor em Bicubic, Lanczos e Fsr1 (layouts
-   paisagem, retrato e girado, 3D off/anáglifo/entrelaçado e nitidez 0/25/200).
-2. Somente após a confirmação: verificar worktree e remotes, executar o push
-   sem `--force` do fechamento da fase F3 e registrar o resultado em
-   `STATE.md`.
-3. Parar para confirmação antes de iniciar a fase F4.
+- Parar para confirmação do desenvolvedor antes de iniciar a fase F4
+  (apresentação, captura e dumping).
 
 ## Fechamento da fase F2
 
