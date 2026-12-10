@@ -7,21 +7,21 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F3 — Integração AMD FSR 1
-- Ação: F3.A3 — Implementar EASU e RCAS no backend Vulkan (em execução)
-- Microação: F3.A3.M1 — Integrar EASU/RCAS ao pipeline Vulkan com fallback
-  (em execução)
+- Ação: F3.A3 — Implementar EASU e RCAS no backend Vulkan (concluída)
+- Microação: F3.A3.M2 — Validar build, testes e SPIR-V da integração Vulkan
+  (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: F3.A1 e F3.A2 concluídas; integração Vulkan de EASU/RCAS
-  implementada, validação em andamento
+- Situação: F3.A1, F3.A2 e F3.A3 concluídas; EASU/RCAS implementados em
+  OpenGL e Vulkan; documentação do pipeline ainda descreve Fsr1 como pendente
 
 ## Progresso
 
-- Última microação concluída: F3.A2.M4
-- Última ação concluída: F3.A2 — Implementar EASU e RCAS no backend OpenGL
+- Última microação concluída: F3.A3.M2
+- Última ação concluída: F3.A3 — Implementar EASU e RCAS no backend Vulkan
 - Última fase concluída e enviada: F2 — Abstração de filtros e pipeline de
   composição
-- Ação ativa: F3.A3 — Implementar EASU e RCAS no backend Vulkan
+- Ação ativa: nenhuma
 
 ## Estado técnico
 
@@ -451,8 +451,8 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
 
 ## Próximo passo
 
-1. Concluir a validação da integração Vulkan em F3.A3.
-2. Prosseguir automaticamente por F3.A4 a F3.A6.
+1. Atualizar a documentação do pipeline para EASU/RCAS implementados (F3.A4).
+2. Prosseguir automaticamente por F3.A5 e F3.A6.
 
 ## Fechamento da fase F2
 
@@ -847,3 +847,19 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
 |---|---|---|
 | F3.A3.M1 | Integração EASU/RCAS no pipeline Vulkan | pendente no registro |
 | F3.A3.M2 | Validação de build, testes e SPIR-V | pendente no registro |
+
+### Validação da F3.A3.M1
+
+- `RenderAdaptationPass` generaliza o passe Vulkan com sampler, dimensões,
+  pipeline e nitidez; `RenderAdaptationImage` executa EASU→RCAS por tela/olho
+  com dois images distintos e fallback por olho.
+- `ADAPTATION_PIPELINES=5` e `ADAPTATION_IMAGES=12`; o pool marca `frame` e
+  impede reutilização de imagem no mesmo frame.
+- `PresentUniformData` com `fsr_sharpness` (116 bytes) casa com o bloco
+  `push_constant std430` dos wrappers FSR; o range único de push constant já
+  cobre 116 bytes.
+
+### Validação da F3.A3.M2
+
+- Build completo e `ctest` (86 entradas, 81 aprovadas, 5 puladas, 0 falhas).
+- `glslang -V` gerou SPIR-V para os três shaders Vulkan sem erros.

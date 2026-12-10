@@ -149,7 +149,7 @@ aplicáveis.
   - Tratar upscale, escala 1:1 e entradas inválidas com fallback Bilinear.
   - Reutilizar destinos intermediários por dimensões.
 
-- [ ] **F3.A3 — Implementar EASU e RCAS no backend Vulkan**
+- [x] **F3.A3 — Implementar EASU e RCAS no backend Vulkan**
   - Integrar os passes ao `Scheduler` e aos frames em voo.
   - Aplicar barreiras, layouts e lifetime corretos aos recursos.
   - Reutilizar destinos intermediários sem alocação por frame.
