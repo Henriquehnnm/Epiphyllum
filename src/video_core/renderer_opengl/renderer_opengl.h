@@ -6,6 +6,7 @@
 
 #include <array>
 #include "video_core/renderer_base.h"
+#include "video_core/renderer_opengl/ambient_blur.h"
 #include "video_core/renderer_opengl/frame_dumper_opengl.h"
 #include "video_core/renderer_opengl/gl_driver.h"
 #include "video_core/renderer_opengl/gl_rasterizer.h"
@@ -156,6 +157,12 @@ private:
     OGLFramebuffer screenshot_framebuffer;
     std::array<OGLSampler, 2> samplers;
     std::array<AdaptationTargetCache, 4> adaptation_targets;
+
+    // Ambient background pipelines: one for the main window and one for a
+    // secondary window, so separate windows keep independent history.
+    AmbientBlur main_ambient;
+    AmbientBlur secondary_ambient;
+    AmbientBlur* active_ambient = &main_ambient;
 
     // Display information for top and bottom screens respectively
     std::array<ScreenInfo, 3> screen_infos;

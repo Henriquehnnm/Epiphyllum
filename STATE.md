@@ -8,8 +8,8 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 - Fase: F4 — Apresentação, captura e dumping
 - Ação: F4.A0 — Adicionar ambient blur nas áreas vazias
-- Microação: F4.A0.M1 — Adicionar chaves, valores persistentes, defaults e
-  testes (concluída)
+- Microação: F4.A0.M2 — Adicionar shaders e pipeline OpenGL do ambient blur
+  (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
 - Situação: F3 concluída e enviada; F4 iniciada pelo desenvolvedor com a ação
@@ -1107,7 +1107,8 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
 
 | Microação | Resultado | Commit |
 |---|---|---|
-| F4.A0.M1 | Chaves, valores persistentes, defaults e testes | deste registro |
+| F4.A0.M1 | Chaves, valores persistentes, defaults e testes | `a15c5d7e9` |
+| F4.A0.M2 | Shaders e pipeline OpenGL do ambient blur | deste registro |
 
 ### Validação da F4.A0.M1
 
@@ -1120,3 +1121,19 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
   89 entradas, 84 aprovadas, 5 puladas e 0 falhas.
 - `git diff --check` sem erros; a exclusão preexistente de `AI-POLICY.md`
   permanece fora do commit.
+
+### Validação da F4.A0.M2
+
+- Pipeline OpenGL criada: amostra somente a tela superior com crop Cover,
+  overscan de 5%, blur separável de 9 taps, mistura temporal e fundo com
+  escurecimento configuravel e dessaturação fixa inicial.
+- Duas instâncias de `AmbientBlur` existem para janela principal e secundaria,
+  evitando historico compartilhado em janelas separadas.
+- `cmake --build /home/henrique/epiphyllum-build --target tests -j3`
+  concluido.
+- `ctest --test-dir /home/henrique/epiphyllum-build`: 89 entradas, 84
+  aprovadas, 5 puladas e 0 falhas.
+- `glslang` aprovou `ambient.vert` e os quatro fragment shaders em GL430 e
+  GLES 320; os constantes de blur foram pré-calculados devido a restrição de
+  inicializador não constante no perfil ES.
+- `clang-format` aplicado nos arquivos C++; `git diff --check` sem erros.

@@ -234,6 +234,9 @@ void RendererOpenGL::PrepareRendertarget() {
 void RendererOpenGL::RenderToMailbox(const Layout::FramebufferLayout& layout,
                                      std::unique_ptr<Frontend::TextureMailbox>& mailbox,
                                      bool flipped) {
+    active_ambient = (secondary_window != nullptr && &mailbox == &secondary_window->mailbox)
+                         ? &secondary_ambient
+                         : &main_ambient;
     Frontend::Frame* frame;
     {
         MICROPROFILE_SCOPE(OpenGL_WaitPresent);
@@ -410,6 +413,9 @@ void RendererOpenGL::InitOpenGLObjects() {
     adaptation_source_rect = glGetUniformLocation(adaptation_programs[2].handle, "source_rect");
     adaptation_source_orientation =
         glGetUniformLocation(adaptation_programs[2].handle, "source_orientation");
+
+    main_ambient.Init();
+    secondary_ambient.Init();
 
     ReloadShader(Settings::values.render_3d.GetValue());
 
@@ -1131,6 +1137,15 @@ void RendererOpenGL::DrawScreens(const Layout::FramebufferLayout& layout, bool f
     // Bind a second texture for the right eye if in Anaglyph mode
     if (stereo_single_screen) {
         glUniform1i(uniform_color_texture_r, 1);
+    }
+
+    if (Settings::values.ambient_blur.GetValue()) {
+        const auto ambient_orientation = layout.is_rotated ? Layout::DisplayOrientation::Landscape
+                                                           : Layout::DisplayOrientation::Portrait;
+        active_ambient->Render(
+            AmbientSource{.display_texture = screen_infos[0].display_texture,
+                          .display_texcoords = screen_infos[0].display_texcoords},
+            layout, ambient_orientation);
     }
 
     glUniform1i(uniform_layer, 0);
