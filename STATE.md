@@ -7,18 +7,17 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F3 — Integração AMD FSR 1
-- Ação: F3.A4 — Garantir fallback e compatibilidade GLES (concluída)
-- Microação: F3.A4.M2 — Documentar caminho FP32/GLES e concluir a ação
+- Ação: F3.A5 — Expor nitidez FSR e integrar à configuração (em andamento)
+- Microação: F3.A5.M1 — Auditar o caminho completo de `fsr_sharpness`
   (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: F3.A1 a F3.A4 concluídas; EASU/RCAS implementados em OpenGL e
-  Vulkan, com capacidade dinâmica de shader e documentação do pipeline
-  completa
+- Situação: F3.A1 a F3.A4 concluídas; auditoria da nitidez FSR confirmou
+  integração completa em Settings, RCAS, Qt, Android/JNI e libretro
 
 ## Progresso
 
-- Última microação concluída: F3.A4.M2
+- Última microação concluída: F3.A5.M1
 - Última ação concluída: F3.A4 — Garantir fallback e compatibilidade GLES
 - Última fase concluída e enviada: F2 — Abstração de filtros e pipeline de
   composição
@@ -902,3 +901,30 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
 - `git diff --check` sem erros.
 - O build Android/JNI não foi executado por ausência de NDK/SDK; a
   compatibilidade GLES foi validada estaticamente e via glslang (GLES 320).
+
+## Histórico da ação F3.A5
+
+| Microação | Resultado | Commit |
+|---|---|---|
+| F3.A5.M1 | Auditoria completa de `fsr_sharpness`, sem lacunas | deste registro |
+
+### Validação da F3.A5.M1
+
+- `Settings::values.fsr_sharpness` é `SwitchableSetting<u32, true>` com
+  default 25 e faixa 0–200; log e `RestoreGlobalState` cobrem a chave; testes
+  em `src/tests/common/settings.cpp` cobrem rótulo, default e clamp.
+- RCAS OpenGL e Vulkan usam a mesma conversão `fsr_sharpness / 100.0f`
+  (0–2,0 paradas, default 0,25) e chamam `FsrRcasCon`; no OpenGL o uniform só
+  é escrito no programa RCAS, e no Vulkan o valor ocupa o último membro de
+  `PresentUniformData` (116 bytes).
+- Qt: `QSpinBox` 0–200 com passo 5 e sufixo `%`, combo de escopo
+  global/per-game, escrita global protegida por `UsingGlobal()` (F1.R2) e
+  widget desabilitado quando o jogo sobrescreve a configuração.
+- Android/JNI: `ReadSetting("Renderer", fsr_sharpness)` aplica o clamp da
+  setting; `default_ini.h` documenta default 25 e faixa; Kotlin declara
+  `IntSetting.FSR_SHARPNESS` com default 25 e `SettingKeys.fsr_sharpness()`.
+  A UI Android continua sem controle próprio por decisão da F1.R.M4.
+- Libretro: defaults fixos `window_adaptation_filter=Nearest` e
+  `fsr_sharpness=25`, não selecionáveis pelo usuário, conforme F1.A4.
+- Nenhuma alteração de código foi necessária; a integração exigida pela ação
+  já estava completa e consistente entre os frontends.
