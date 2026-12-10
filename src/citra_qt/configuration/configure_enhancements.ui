@@ -321,6 +321,71 @@
        </widget>
       </item>
       <item>
+       <widget class="QWidget" name="widget_ambient_blur" native="true">
+        <layout class="QHBoxLayout" name="horizontalLayout_ambient_blur">
+         <property name="leftMargin">
+          <number>0</number>
+         </property>
+         <property name="topMargin">
+          <number>0</number>
+         </property>
+         <property name="rightMargin">
+          <number>0</number>
+         </property>
+         <property name="bottomMargin">
+          <number>0</number>
+         </property>
+         <item>
+          <widget class="QCheckBox" name="ambient_blur_checkbox">
+           <property name="text">
+            <string>Ambient Blur</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="ambient_blur_dim_label">
+           <property name="text">
+            <string>Dim</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QSpinBox" name="ambient_blur_dim_spinbox">
+           <property name="minimum">
+            <number>35</number>
+           </property>
+           <property name="maximum">
+            <number>55</number>
+           </property>
+           <property name="suffix">
+            <string notr="true">%</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="ambient_blur_temporal_label">
+           <property name="text">
+            <string>Temporal</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QSpinBox" name="ambient_blur_temporal_spinbox">
+           <property name="minimum">
+            <number>0</number>
+           </property>
+           <property name="maximum">
+            <number>100</number>
+           </property>
+           <property name="suffix">
+            <string notr="true">%</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item>
        <widget class="QWidget" name="widget_shader" native="true">
         <layout class="QHBoxLayout" name="horizontalLayout_2">
          <property name="leftMargin">
@@ -609,6 +674,9 @@
   <tabstop>window_adaptation_filter_combobox</tabstop>
   <tabstop>fsr_sharpness_mode_combobox</tabstop>
   <tabstop>fsr_sharpness_spinbox</tabstop>
+  <tabstop>ambient_blur_checkbox</tabstop>
+  <tabstop>ambient_blur_dim_spinbox</tabstop>
+  <tabstop>ambient_blur_temporal_spinbox</tabstop>
   <tabstop>shader_combobox</tabstop>
   <tabstop>texture_filter_combobox</tabstop>
   <tabstop>render_3d_combobox</tabstop>

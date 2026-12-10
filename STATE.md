@@ -1108,7 +1108,9 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
 | Microação | Resultado | Commit |
 |---|---|---|
 | F4.A0.M1 | Chaves, valores persistentes, defaults e testes | `a15c5d7e9` |
-| F4.A0.M2 | Shaders e pipeline OpenGL do ambient blur | deste registro |
+| F4.A0.M2 | Shaders e pipeline OpenGL do ambient blur | `2692e3b48` |
+| F4.A0.M3 | Pipeline OpenGL integrado à composição | `2692e3b48` |
+| F4.A0.M4 | Configurações expostas na interface Qt | deste registro |
 
 ### Validação da F4.A0.M1
 
@@ -1140,3 +1142,20 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
 - Correção de escopo: os `CMakeLists.txt` alterados por `clang-format` de forma
   indevida foram restaurados ao formato anterior, mantendo apenas as entradas
   novas da ambient pipeline.
+
+### Validação da F4.A0.M3
+
+- `AmbientBlur::Render` é chamado em `DrawScreens` antes do desenho das telas,
+  usando `screen_infos[0]` como fonte e a orientação derivada do layout.
+- O estado OpenGL é salvo e restaurado ao redor da passagem de ambiente.
+- O caminho fica inerte quando `ambient_blur` é falso.
+
+### Validação da F4.A0.M4
+
+- `configure_enhancements.ui` passou a expor `ambient_blur_checkbox`,
+  `ambient_blur_dim_spinbox` (35–55%) e
+  `ambient_blur_temporal_spinbox` (0–100%).
+- A configuração Qt habita o escopo global; em configuração por jogo os
+  controles ficam desabilitados, sem alterar o estado global.
+- `cmake --build /home/henrique/epiphyllum-build --target citra_qt -j3`
+  concluído.

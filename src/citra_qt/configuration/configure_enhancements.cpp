@@ -18,6 +18,14 @@ ConfigureEnhancements::ConfigureEnhancements(QWidget* parent)
 
     ui->fsr_sharpness_mode_combobox->setVisible(!Settings::IsConfiguringGlobal());
 
+    ui->widget_ambient_blur->setEnabled(Settings::IsConfiguringGlobal());
+    ui->ambient_blur_dim_spinbox->setEnabled(ui->ambient_blur_checkbox->isChecked());
+    ui->ambient_blur_temporal_spinbox->setEnabled(ui->ambient_blur_checkbox->isChecked());
+    connect(ui->ambient_blur_checkbox, &QCheckBox::toggled, this, [this] {
+        ui->ambient_blur_dim_spinbox->setEnabled(ui->ambient_blur_checkbox->isChecked());
+        ui->ambient_blur_temporal_spinbox->setEnabled(ui->ambient_blur_checkbox->isChecked());
+    });
+
     SetupPerGameUI();
     SetConfiguration();
 
@@ -75,6 +83,12 @@ void ConfigureEnhancements::SetConfiguration() {
         }
         ConfigurationShared::SetHighlight(ui->widget_fsr_sharpness,
                                           !Settings::values.fsr_sharpness.UsingGlobal());
+
+        ui->ambient_blur_checkbox->setChecked(Settings::values.ambient_blur.GetValue(true));
+        ui->ambient_blur_dim_spinbox->setValue(
+            static_cast<int>(Settings::values.ambient_blur_dim.GetValue(true)));
+        ui->ambient_blur_temporal_spinbox->setValue(
+            static_cast<int>(Settings::values.ambient_blur_temporal.GetValue(true)));
         ConfigurationShared::SetPerGameSetting(ui->texture_filter_combobox,
                                                &Settings::values.texture_filter);
         ConfigurationShared::SetHighlight(ui->widget_texture_filter,
@@ -89,6 +103,12 @@ void ConfigureEnhancements::SetConfiguration() {
         ui->fsr_sharpness_spinbox->setValue(Settings::values.fsr_sharpness.GetValue());
         ui->texture_filter_combobox->setCurrentIndex(
             static_cast<int>(Settings::values.texture_filter.GetValue()));
+
+        ui->ambient_blur_checkbox->setChecked(Settings::values.ambient_blur.GetValue());
+        ui->ambient_blur_dim_spinbox->setValue(
+            static_cast<int>(Settings::values.ambient_blur_dim.GetValue()));
+        ui->ambient_blur_temporal_spinbox->setValue(
+            static_cast<int>(Settings::values.ambient_blur_temporal.GetValue()));
     }
 
     ui->render_3d_combobox->setCurrentIndex(
@@ -176,6 +196,14 @@ void ConfigureEnhancements::ApplyConfiguration() {
         Settings::values.fsr_sharpness.SetGlobal(false);
         Settings::values.fsr_sharpness.SetValue(
             static_cast<u32>(ui->fsr_sharpness_spinbox->value()));
+    }
+
+    if (Settings::IsConfiguringGlobal()) {
+        Settings::values.ambient_blur = ui->ambient_blur_checkbox->isChecked();
+        Settings::values.ambient_blur_dim.SetValue(
+            static_cast<u32>(ui->ambient_blur_dim_spinbox->value()));
+        Settings::values.ambient_blur_temporal.SetValue(
+            static_cast<u32>(ui->ambient_blur_temporal_spinbox->value()));
     }
     ConfigurationShared::ApplyPerGameSetting(&Settings::values.use_integer_scaling,
                                              ui->use_integer_scaling, use_integer_scaling);
