@@ -36,6 +36,11 @@ TEST_CASE("Window adaptation filters have a stable direct or pass classification
         REQUIRE(info.sampler == WindowAdaptationSampler::Nearest);
         REQUIRE_FALSE(info.shader_name.empty());
     }
+
+    const auto fsr1 = VideoCore::GetWindowAdaptationFilterInfo(WindowAdaptationFilter::Fsr1);
+    REQUIRE(fsr1.stage == WindowAdaptationStage::ShaderPass);
+    REQUIRE(fsr1.sampler == WindowAdaptationSampler::Nearest);
+    REQUIRE(fsr1.shader_name == "fsr1");
 }
 
 TEST_CASE("Window adaptation resolves invalid and unavailable filters",
@@ -81,6 +86,7 @@ TEST_CASE("Window adaptation selects an intermediate pass only for shader filter
                                                       shader_pass_only));
     REQUIRE(VideoCore::UsesWindowAdaptationShaderPass(WindowAdaptationFilter::Lanczos,
                                                       shader_pass_only));
+    REQUIRE(VideoCore::UsesWindowAdaptationShaderPass(WindowAdaptationFilter::Fsr1, fsr1_only));
 }
 
 TEST_CASE("Window adaptation selects the sampler for executable filters",
@@ -104,6 +110,31 @@ TEST_CASE("Window adaptation selects the sampler for executable filters",
         REQUIRE(VideoCore::GetWindowAdaptationSampler(filter, shader_pass_only) ==
                 WindowAdaptationSampler::Nearest);
     }
+    REQUIRE(VideoCore::GetWindowAdaptationSampler(WindowAdaptationFilter::Fsr1, fsr1_only) ==
+            WindowAdaptationSampler::Nearest);
+}
+
+TEST_CASE("Window adaptation only upscales with FSR 1 inside its supported range",
+          "[video_core][window_adaptation]") {
+    using VideoCore::IsWindowAdaptationFsrApplicable;
+
+    REQUIRE_FALSE(IsWindowAdaptationFsrApplicable(0, 240, 800, 480));
+    REQUIRE_FALSE(IsWindowAdaptationFsrApplicable(400, 0, 800, 480));
+    REQUIRE_FALSE(IsWindowAdaptationFsrApplicable(400, 240, 0, 480));
+    REQUIRE_FALSE(IsWindowAdaptationFsrApplicable(400, 240, 800, 0));
+
+    // Equal or smaller targets are downscale/1:1 cases and use Bilinear.
+    REQUIRE_FALSE(IsWindowAdaptationFsrApplicable(400, 240, 400, 240));
+    REQUIRE_FALSE(IsWindowAdaptationFsrApplicable(800, 480, 400, 240));
+    REQUIRE_FALSE(IsWindowAdaptationFsrApplicable(400, 240, 900, 240));
+
+    REQUIRE(IsWindowAdaptationFsrApplicable(400, 240, 401, 241));
+    REQUIRE(IsWindowAdaptationFsrApplicable(400, 240, 800, 480));
+    REQUIRE(IsWindowAdaptationFsrApplicable(400, 240, 1600, 960));
+
+    // Beyond 4x per axis the backend falls back to Bilinear.
+    REQUIRE_FALSE(IsWindowAdaptationFsrApplicable(400, 240, 1601, 960));
+    REQUIRE_FALSE(IsWindowAdaptationFsrApplicable(400, 240, 1600, 961));
 }
 
 TEST_CASE("Window adaptation kernels expose the expected support",

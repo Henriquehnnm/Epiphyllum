@@ -8,20 +8,19 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 - Fase: F3 — Integração AMD FSR 1
 - Ação: F3.A2 — Implementar EASU e RCAS no backend OpenGL (em execução)
-- Microação: F3.A2.M3 — Validar builds/testes e documentar a integração OpenGL
-  (em execução)
+- Microação: F3.A2.M2 — Definir o contrato FSR 1 e os testes de
+  aplicabilidade (em execução)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: F3.A1 concluída; F3.A2 com shaders e integração OpenGL
-  implementados, validação em andamento
+- Situação: F3.A1 concluída; F3.A2.M1 concluída; contrato FSR 1 definido em
+  `window_adaptation_filter.h` e coberto por testes
 
 ## Progresso
 
-- Última microação concluída: F3.A2.M2
+- Última microação concluída: F3.A2.M1
 - Última ação concluída: F3.A1 — Vendorizar o FidelityFX FSR 1
 - Última fase concluída e enviada: F2 — Abstração de filtros e pipeline de
   composição
-- Ação ativa: F3.A2 — Implementar EASU e RCAS no backend OpenGL
 - Ação ativa: F3.A2 — Implementar EASU e RCAS no backend OpenGL
 
 ## Estado técnico
@@ -823,25 +822,13 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
 | Microação | Resultado | Commit |
 |---|---|---|
 | F3.A2.M1 | Shaders EASU/RCAS/fallback OpenGL/GLES e build | pendente no registro |
-| F3.A2.M2 | Integração OpenGL, fallback e cache por dimensões | pendente no registro |
-| F3.A2.M3 | Validação e documentação da integração OpenGL | pendente no registro |
+| F3.A2.M2 | Contrato FSR 1 e testes de aplicabilidade | pendente no registro |
+| F3.A2.M3 | Integração OpenGL, fallback e cache por dimensões | pendente no registro |
+| F3.A2.M4 | Validação de build e testes da integração OpenGL | pendente no registro |
 
 ### Validação da F3.A2.M1
 
-- `opengl_fsr_easu.frag`, `opengl_fsr_rcas.frag` e `opengl_fsr_fallback.frag`
-  concatenam os cabeçalhos oficiais e compilam como GLSL 430 e GLES 320.
-- A geração usa `FSR1_GENERATED_DIR`; apenas literais `0u` necessários ao GLES
-  são ajustados no texto gerado, preservando os cabeçalhos vendorizados.
-- `glslang` em `/tmp/opencode/glslang-build/StandAlone/glslang` validou os três
-  shaders nos dois perfis sem erros.
-
-### Validação da F3.A2.M2
-
-- `RenderAdaptationDraw` generaliza o pré-passe com sampler, dimensões e
-  programa; `RenderFsrScreen` executa EASU seguido de RCAS.
-- Os caches 0/1 servem às telas/olhos e 2/3 aos resultados RCAS, com LRU de 2
-  destinos por dimensão e sem alocação no caminho estável.
-- `IsWindowAdaptationFsrApplicable` rejeita zero, 1:1, downscale e escala acima
-  de 4x por eixo; esses casos usam o shader fallback com sampler linear.
-- `video_core` e `tests` compilaram; `[window_adaptation]` passou com 9 casos e
-  138 asserções.
+- Commit `ce3dd0315`: wrappers EASU/RCAS/fallback para OpenGL e Vulkan,
+  concatenação dos cabeçalhos oficiais e ajuste `0`→`0u` apenas na cópia gerada.
+- `glslang` validou GLSL 430 e GLES 320 para os três shaders OpenGL e SPIR-V
+  para os três shaders Vulkan.

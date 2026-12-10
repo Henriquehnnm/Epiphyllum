@@ -44,10 +44,8 @@ inline constexpr std::array<WindowAdaptationFilterInfo, 5> WINDOW_ADAPTATION_FIL
      WindowAdaptationSampler::Nearest, "bicubic"},
     {Settings::WindowAdaptationFilter::Lanczos, WindowAdaptationStage::ShaderPass,
      WindowAdaptationSampler::Nearest, "lanczos3"},
-    {Settings::WindowAdaptationFilter::Fsr1,
-     WindowAdaptationStage::DirectSampler,
-     WindowAdaptationSampler::Linear,
-     {}},
+    {Settings::WindowAdaptationFilter::Fsr1, WindowAdaptationStage::ShaderPass,
+     WindowAdaptationSampler::Nearest, "fsr1"},
 }};
 
 /// Backend capabilities used to resolve a requested filter to an executable one.
@@ -58,10 +56,23 @@ struct WindowAdaptationCapabilities {
     bool fsr1{};
 };
 
+/// FSR 1 upscales spatial content up to 4x per axis. Smaller or equal targets
+/// and larger scale factors use the backend's Bilinear fallback.
+constexpr bool IsWindowAdaptationFsrApplicable(u32 source_width, u32 source_height,
+                                               u32 target_width, u32 target_height) {
+    if (source_width == 0 || source_height == 0 || target_width == 0 || target_height == 0) {
+        return false;
+    }
+    if (target_width <= source_width || target_height <= source_height) {
+        return false;
+    }
+    return target_width <= source_width * 4 && target_height <= source_height * 4;
+}
+
 /**
  * Resolves a requested filter to one the current backend can execute.
- * Invalid values, filters whose backend integration is unavailable, and FSR1
- * until its integration exists fall back to Bilinear.
+ * Invalid values and filters whose backend integration is unavailable fall
+ * back to Bilinear.
  */
 constexpr Settings::WindowAdaptationFilter ResolveWindowAdaptationFilter(
     Settings::WindowAdaptationFilter requested, WindowAdaptationCapabilities capabilities) {
