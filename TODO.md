@@ -127,6 +127,12 @@ sem dupla aplicação no transporte final.
   - Executar validação visual nos layouts relevantes.
   - Registrar comandos, limitações e resultados em `STATE.md`.
 
+- [ ] **F2.R — Corrigir as invariantes do pré-passe de adaptação**
+  - Não gravar blend constants fora do render pass no pré-passe Vulkan.
+  - Não reaplicar o flip no intermediário OpenGL; flip apenas na composição.
+  - Desabilitar blending durante o passe intermediário OpenGL.
+  - Revalidar builds, testes, shaders e documentar as limitações de GPU.
+
 ## F3 — Integração AMD FSR 1
 
 **Objetivo:** adicionar AMD FidelityFX Super Resolution 1 (EASU + RCAS) como

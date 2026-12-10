@@ -7,20 +7,22 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F2 — Abstração de filtros e pipeline de composição
-- Ação: F2.A6 — Validar filtros convencionais (concluída)
-- Microação: F2.A6.M1 — Regressão CPU e consolidação das validações (concluída)
+- Ação: F2.R — Corrigir as invariantes do pré-passe de adaptação (em execução)
+- Microação: F2.R.M1 — Remover os comandos de opacidade do pré-passe Vulkan
+  (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: F2 concluída e enviada; a F3 aguarda confirmação do desenvolvedor
+- Situação: F2 enviada, com correção local F2.R em execução; F3 autorizada na
+  sequência
 
 ## Progresso
 
-- Última microação concluída: F2.A6.M1
+- Última microação concluída: F2.R.M1
 - Última ação concluída: F2.A6 — Validar filtros convencionais
 - Última fase concluída e enviada: F2 — Abstração de filtros e pipeline de
   composição
 - Ação ativa: nenhuma
-- Próxima ação: F3.A1 — Vendorizar o FidelityFX FSR 1 (aguardando confirmação)
+- Próxima ação: F2.R.M2 — Corrigir flip e blending do pré-passe OpenGL
 
 ## Estado técnico
 
@@ -444,16 +446,15 @@ ctest --test-dir /home/henrique/epiphyllum-build -C Release \
 
 ## Ponto exato de parada
 
-A fase F2 foi concluída, validada e enviada para `origin/master`. A execução
-está parada para confirmação do desenvolvedor antes de iniciar a F3.
+A auditoria pós-F2 encontrou três defeitos no pré-passe de adaptação. A ação
+corretiva F2.R está em execução; a F3 foi autorizada pelo desenvolvedor e
+começa após a conclusão da F2.R.
 
 ## Próximo passo
 
-Após a confirmação do desenvolvedor:
-
-1. Reescrever `.local_todo.md` para a ação F3.A1 — Vendorizar o FidelityFX
-   FSR 1.
-2. Executar as microações da F3.A1.
+1. Concluir F2.R.M2 e F2.R.M3.
+2. Reescrever `.local_todo.md` para a ação F3.A1 — Vendorizar o FidelityFX
+   FSR 1 e executar a F3.
 
 ## Fechamento da fase F2
 
@@ -761,3 +762,19 @@ Após a confirmação do desenvolvedor:
    realocação por frame, artefatos de borda, feedback loop nem dupla filtragem.
 6. Comparar screenshots com a janela e, no Vulkan, executar com
    `VK_LAYER_KHRONOS_validation` habilitada quando disponível.
+
+## Histórico da ação F2.R
+
+| Microação | Resultado | Commit |
+|---|---|---|
+| F2.R.M1 | Opacidade removida do pré-passe Vulkan | pendente no registro |
+| F2.R.M2 | Flip e blending corrigidos no pré-passe OpenGL | pendente no registro |
+| F2.R.M3 | Revalidação e documentação da correção | pendente no registro |
+
+### Validação da F2.R.M1
+
+- `ApplySecondLayerOpacity` retorna sem registrar comandos quando
+  `adaptation_mode` está ativo.
+- O pré-passe Vulkan passa a executar antes de `PrepareDraw` sem invocar
+  `vkCmdSetBlendConstants` fora de um render pass.
+- A opacidade continua sendo aplicada uma única vez na composição final.

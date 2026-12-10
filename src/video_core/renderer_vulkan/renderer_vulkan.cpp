@@ -1294,6 +1294,11 @@ void RendererVulkan::DrawSingleScreenStereo(u32 screen_id_l, u32 screen_id_r, fl
 }
 
 void RendererVulkan::ApplySecondLayerOpacity(float alpha) {
+    // Opacity belongs to the final composition. The adaptation pre-pass renders
+    // outside the window render pass, where blend constants cannot be recorded.
+    if (adaptation_mode) {
+        return;
+    }
     scheduler.Record([alpha](vk::CommandBuffer cmdbuf) {
         const std::array<float, 4> blend_constants = {0.0f, 0.0f, 0.0f, alpha};
         cmdbuf.setBlendConstants(blend_constants.data());
