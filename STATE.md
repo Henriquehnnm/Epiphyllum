@@ -7,23 +7,23 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F2 — Abstração de filtros e pipeline de composição
-- Ação: F2.A4 — Integrar filtros convencionais na composição OpenGL
+- Ação: F2.A5 — Integrar filtros convencionais na composição Vulkan
   (concluída)
-- Microação: F2.A4.M1 — Integrar o passe de adaptação no OpenGL (concluída)
+- Microação: F2.A5.M1 — Integrar o pre-passe de adaptação no Vulkan (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: F2.A1 a F2.A4 concluídas localmente; integração Vulkan e validação
-  final pendentes
+- Situação: F2.A1 a F2.A5 concluídas localmente; validação final dos filtros
+  convencionais pendente
 
 ## Progresso
 
-- Última microação concluída: F2.A4.M1
+- Última microação concluída: F2.A5.M1
 - Última ação concluída: F1.R — Corrigir validação, migração e integração
   per-game
 - Última fase concluída e enviada: F0 — Governança, baseline e identidade
   documental
 - Ação ativa: nenhuma
-- Próxima ação: F2.A5 — Integrar filtros convencionais na composição Vulkan
+- Próxima ação: F2.A6 — Validar filtros convencionais
 
 ## Estado técnico
 
@@ -33,11 +33,12 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
   e apresentação.
 - A apresentação Vulkan usa `PresentWindow`, `Scheduler`, fences, semáforos e
   frames em voo.
-- O filtro atual `filter_mode` é booleano, tem default `true` e seleciona
-  nearest ou linear durante a composição das telas do 3DS. Ele também aparece
-  no blit final de apresentação Vulkan, que deverá ser ajustado para não
-  reaplicar o filtro.
-- O blit final OpenGL usa `GL_LINEAR` de forma independente de `filter_mode`.
+- O pipeline consulta `window_adaptation_filter`; `filter_mode` permanece
+  apenas como fonte de migração.
+- Nearest e Bilinear usam os samplers de apresentação. Bicubic e Lanczos usam
+  um passe intermediário em OpenGL e Vulkan; Fsr1 ainda resolve para Bilinear.
+- O transporte final (mailbox OpenGL e swapchain Vulkan) usa filtragem linear
+  fixa e não reaplica a escolha do usuário.
 - `TextureFilter`, filtro de adaptação de janela e pós-processamento são
   etapas distintas.
 - A implementação planejada usa AMD FSR 1 espacial, com passes EASU e RCAS.
@@ -649,7 +650,7 @@ Após a confirmação do desenvolvedor:
 
 | Microação | Resultado | Commit |
 |---|---|---|
-| F2.A4.M1 | Passe de adaptação integrado ao OpenGL | pendente no registro |
+| F2.A4.M1 | Passe de adaptação integrado ao OpenGL | `e711411fe` |
 
 ### Validação da F2.A4.M1
 
@@ -667,3 +668,31 @@ Após a confirmação do desenvolvedor:
 - `git diff --check` sem erros.
 - A validação visual de layouts, estéreo e pós-processamento fica para a
   F2.A6, pois não há GPU/inspeção interativa neste ambiente.
+
+
+## Histórico da ação F2.A5
+
+| Microação | Resultado | Commit |
+|---|---|---|
+| F2.A5.M1 | Pre-passe de adaptação integrado ao Vulkan | pendente no registro |
+
+### Validação da F2.A5.M1
+
+- `AdaptationImage` mantém até seis imagens com render pass próprio, image
+  view, framebuffer e cache por dimensões.
+- Bicubic e Lanczos executam um pre-passe fora do render pass principal, antes
+  de `PrepareDraw`, enumerando as mesmas telas/olhos do caminho normal.
+- A composição consome a imagem adaptada 1:1 com sampler nearest; os demais
+  slots do descriptor set recebem as views originais para permanecerem
+  inicializados.
+- A barreira de color attachment para shader read garante a visibilidade entre
+  o pre-passe e a composição.
+- O transporte final continua usando `eLinear` fixo em `blitImage`.
+- Os shaders agora derivam as dimensões de origem com `textureSize`, evitando
+  leituras fora da imagem em color fill e escalas de resolução.
+- Build de `video_core`, `tests` e `citra_qt` concluído.
+- `ctest --test-dir /home/henrique/epiphyllum-build`: 84 entradas, 79
+  aprovadas, 5 puladas e 0 falhas.
+- Shaders revalidados com glslang em GLSL 430, GLES 320 e Vulkan SPIR-V.
+- Sem GPU/validation layers neste ambiente, a validação em runtime dos
+  pipelines Vulkan fica registrada como limitação para a F2.A6.

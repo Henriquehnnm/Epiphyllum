@@ -66,8 +66,21 @@ struct PresentUniformData {
 static_assert(sizeof(PresentUniformData) == 112,
               "PresentUniformData does not structure in shader!");
 
+/// Offscreen color target used by the window adaptation shader pass.
+struct AdaptationImage {
+    vk::Image image;
+    vk::ImageView image_view;
+    VmaAllocation allocation = nullptr;
+    vk::Framebuffer framebuffer;
+    u32 width = 0;
+    u32 height = 0;
+    u32 frame = 0;
+};
+
 class RendererVulkan : public VideoCore::RendererBase {
     static constexpr std::size_t PRESENT_PIPELINES = 3;
+    static constexpr std::size_t ADAPTATION_PIPELINES = 2;
+    static constexpr std::size_t ADAPTATION_IMAGES = 6;
 
 public:
     explicit RendererVulkan(Core::System& system, Pica::PicaCore& pica, Frontend::EmuWindow& window,
@@ -88,6 +101,15 @@ private:
     void CompileShaders();
     void BuildLayouts();
     void BuildPipelines();
+    [[nodiscard]] vk::RenderPass CreateAdaptationRenderpass() const;
+    void DestroyAdaptationImage(AdaptationImage& image);
+    void ReleaseAdaptationImage(AdaptationImage& image);
+    void ReleaseAdaptationImages(bool wait = true);
+    AdaptationImage& AcquireAdaptationImage(u32 width, u32 height);
+    void RenderAdaptationImage(const ScreenInfo& screen_info, float w, float h,
+                               Layout::DisplayOrientation orientation,
+                               Settings::WindowAdaptationFilter filter);
+    void DrawScreenLayout(const Layout::FramebufferLayout& layout);
     void ConfigureFramebufferTexture(TextureInfo& texture,
                                      const Pica::FramebufferConfig& framebuffer);
     void ConfigureRenderPipeline();
@@ -136,9 +158,21 @@ private:
     RasterizerVulkan rasterizer;
     std::unique_ptr<PresentWindow> secondary_present_window_ptr;
     DescriptorHeap present_heap;
+    DescriptorHeap adaptation_heap;
     vk::UniquePipelineLayout present_pipeline_layout;
+    vk::UniquePipelineLayout adaptation_pipeline_layout;
     std::array<vk::Pipeline, PRESENT_PIPELINES> present_pipelines;
     std::array<vk::ShaderModule, PRESENT_PIPELINES> present_shaders;
+    std::array<vk::Pipeline, ADAPTATION_PIPELINES> adaptation_pipelines{};
+    std::array<vk::ShaderModule, ADAPTATION_PIPELINES> adaptation_shaders{};
+    std::array<AdaptationImage, ADAPTATION_IMAGES> adaptation_images{};
+    std::array<vk::ImageView, ADAPTATION_IMAGES> adapted_views{};
+    vk::RenderPass adaptation_renderpass{};
+    u32 adaptation_frame = 1;
+    u32 adapted_view_count = 0;
+    u32 adapted_view_cursor = 0;
+    Settings::WindowAdaptationFilter adaptation_filter{};
+    bool adaptation_mode = false;
     std::array<vk::Sampler, 2> present_samplers;
     vk::ShaderModule present_vertex_shader;
     u32 current_pipeline = 0;

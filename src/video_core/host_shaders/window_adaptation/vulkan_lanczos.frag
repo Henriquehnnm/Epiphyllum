@@ -40,10 +40,10 @@ float LanczosWeight(float x) {
 }
 
 void main() {
-    ivec2 size = ivec2(i_resolution.xy);
+    ivec2 size = textureSize(color_texture, 0);
     ivec2 max_coord = size - ivec2(1);
 
-    vec2 position = frag_tex_coord * i_resolution.xy - 0.5;
+    vec2 position = frag_tex_coord * vec2(size) - 0.5;
     vec2 base = floor(position);
     vec2 fraction = position - base;
 

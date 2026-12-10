@@ -2,6 +2,9 @@
 // Licensed under GPLv3 or any later version
 // Refer to the LICENSE.txt file included.
 
+#include <algorithm>
+#include <cmath>
+
 #include "common/assert.h"
 #include "common/logging/log.h"
 #include "common/memory_detect.h"
@@ -20,6 +23,8 @@
 #include "video_core/host_shaders/vulkan_present_frag.h"
 #include "video_core/host_shaders/vulkan_present_interlaced_frag.h"
 #include "video_core/host_shaders/vulkan_present_vert.h"
+#include "video_core/host_shaders/window_adaptation/vulkan_bicubic_frag.h"
+#include "video_core/host_shaders/window_adaptation/vulkan_lanczos_frag.h"
 
 #include "video_core/host_shaders/vulkan_cursor_frag.h"
 #include "video_core/host_shaders/vulkan_cursor_vert.h"
@@ -60,6 +65,12 @@ constexpr std::array<f32, 4 * 4> MakeOrthographicMatrix(u32 width, u32 height) {
 constexpr static std::array<vk::DescriptorSetLayoutBinding, 1> PRESENT_BINDINGS = {{
     {0, vk::DescriptorType::eCombinedImageSampler, 3, vk::ShaderStageFlagBits::eFragment},
 }};
+
+constexpr static std::array<vk::DescriptorSetLayoutBinding, 1> ADAPTATION_BINDINGS = {{
+    {0, vk::DescriptorType::eCombinedImageSampler, 1, vk::ShaderStageFlagBits::eFragment},
+}};
+
+constexpr vk::Format ADAPTATION_FORMAT = vk::Format::eR8G8B8A8Unorm;
 
 namespace {
 static bool IsLowRefreshRate() {
@@ -108,6 +119,53 @@ static bool IsLowRefreshRate() {
 }
 } // Anonymous namespace
 
+namespace {
+VideoCore::WindowAdaptationCapabilities GetVulkanCapabilities() {
+    return {
+        .shader_pass = true,
+        .fsr1 = false,
+    };
+}
+
+std::array<ScreenRectVertex, 4> BuildScreenRectVertices(float x, float y, float w, float h,
+                                                        Layout::DisplayOrientation orientation,
+                                                        const Common::Rectangle<float>& texcoords) {
+    switch (orientation) {
+    case Layout::DisplayOrientation::Landscape:
+        return {{
+            ScreenRectVertex(x, y, texcoords.bottom, texcoords.left),
+            ScreenRectVertex(x + w, y, texcoords.bottom, texcoords.right),
+            ScreenRectVertex(x, y + h, texcoords.top, texcoords.left),
+            ScreenRectVertex(x + w, y + h, texcoords.top, texcoords.right),
+        }};
+    case Layout::DisplayOrientation::Portrait:
+        return {{
+            ScreenRectVertex(x, y, texcoords.bottom, texcoords.right),
+            ScreenRectVertex(x + w, y, texcoords.top, texcoords.right),
+            ScreenRectVertex(x, y + h, texcoords.bottom, texcoords.left),
+            ScreenRectVertex(x + w, y + h, texcoords.top, texcoords.left),
+        }};
+    case Layout::DisplayOrientation::LandscapeFlipped:
+        return {{
+            ScreenRectVertex(x, y, texcoords.top, texcoords.right),
+            ScreenRectVertex(x + w, y, texcoords.top, texcoords.left),
+            ScreenRectVertex(x, y + h, texcoords.bottom, texcoords.right),
+            ScreenRectVertex(x + w, y + h, texcoords.bottom, texcoords.left),
+        }};
+    case Layout::DisplayOrientation::PortraitFlipped:
+        return {{
+            ScreenRectVertex(x, y, texcoords.top, texcoords.left),
+            ScreenRectVertex(x + w, y, texcoords.bottom, texcoords.left),
+            ScreenRectVertex(x, y + h, texcoords.top, texcoords.right),
+            ScreenRectVertex(x + w, y + h, texcoords.bottom, texcoords.right),
+        }};
+    default:
+        LOG_ERROR(Render_Vulkan, "Unknown DisplayOrientation: {}", orientation);
+        return {};
+    }
+}
+} // Anonymous namespace
+
 RendererVulkan::RendererVulkan(Core::System& system, Pica::PicaCore& pica_,
                                Frontend::EmuWindow& window, Frontend::EmuWindow* secondary_window)
     : RendererBase{system, window, secondary_window}, memory{system.Memory()}, pica{pica_},
@@ -126,7 +184,8 @@ RendererVulkan::RendererVulkan(Core::System& system, Pica::PicaCore& pica_,
                                          renderpass_cache,
                                          update_queue,
                                          main_present_window.ImageCount()},
-      present_heap{instance, scheduler.GetMasterSemaphore(), PRESENT_BINDINGS, 32} {
+      present_heap{instance, scheduler.GetMasterSemaphore(), PRESENT_BINDINGS, 32},
+      adaptation_heap{instance, scheduler.GetMasterSemaphore(), ADAPTATION_BINDINGS, 16} {
     CompileShaders();
     BuildLayouts();
     BuildPipelines();
@@ -148,6 +207,19 @@ RendererVulkan::~RendererVulkan() {
         device.destroyShaderModule(present_shaders[i]);
     }
 
+    for (u32 i = 0; i < ADAPTATION_PIPELINES; i++) {
+        if (adaptation_pipelines[i]) {
+            device.destroyPipeline(adaptation_pipelines[i]);
+        }
+        if (adaptation_shaders[i]) {
+            device.destroyShaderModule(adaptation_shaders[i]);
+        }
+    }
+    ReleaseAdaptationImages(false);
+    if (adaptation_renderpass) {
+        device.destroyRenderPass(adaptation_renderpass);
+    }
+
     for (auto& sampler : present_samplers) {
         device.destroySampler(sampler);
     }
@@ -160,6 +232,253 @@ RendererVulkan::~RendererVulkan() {
     device.destroyPipeline(cursor_pipeline);
     device.destroyShaderModule(cursor_vertex_shader);
     device.destroyShaderModule(cursor_fragment_shader);
+}
+
+vk::RenderPass RendererVulkan::CreateAdaptationRenderpass() const {
+    const vk::AttachmentReference color_ref = {
+        .attachment = 0,
+        .layout = vk::ImageLayout::eGeneral,
+    };
+
+    const vk::SubpassDescription subpass = {
+        .pipelineBindPoint = vk::PipelineBindPoint::eGraphics,
+        .colorAttachmentCount = 1,
+        .pColorAttachments = &color_ref,
+    };
+
+    const vk::AttachmentDescription color_attachment = {
+        .format = ADAPTATION_FORMAT,
+        .loadOp = vk::AttachmentLoadOp::eClear,
+        .storeOp = vk::AttachmentStoreOp::eStore,
+        .stencilLoadOp = vk::AttachmentLoadOp::eDontCare,
+        .stencilStoreOp = vk::AttachmentStoreOp::eDontCare,
+        .initialLayout = vk::ImageLayout::eUndefined,
+        .finalLayout = vk::ImageLayout::eGeneral,
+    };
+
+    const vk::RenderPassCreateInfo renderpass_info = {
+        .attachmentCount = 1,
+        .pAttachments = &color_attachment,
+        .subpassCount = 1,
+        .pSubpasses = &subpass,
+    };
+
+    return instance.GetDevice().createRenderPass(renderpass_info);
+}
+
+void RendererVulkan::DestroyAdaptationImage(AdaptationImage& image) {
+    if (!image.image && !image.image_view && !image.framebuffer) {
+        return;
+    }
+
+    vk::Device device = instance.GetDevice();
+    if (image.framebuffer) {
+        device.destroyFramebuffer(image.framebuffer);
+    }
+    if (image.image_view) {
+        device.destroyImageView(image.image_view);
+    }
+    if (image.image) {
+        vmaDestroyImage(instance.GetAllocator(), image.image, image.allocation);
+    }
+    image = {};
+}
+
+void RendererVulkan::ReleaseAdaptationImage(AdaptationImage& image) {
+    if (!image.image && !image.image_view && !image.framebuffer) {
+        return;
+    }
+
+    scheduler.Finish();
+    DestroyAdaptationImage(image);
+}
+
+void RendererVulkan::ReleaseAdaptationImages(bool wait) {
+    for (auto& image : adaptation_images) {
+        if (wait) {
+            ReleaseAdaptationImage(image);
+        } else {
+            DestroyAdaptationImage(image);
+        }
+    }
+}
+
+AdaptationImage& RendererVulkan::AcquireAdaptationImage(u32 width, u32 height) {
+    width = std::max(width, 1u);
+    height = std::max(height, 1u);
+
+    std::size_t free_index = adaptation_images.size();
+    for (std::size_t i = 0; i < adaptation_images.size(); ++i) {
+        auto& image = adaptation_images[i];
+        if (image.frame == adaptation_frame) {
+            continue;
+        }
+        if (image.width == width && image.height == height) {
+            image.frame = adaptation_frame;
+            return image;
+        }
+        if (free_index == adaptation_images.size()) {
+            free_index = i;
+        }
+    }
+
+    ASSERT_MSG(free_index < adaptation_images.size(), "Adaptation image pool exhausted");
+    auto& image = adaptation_images[free_index];
+    ReleaseAdaptationImage(image);
+
+    const vk::ImageCreateInfo image_info = {
+        .imageType = vk::ImageType::e2D,
+        .format = ADAPTATION_FORMAT,
+        .extent = {width, height, 1},
+        .mipLevels = 1,
+        .arrayLayers = 1,
+        .samples = vk::SampleCountFlagBits::e1,
+        .tiling = vk::ImageTiling::eOptimal,
+        .usage = vk::ImageUsageFlagBits::eColorAttachment | vk::ImageUsageFlagBits::eSampled,
+        .sharingMode = vk::SharingMode::eExclusive,
+        .initialLayout = vk::ImageLayout::eUndefined,
+    };
+
+    const VmaAllocationCreateInfo alloc_info = {
+        .flags = VMA_ALLOCATION_CREATE_WITHIN_BUDGET_BIT,
+        .usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE,
+    };
+
+    VkImage unsafe_image{};
+    VkImageCreateInfo unsafe_image_info = static_cast<VkImageCreateInfo>(image_info);
+    const VkResult result = vmaCreateImage(instance.GetAllocator(), &unsafe_image_info, &alloc_info,
+                                           &unsafe_image, &image.allocation, nullptr);
+    if (result != VK_SUCCESS) [[unlikely]] {
+        LOG_CRITICAL(Render_Vulkan, "Failed allocating adaptation image with error {}", result);
+        UNREACHABLE();
+    }
+    image.image = vk::Image{unsafe_image};
+
+    const vk::ImageViewCreateInfo view_info = {
+        .image = image.image,
+        .viewType = vk::ImageViewType::e2D,
+        .format = ADAPTATION_FORMAT,
+        .subresourceRange{
+            .aspectMask = vk::ImageAspectFlagBits::eColor,
+            .baseMipLevel = 0,
+            .levelCount = 1,
+            .baseArrayLayer = 0,
+            .layerCount = 1,
+        },
+    };
+    image.image_view = instance.GetDevice().createImageView(view_info);
+
+    const vk::FramebufferCreateInfo framebuffer_info = {
+        .renderPass = adaptation_renderpass,
+        .attachmentCount = 1,
+        .pAttachments = &image.image_view,
+        .width = width,
+        .height = height,
+        .layers = 1,
+    };
+    image.framebuffer = instance.GetDevice().createFramebuffer(framebuffer_info);
+    image.width = width;
+    image.height = height;
+    image.frame = adaptation_frame;
+    return image;
+}
+
+void RendererVulkan::RenderAdaptationImage(const ScreenInfo& screen_info, float w, float h,
+                                           Layout::DisplayOrientation orientation,
+                                           Settings::WindowAdaptationFilter filter) {
+    const u32 target_width = std::max(1u, static_cast<u32>(std::lround(w)));
+    const u32 target_height = std::max(1u, static_cast<u32>(std::lround(h)));
+    auto& image = AcquireAdaptationImage(target_width, target_height);
+
+    const auto vertices = BuildScreenRectVertices(0.0f, 0.0f, static_cast<float>(image.width),
+                                                  static_cast<float>(image.height), orientation,
+                                                  screen_info.texcoords);
+    const u64 size = sizeof(ScreenRectVertex) * vertices.size();
+    auto [data, offset, invalidate] = vertex_buffer.Map(size, 16);
+    std::memcpy(data, vertices.data(), size);
+    vertex_buffer.Commit(size);
+
+    const auto adaptation_set = adaptation_heap.Commit();
+    update_queue.AddImageSampler(
+        adaptation_set, 0, 0, screen_info.image_view,
+        present_samplers[static_cast<std::size_t>(VideoCore::WindowAdaptationSampler::Nearest)]);
+
+    const u32 scale_factor = GetResolutionScaleFactor();
+    const u32 source_width = std::max(1u, screen_info.texture.width * scale_factor);
+    const u32 source_height = std::max(1u, screen_info.texture.height * scale_factor);
+
+    PresentUniformData info{};
+    info.modelview = MakeOrthographicMatrix(image.width, image.height);
+    info.i_resolution = Common::MakeVec(
+        static_cast<f32>(source_width), static_cast<f32>(source_height),
+        1.0f / static_cast<f32>(source_width), 1.0f / static_cast<f32>(source_height));
+    info.o_resolution = Common::MakeVec(
+        static_cast<f32>(image.width), static_cast<f32>(image.height),
+        1.0f / static_cast<f32>(image.width), 1.0f / static_cast<f32>(image.height));
+
+    const u32 pipeline_index = filter == Settings::WindowAdaptationFilter::Lanczos ? 1 : 0;
+    renderpass_cache.EndRendering();
+    scheduler.Record([this, framebuffer = image.framebuffer, image_handle = image.image,
+                      width = image.width, height = image.height, adaptation_set, offset = offset,
+                      info, pipeline_index](vk::CommandBuffer cmdbuf) {
+        const vk::Viewport viewport = {
+            .x = 0.0f,
+            .y = 0.0f,
+            .width = static_cast<float>(width),
+            .height = static_cast<float>(height),
+            .minDepth = 0.0f,
+            .maxDepth = 1.0f,
+        };
+        const vk::Rect2D scissor = {
+            .offset = {0, 0},
+            .extent = {width, height},
+        };
+        cmdbuf.setViewport(0, viewport);
+        cmdbuf.setScissor(0, scissor);
+
+        const vk::ClearValue clear{.color = vk::ClearColorValue{}};
+        const vk::RenderPassBeginInfo renderpass_info = {
+            .renderPass = adaptation_renderpass,
+            .framebuffer = framebuffer,
+            .renderArea = vk::Rect2D{{0, 0}, {width, height}},
+            .clearValueCount = 1,
+            .pClearValues = &clear,
+        };
+        cmdbuf.beginRenderPass(renderpass_info, vk::SubpassContents::eInline);
+        cmdbuf.bindPipeline(vk::PipelineBindPoint::eGraphics, adaptation_pipelines[pipeline_index]);
+        cmdbuf.bindDescriptorSets(vk::PipelineBindPoint::eGraphics, *adaptation_pipeline_layout, 0,
+                                  adaptation_set, {});
+        cmdbuf.pushConstants(*adaptation_pipeline_layout,
+                             vk::ShaderStageFlagBits::eFragment | vk::ShaderStageFlagBits::eVertex,
+                             0, sizeof(info), &info);
+        cmdbuf.bindVertexBuffers(0, vertex_buffer.Handle(), {0});
+        cmdbuf.draw(4, 1, static_cast<u32>(offset) / sizeof(ScreenRectVertex), 0);
+        cmdbuf.endRenderPass();
+
+        const vk::ImageSubresourceRange range = {
+            .aspectMask = vk::ImageAspectFlagBits::eColor,
+            .baseMipLevel = 0,
+            .levelCount = 1,
+            .baseArrayLayer = 0,
+            .layerCount = 1,
+        };
+        const vk::ImageMemoryBarrier barrier = {
+            .srcAccessMask = vk::AccessFlagBits::eColorAttachmentWrite,
+            .dstAccessMask = vk::AccessFlagBits::eShaderRead,
+            .oldLayout = vk::ImageLayout::eGeneral,
+            .newLayout = vk::ImageLayout::eGeneral,
+            .srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
+            .dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
+            .image = image_handle,
+            .subresourceRange = range,
+        };
+        cmdbuf.pipelineBarrier(vk::PipelineStageFlagBits::eColorAttachmentOutput,
+                               vk::PipelineStageFlagBits::eFragmentShader,
+                               vk::DependencyFlagBits::eByRegion, {}, {}, barrier);
+    });
+
+    ASSERT_MSG(adapted_view_count < adapted_views.size(), "Adaptation view pool exhausted");
+    adapted_views[adapted_view_count++] = image.image_view;
 }
 
 void RendererVulkan::PrepareRendertarget() {
@@ -187,9 +506,8 @@ void RendererVulkan::PrepareRendertarget() {
 }
 
 void RendererVulkan::PrepareDraw(Frame* frame, const Layout::FramebufferLayout& layout) {
-    const auto adaptation_sampler =
-        VideoCore::GetWindowAdaptationSampler(Settings::values.window_adaptation_filter.GetValue(),
-                                              VideoCore::WindowAdaptationCapabilities{});
+    const auto adaptation_sampler = VideoCore::GetWindowAdaptationSampler(
+        Settings::values.window_adaptation_filter.GetValue(), GetVulkanCapabilities());
     const auto sampler = present_samplers[static_cast<std::size_t>(adaptation_sampler)];
     const auto present_set = present_heap.Commit();
     for (u32 index = 0; index < screen_infos.size(); index++) {
@@ -310,6 +628,11 @@ void RendererVulkan::CompileShaders() {
     present_shaders[2] = Compile(HostShaders::VULKAN_PRESENT_INTERLACED_FRAG,
                                  vk::ShaderStageFlagBits::eFragment, device, preamble);
 
+    adaptation_shaders[0] =
+        Compile(HostShaders::VULKAN_BICUBIC_FRAG, vk::ShaderStageFlagBits::eFragment, device);
+    adaptation_shaders[1] =
+        Compile(HostShaders::VULKAN_LANCZOS_FRAG, vk::ShaderStageFlagBits::eFragment, device);
+
     cursor_vertex_shader =
         Compile(HostShaders::VULKAN_CURSOR_VERT, vk::ShaderStageFlagBits::eVertex, device);
     cursor_fragment_shader =
@@ -358,11 +681,23 @@ void RendererVulkan::BuildLayouts() {
     };
     present_pipeline_layout = instance.GetDevice().createPipelineLayoutUnique(layout_info);
 
+    const auto adaptation_descriptor_set_layout = adaptation_heap.Layout();
+    const vk::PipelineLayoutCreateInfo adaptation_layout_info = {
+        .setLayoutCount = 1,
+        .pSetLayouts = &adaptation_descriptor_set_layout,
+        .pushConstantRangeCount = 1,
+        .pPushConstantRanges = &push_range,
+    };
+    adaptation_pipeline_layout =
+        instance.GetDevice().createPipelineLayoutUnique(adaptation_layout_info);
+
     const vk::PipelineLayoutCreateInfo cursor_layout_info = {};
     cursor_pipeline_layout = instance.GetDevice().createPipelineLayoutUnique(cursor_layout_info);
 }
 
 void RendererVulkan::BuildPipelines() {
+    adaptation_renderpass = CreateAdaptationRenderpass();
+
     const vk::VertexInputBindingDescription binding = {
         .binding = 0,
         .stride = sizeof(ScreenRectVertex),
@@ -489,6 +824,52 @@ void RendererVulkan::BuildPipelines() {
             instance.GetDevice().createGraphicsPipeline({}, pipeline_info);
         ASSERT_MSG(result == vk::Result::eSuccess, "Unable to build present pipelines");
         present_pipelines[i] = pipeline;
+    }
+
+    const vk::PipelineColorBlendAttachmentState adaptation_blend_attachment = {
+        .blendEnable = false,
+        .colorWriteMask = vk::ColorComponentFlagBits::eR | vk::ColorComponentFlagBits::eG |
+                          vk::ColorComponentFlagBits::eB | vk::ColorComponentFlagBits::eA,
+    };
+    const vk::PipelineColorBlendStateCreateInfo adaptation_blending = {
+        .logicOpEnable = false,
+        .attachmentCount = 1,
+        .pAttachments = &adaptation_blend_attachment,
+    };
+
+    for (u32 i = 0; i < ADAPTATION_PIPELINES; i++) {
+        const std::array shader_stages = {
+            vk::PipelineShaderStageCreateInfo{
+                .stage = vk::ShaderStageFlagBits::eVertex,
+                .module = present_vertex_shader,
+                .pName = "main",
+            },
+            vk::PipelineShaderStageCreateInfo{
+                .stage = vk::ShaderStageFlagBits::eFragment,
+                .module = adaptation_shaders[i],
+                .pName = "main",
+            },
+        };
+
+        const vk::GraphicsPipelineCreateInfo pipeline_info = {
+            .stageCount = static_cast<u32>(shader_stages.size()),
+            .pStages = shader_stages.data(),
+            .pVertexInputState = &vertex_input_info,
+            .pInputAssemblyState = &input_assembly,
+            .pViewportState = &viewport_info,
+            .pRasterizationState = &raster_state,
+            .pMultisampleState = &multisampling,
+            .pDepthStencilState = &depth_info,
+            .pColorBlendState = &adaptation_blending,
+            .pDynamicState = &dynamic_info,
+            .layout = *adaptation_pipeline_layout,
+            .renderPass = adaptation_renderpass,
+        };
+
+        const auto [result, pipeline] =
+            instance.GetDevice().createGraphicsPipeline({}, pipeline_info);
+        ASSERT_MSG(result == vk::Result::eSuccess, "Unable to build adaptation pipelines");
+        adaptation_pipelines[i] = pipeline;
     }
 
     // Build cursor pipeline (simple position-only, inverted color blending)
@@ -753,47 +1134,30 @@ void RendererVulkan::ReloadPipeline(Settings::StereoRenderOption render_3d) {
 void RendererVulkan::DrawSingleScreen(u32 screen_id, float x, float y, float w, float h,
                                       Layout::DisplayOrientation orientation) {
     const ScreenInfo& screen_info = screen_infos[screen_id];
-    const auto& texcoords = screen_info.texcoords;
+
+    if (adaptation_mode) {
+        RenderAdaptationImage(screen_info, w, h, orientation, adaptation_filter);
+        return;
+    }
+
+    const bool adapted = adapted_view_cursor < adapted_view_count;
+    const vk::ImageView adapted_view =
+        adapted ? adapted_views[adapted_view_cursor++] : vk::ImageView{};
 
     std::array<ScreenRectVertex, 4> vertices;
-    switch (orientation) {
-    case Layout::DisplayOrientation::Landscape:
+    if (adapted) {
         vertices = {{
-            ScreenRectVertex(x, y, texcoords.bottom, texcoords.left),
-            ScreenRectVertex(x + w, y, texcoords.bottom, texcoords.right),
-            ScreenRectVertex(x, y + h, texcoords.top, texcoords.left),
-            ScreenRectVertex(x + w, y + h, texcoords.top, texcoords.right),
+            ScreenRectVertex(x, y, 0.0f, 0.0f),
+            ScreenRectVertex(x + w, y, 1.0f, 0.0f),
+            ScreenRectVertex(x, y + h, 0.0f, 1.0f),
+            ScreenRectVertex(x + w, y + h, 1.0f, 1.0f),
         }};
-        break;
-    case Layout::DisplayOrientation::Portrait:
-        vertices = {{
-            ScreenRectVertex(x, y, texcoords.bottom, texcoords.right),
-            ScreenRectVertex(x + w, y, texcoords.top, texcoords.right),
-            ScreenRectVertex(x, y + h, texcoords.bottom, texcoords.left),
-            ScreenRectVertex(x + w, y + h, texcoords.top, texcoords.left),
-        }};
-        std::swap(h, w);
-        break;
-    case Layout::DisplayOrientation::LandscapeFlipped:
-        vertices = {{
-            ScreenRectVertex(x, y, texcoords.top, texcoords.right),
-            ScreenRectVertex(x + w, y, texcoords.top, texcoords.left),
-            ScreenRectVertex(x, y + h, texcoords.bottom, texcoords.right),
-            ScreenRectVertex(x + w, y + h, texcoords.bottom, texcoords.left),
-        }};
-        break;
-    case Layout::DisplayOrientation::PortraitFlipped:
-        vertices = {{
-            ScreenRectVertex(x, y, texcoords.top, texcoords.left),
-            ScreenRectVertex(x + w, y, texcoords.bottom, texcoords.left),
-            ScreenRectVertex(x, y + h, texcoords.top, texcoords.right),
-            ScreenRectVertex(x + w, y + h, texcoords.bottom, texcoords.right),
-        }};
-        std::swap(h, w);
-        break;
-    default:
-        LOG_ERROR(Render_Vulkan, "Unknown DisplayOrientation: {}", orientation);
-        break;
+    } else {
+        vertices = BuildScreenRectVertices(x, y, w, h, orientation, screen_info.texcoords);
+        if (orientation == Layout::DisplayOrientation::Portrait ||
+            orientation == Layout::DisplayOrientation::PortraitFlipped) {
+            std::swap(h, w);
+        }
     }
 
     const u64 size = sizeof(ScreenRectVertex) * vertices.size();
@@ -801,16 +1165,38 @@ void RendererVulkan::DrawSingleScreen(u32 screen_id, float x, float y, float w, 
     std::memcpy(data, vertices.data(), size);
     vertex_buffer.Commit(size);
 
-    const u32 scale_factor = GetResolutionScaleFactor();
-    draw_info.i_resolution =
-        Common::MakeVec(static_cast<f32>(screen_info.texture.width * scale_factor),
-                        static_cast<f32>(screen_info.texture.height * scale_factor),
-                        1.0f / static_cast<f32>(screen_info.texture.width * scale_factor),
-                        1.0f / static_cast<f32>(screen_info.texture.height * scale_factor));
-    draw_info.o_resolution = Common::MakeVec(h, w, 1.0f / h, 1.0f / w);
+    if (adapted) {
+        draw_info.i_resolution = Common::MakeVec(w, h, 1.0f / w, 1.0f / h);
+        draw_info.o_resolution = Common::MakeVec(w, h, 1.0f / w, 1.0f / h);
+    } else {
+        const u32 scale_factor = GetResolutionScaleFactor();
+        draw_info.i_resolution =
+            Common::MakeVec(static_cast<f32>(screen_info.texture.width * scale_factor),
+                            static_cast<f32>(screen_info.texture.height * scale_factor),
+                            1.0f / static_cast<f32>(screen_info.texture.width * scale_factor),
+                            1.0f / static_cast<f32>(screen_info.texture.height * scale_factor));
+        draw_info.o_resolution = Common::MakeVec(h, w, 1.0f / h, 1.0f / w);
+    }
     draw_info.screen_id_l = screen_id;
 
-    scheduler.Record([this, offset = offset, info = draw_info](vk::CommandBuffer cmdbuf) {
+    vk::DescriptorSet adapted_set{};
+    if (adapted) {
+        const vk::Sampler nearest =
+            present_samplers[static_cast<std::size_t>(VideoCore::WindowAdaptationSampler::Nearest)];
+        adapted_set = present_heap.Commit();
+        for (u32 index = 0; index < screen_infos.size(); ++index) {
+            const vk::ImageView view =
+                index == screen_id ? adapted_view : screen_infos[index].image_view;
+            update_queue.AddImageSampler(adapted_set, 0, static_cast<u8>(index), view, nearest);
+        }
+    }
+
+    scheduler.Record([this, offset = offset, info = draw_info,
+                      adapted_set](vk::CommandBuffer cmdbuf) {
+        if (adapted_set) {
+            cmdbuf.bindDescriptorSets(vk::PipelineBindPoint::eGraphics, *present_pipeline_layout, 0,
+                                      adapted_set, {});
+        }
         const u32 first_vertex = static_cast<u32>(offset) / sizeof(ScreenRectVertex);
         cmdbuf.pushConstants(*present_pipeline_layout,
                              vk::ShaderStageFlagBits::eFragment | vk::ShaderStageFlagBits::eVertex,
@@ -825,47 +1211,37 @@ void RendererVulkan::DrawSingleScreenStereo(u32 screen_id_l, u32 screen_id_r, fl
                                             float w, float h,
                                             Layout::DisplayOrientation orientation) {
     const ScreenInfo& screen_info_l = screen_infos[screen_id_l];
-    const auto& texcoords = screen_info_l.texcoords;
+
+    if (adaptation_mode) {
+        RenderAdaptationImage(screen_info_l, w, h, orientation, adaptation_filter);
+        RenderAdaptationImage(screen_infos[screen_id_r], w, h, orientation, adaptation_filter);
+        return;
+    }
+
+    const bool adapted = adapted_view_cursor < adapted_view_count;
+    vk::ImageView adapted_view_l{};
+    vk::ImageView adapted_view_r{};
+    if (adapted) {
+        adapted_view_l = adapted_views[adapted_view_cursor++];
+        if (adapted_view_cursor < adapted_view_count) {
+            adapted_view_r = adapted_views[adapted_view_cursor++];
+        }
+    }
 
     std::array<ScreenRectVertex, 4> vertices;
-    switch (orientation) {
-    case Layout::DisplayOrientation::Landscape:
+    if (adapted) {
         vertices = {{
-            ScreenRectVertex(x, y, texcoords.bottom, texcoords.left),
-            ScreenRectVertex(x + w, y, texcoords.bottom, texcoords.right),
-            ScreenRectVertex(x, y + h, texcoords.top, texcoords.left),
-            ScreenRectVertex(x + w, y + h, texcoords.top, texcoords.right),
+            ScreenRectVertex(x, y, 0.0f, 0.0f),
+            ScreenRectVertex(x + w, y, 1.0f, 0.0f),
+            ScreenRectVertex(x, y + h, 0.0f, 1.0f),
+            ScreenRectVertex(x + w, y + h, 1.0f, 1.0f),
         }};
-        break;
-    case Layout::DisplayOrientation::Portrait:
-        vertices = {{
-            ScreenRectVertex(x, y, texcoords.bottom, texcoords.right),
-            ScreenRectVertex(x + w, y, texcoords.top, texcoords.right),
-            ScreenRectVertex(x, y + h, texcoords.bottom, texcoords.left),
-            ScreenRectVertex(x + w, y + h, texcoords.top, texcoords.left),
-        }};
-        std::swap(h, w);
-        break;
-    case Layout::DisplayOrientation::LandscapeFlipped:
-        vertices = {{
-            ScreenRectVertex(x, y, texcoords.top, texcoords.right),
-            ScreenRectVertex(x + w, y, texcoords.top, texcoords.left),
-            ScreenRectVertex(x, y + h, texcoords.bottom, texcoords.right),
-            ScreenRectVertex(x + w, y + h, texcoords.bottom, texcoords.left),
-        }};
-        break;
-    case Layout::DisplayOrientation::PortraitFlipped:
-        vertices = {{
-            ScreenRectVertex(x, y, texcoords.top, texcoords.left),
-            ScreenRectVertex(x + w, y, texcoords.bottom, texcoords.left),
-            ScreenRectVertex(x, y + h, texcoords.top, texcoords.right),
-            ScreenRectVertex(x + w, y + h, texcoords.bottom, texcoords.right),
-        }};
-        std::swap(h, w);
-        break;
-    default:
-        LOG_ERROR(Render_Vulkan, "Unknown DisplayOrientation: {}", orientation);
-        break;
+    } else {
+        vertices = BuildScreenRectVertices(x, y, w, h, orientation, screen_info_l.texcoords);
+        if (orientation == Layout::DisplayOrientation::Portrait ||
+            orientation == Layout::DisplayOrientation::PortraitFlipped) {
+            std::swap(h, w);
+        }
     }
 
     const u64 size = sizeof(ScreenRectVertex) * vertices.size();
@@ -873,17 +1249,40 @@ void RendererVulkan::DrawSingleScreenStereo(u32 screen_id_l, u32 screen_id_r, fl
     std::memcpy(data, vertices.data(), size);
     vertex_buffer.Commit(size);
 
-    const u32 scale_factor = GetResolutionScaleFactor();
-    draw_info.i_resolution =
-        Common::MakeVec(static_cast<f32>(screen_info_l.texture.width * scale_factor),
-                        static_cast<f32>(screen_info_l.texture.height * scale_factor),
-                        1.0f / static_cast<f32>(screen_info_l.texture.width * scale_factor),
-                        1.0f / static_cast<f32>(screen_info_l.texture.height * scale_factor));
-    draw_info.o_resolution = Common::MakeVec(h, w, 1.0f / h, 1.0f / w);
+    if (adapted) {
+        draw_info.i_resolution = Common::MakeVec(w, h, 1.0f / w, 1.0f / h);
+        draw_info.o_resolution = Common::MakeVec(w, h, 1.0f / w, 1.0f / h);
+    } else {
+        const u32 scale_factor = GetResolutionScaleFactor();
+        draw_info.i_resolution =
+            Common::MakeVec(static_cast<f32>(screen_info_l.texture.width * scale_factor),
+                            static_cast<f32>(screen_info_l.texture.height * scale_factor),
+                            1.0f / static_cast<f32>(screen_info_l.texture.width * scale_factor),
+                            1.0f / static_cast<f32>(screen_info_l.texture.height * scale_factor));
+        draw_info.o_resolution = Common::MakeVec(h, w, 1.0f / h, 1.0f / w);
+    }
     draw_info.screen_id_l = screen_id_l;
     draw_info.screen_id_r = screen_id_r;
 
-    scheduler.Record([this, offset = offset, info = draw_info](vk::CommandBuffer cmdbuf) {
+    vk::DescriptorSet adapted_set{};
+    if (adapted) {
+        const vk::Sampler nearest =
+            present_samplers[static_cast<std::size_t>(VideoCore::WindowAdaptationSampler::Nearest)];
+        adapted_set = present_heap.Commit();
+        for (u32 index = 0; index < screen_infos.size(); ++index) {
+            const vk::ImageView view = index == screen_id_l   ? adapted_view_l
+                                       : index == screen_id_r ? adapted_view_r
+                                                              : screen_infos[index].image_view;
+            update_queue.AddImageSampler(adapted_set, 0, static_cast<u8>(index), view, nearest);
+        }
+    }
+
+    scheduler.Record([this, offset = offset, info = draw_info,
+                      adapted_set](vk::CommandBuffer cmdbuf) {
+        if (adapted_set) {
+            cmdbuf.bindDescriptorSets(vk::PipelineBindPoint::eGraphics, *present_pipeline_layout, 0,
+                                      adapted_set, {});
+        }
         const u32 first_vertex = static_cast<u32>(offset) / sizeof(ScreenRectVertex);
         cmdbuf.pushConstants(*present_pipeline_layout,
                              vk::ShaderStageFlagBits::eFragment | vk::ShaderStageFlagBits::eVertex,
@@ -1017,22 +1416,9 @@ void RendererVulkan::DrawBottomScreen(const Layout::FramebufferLayout& layout,
     }
 }
 
-void RendererVulkan::DrawScreens(Frame* frame, const Layout::FramebufferLayout& layout,
-                                 bool flipped) {
-    if (settings.bg_color_update_requested.exchange(false)) {
-        clear_color.float32[0] = Settings::values.bg_red.GetValue();
-        clear_color.float32[1] = Settings::values.bg_green.GetValue();
-        clear_color.float32[2] = Settings::values.bg_blue.GetValue();
-    }
-    if (settings.shader_update_requested.exchange(false)) {
-        ReloadPipeline(layout.render_3d_mode);
-    }
-
-    PrepareDraw(frame, layout);
-
+void RendererVulkan::DrawScreenLayout(const Layout::FramebufferLayout& layout) {
     const auto& top_screen = layout.top_screen;
     const auto& bottom_screen = layout.bottom_screen;
-    draw_info.modelview = MakeOrthographicMatrix(layout.width, layout.height);
 
     draw_info.layer = 0;
 
@@ -1063,6 +1449,45 @@ void RendererVulkan::DrawScreens(Frame* frame, const Layout::FramebufferLayout& 
             DrawBottomScreen(layout, additional_screen);
         }
     }
+}
+
+void RendererVulkan::DrawScreens(Frame* frame, const Layout::FramebufferLayout& layout,
+                                 bool flipped) {
+    if (settings.bg_color_update_requested.exchange(false)) {
+        clear_color.float32[0] = Settings::values.bg_red.GetValue();
+        clear_color.float32[1] = Settings::values.bg_green.GetValue();
+        clear_color.float32[2] = Settings::values.bg_blue.GetValue();
+    }
+    if (settings.shader_update_requested.exchange(false)) {
+        ReloadPipeline(layout.render_3d_mode);
+    }
+
+    const auto capabilities = GetVulkanCapabilities();
+    const auto requested_filter = Settings::values.window_adaptation_filter.GetValue();
+    const bool use_adaptation =
+        VideoCore::UsesWindowAdaptationShaderPass(requested_filter, capabilities);
+
+    adapted_view_count = 0;
+    adapted_view_cursor = 0;
+    if (use_adaptation) {
+        adaptation_filter =
+            VideoCore::ResolveWindowAdaptationFilter(requested_filter, capabilities);
+        ++adaptation_frame;
+        if (adaptation_frame == 0) {
+            adaptation_frame = 1;
+            for (auto& image : adaptation_images) {
+                image.frame = 0;
+            }
+        }
+        adaptation_mode = true;
+        DrawScreenLayout(layout);
+        adaptation_mode = false;
+    }
+
+    PrepareDraw(frame, layout);
+
+    draw_info.modelview = MakeOrthographicMatrix(layout.width, layout.height);
+    DrawScreenLayout(layout);
 
     DrawCursor(layout);
 

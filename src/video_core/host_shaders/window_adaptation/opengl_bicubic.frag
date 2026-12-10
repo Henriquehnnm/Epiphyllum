@@ -9,7 +9,7 @@ layout(location = 0) out vec4 color;
 
 layout(binding = 0) uniform sampler2D color_texture;
 
-// xy = source texture size in texels, zw = 1 / source texture size.
+// Kept for interface compatibility; the shader derives the source size from textureSize().
 uniform vec4 i_resolution;
 
 // Catmull-Rom cubic convolution (a = -0.5), support radius 2.
@@ -25,10 +25,10 @@ float CubicWeight(float x) {
 }
 
 void main() {
-    ivec2 size = ivec2(i_resolution.xy);
+    ivec2 size = textureSize(color_texture, 0);
     ivec2 max_coord = size - ivec2(1);
 
-    vec2 position = frag_tex_coord * i_resolution.xy - 0.5;
+    vec2 position = frag_tex_coord * vec2(size) - 0.5;
     vec2 base = floor(position);
     vec2 fraction = position - base;
 

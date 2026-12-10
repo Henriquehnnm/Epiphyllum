@@ -100,7 +100,7 @@ sem dupla aplicação no transporte final.
     pós-processamento.
   - Definir fallback seguro para filtros indisponíveis.
 
-- [ ] **F2.A2 — Ativar Nearest/Bilinear e retirar o controle legado**
+- [x] **F2.A2 — Ativar Nearest/Bilinear e retirar o controle legado**
   - Selecionar samplers pela nova configuração em OpenGL e Vulkan.
   - Resolver Bicubic, Lanczos e Fsr1 temporariamente para Bilinear.
   - Retirar o blit de transporte da consulta a `filter_mode`.
@@ -117,7 +117,7 @@ sem dupla aplicação no transporte final.
   - Usar mailbox e `OpenGLState` sem sincronizações adicionais.
   - Reutilizar recursos GPU por formato e dimensões.
 
-- [ ] **F2.A5 — Integrar filtros convencionais na composição Vulkan**
+- [x] **F2.A5 — Integrar filtros convencionais na composição Vulkan**
   - Aplicar o filtro por tela/olho antes da composição final.
   - Respeitar `Scheduler`, frames em voo, layouts e barreiras.
   - Evitar feedback loop entre imagem sampled e color attachment.

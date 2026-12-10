@@ -107,20 +107,21 @@ Os shaders ficam em `src/video_core/host_shaders/window_adaptation/`:
 
 | Arquivo | Backend | Interface |
 |---|---|---|
-| `opengl_bicubic.frag` | OpenGL/GLES | `color_texture`, `i_resolution`, `frag_tex_coord` |
-| `opengl_lanczos.frag` | OpenGL/GLES | `color_texture`, `i_resolution`, `frag_tex_coord` |
+| `opengl_bicubic.frag` | OpenGL/GLES | `color_texture`, `frag_tex_coord`; tamanho via `textureSize` |
+| `opengl_lanczos.frag` | OpenGL/GLES | `color_texture`, `frag_tex_coord`; tamanho via `textureSize` |
 | `vulkan_bicubic.frag` | Vulkan | sampler em `set=0,binding=0` e push constants compatíveis com `vulkan_present.vert` |
 | `vulkan_lanczos.frag` | Vulkan | sampler em `set=0,binding=0` e push constants compatíveis com `vulkan_present.vert` |
 
-`i_resolution.xy` contém as dimensões da textura de origem em texels. O
-fragment shader converte `frag_tex_coord` em coordenada contínua, separa parte
-inteira e fração, avalia os pesos e normaliza o resultado.
+Os shaders derivam o tamanho da origem com `textureSize`, o que mantém a leitura
+correta também para imagens de color fill ou com escala de resolução diferente
+da dimensão nominal do framebuffer. O fragment shader converte `frag_tex_coord`
+em coordenada contínua, separa parte inteira e fração, avalia os pesos e
+normaliza o resultado.
 
 A implementação de referência dos pesos e do clamp fica em
 `src/video_core/window_adaptation_kernel.h`, com testes CPU em
-`src/tests/video_core/window_adaptation.cpp`. O backend OpenGL já executa os
-shaders em um passe intermediário; no Vulkan, Bicubic e Lanczos ainda resolvem
-para Bilinear até a integração correspondente da F2.
+`src/tests/video_core/window_adaptation.cpp`. OpenGL e Vulkan executam os
+shaders em um passe intermediário antes da composição final.
 
 ### 3.3 Pós-processamento
 
@@ -386,16 +387,33 @@ está disponível no backend resolvem para Bilinear. O descriptor set associa as
 três image views de tela a esse sampler, e o render pass da janela é iniciado
 com o pipeline de apresentação corrente.
 
+Para Bicubic e Lanczos, `DrawScreens` executa um pre-passe antes de
+`PrepareDraw`, fora do render pass principal:
+
+1. `DrawScreenLayout` é chamado com `adaptation_mode` ativo e enumera as mesmas
+   telas/olhos do caminho normal.
+2. Cada tela/olho é renderizado em uma `AdaptationImage` do tamanho do
+   retângulo de destino, com render pass próprio, pipeline de adaptação e um
+   descriptor set de fonte.
+3. Até seis imagens são mantidas em cache por tamanho, com reciclagem por frame;
+   imagens só são realocadas quando as dimensões mudam.
+4. Após o passe, uma barreira de color attachment para shader read garante a
+   visibilidade da imagem.
+5. `DrawScreens` então chama `PrepareDraw` e repete a enumeração no modo normal;
+   cada draw consome a imagem adaptada correspondente e a compõe 1:1 com o
+   sampler nearest, com a identidade de textura.
+
 `DrawScreens` atualiza a cor de fundo, recarrega o pipeline quando solicitado,
 chama `PrepareDraw`, define a matriz ortográfica e desenha as telas de topo,
 inferior e adicional. O cursor é desenhado por `DrawCursor` dentro do mesmo
 render pass.
 
 `DrawSingleScreen` e `DrawSingleScreenStereo` registram os draws com push
-constants. O fragment shader `vulkan_present.frag` amostra
-`screen_textures[screen_id]` com o sampler já associado. Esse é o ponto atual
-da adaptação de janela no Vulkan: o filtro é aplicado por tela/olho durante a
-composição.
+constants. Sem passe intermediário, o fragment shader `vulkan_present.frag`
+amostra `screen_textures[screen_id]` com o sampler já associado. Com passe
+intermediário, o draw usa um descriptor set próprio com a imagem adaptada e o
+sampler nearest. Esse é o ponto da adaptação de janela no Vulkan: o filtro é
+aplicado por tela/olho durante a composição.
 
 `ReloadPipeline` seleciona pipelines embutidos para os modos normal, anáglifo
 e entrelaçado. O Vulkan não consome `pp_shader_name` nem
@@ -464,8 +482,10 @@ apresentação são embutidos e selecionados por `ReloadPipeline`; as opções
 
 ### 7.8 Pontos de integração
 
-- A seleção por `WindowAdaptationFilter` já está ativa em `PrepareDraw`;
-  Bicubic, Lanczos e Fsr1 ainda resolvem para Bilinear.
+- A seleção por `WindowAdaptationFilter` está ativa em `PrepareDraw`,
+  `DrawSingleScreen` e `DrawSingleScreenStereo`; Nearest/Bilinear usam sampler
+  direto e Bicubic/Lanczos usam o pre-passe com imagens intermediárias. Fsr1
+  ainda resolve para Bilinear.
 - Para FSR 1, criar imagens intermediárias e passes EASU/RCAS integrados ao
   `Scheduler` e aos frames em voo, com layouts e barreiras corretos.
 - Evitar feedback loop entre a imagem amostrada e a mesma imagem usada como
@@ -492,7 +512,7 @@ O caminho de apresentação é mínimo:
 O Qt consome essas telas em `GRenderWindow::LoadFramebuffer`, cria uma
 `QImage` e a escala com `QImage::scaled` para o retângulo do layout. O libretro
 faz amostragem manual no loop de `libretro_window.cpp`. Nenhum dos dois
-caminhos consulta `filter_mode`.
+caminhos consulta `window_adaptation_filter`.
 
 O backend software não aplica `TextureFilter`, não possui composição por
 shader, não consome `screenshot_requested` do renderer e não implementa video
@@ -552,14 +572,14 @@ cobrir todos os filtros e layouts suportados.
 
 | Backend | Composição | Transporte final | Segunda filtragem |
 |---|---|---|---|
-| OpenGL | `DrawScreens` com `samplers[filter_mode]` | Mailbox e `TryPresent` com `glBlitFramebuffer(..., GL_LINEAR)` | Sim, linear fixo quando há escala |
-| Vulkan | `PrepareDraw` com `present_samplers[!filter_mode]` | `CopyToSwapchain` com `blitImage` ou `copyImage` | Sim, `filter_mode` no `blitImage` |
-| Software | Nenhuma composição no renderer | Frontend escala `ScreenInfo::pixels` | Não se aplica ao `filter_mode` |
+| OpenGL | `DrawScreens` com sampler ou passe conforme `window_adaptation_filter` | Mailbox e `TryPresent` com `glBlitFramebuffer(..., GL_LINEAR)` | Não; transporte usa política fixa |
+| Vulkan | `PrepareDraw`/`DrawScreens` com sampler ou passe conforme `window_adaptation_filter` | `CopyToSwapchain` com `blitImage` ou `copyImage` | Não; `blitImage` usa `eLinear` fixo |
+| Software | Nenhuma composição no renderer | Frontend escala `ScreenInfo::pixels` | Não se aplica |
 
-O OpenGL aplica o filtro escolhido na composição e depois usa `GL_LINEAR` no
-blit final. O Vulkan aplica `filter_mode` na composição e novamente no
-`blitImage` para a swapchain. Os dois comportamentos precisam ser corrigidos
-para que o filtro de adaptação seja aplicado uma única vez.
+O OpenGL e o Vulkan aplicam o filtro escolhido uma única vez na composição. O
+transporte para mailbox ou swapchain usa uma política fixa (`GL_LINEAR` e
+`eLinear`) apenas para escalar a composição final e não reaplica a escolha do
+usuário.
 
 ### 10.2 Invariantes para a implementação
 
