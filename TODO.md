@@ -159,7 +159,7 @@ aplicáveis.
   - Evitar falha de shader ou formato em dispositivos incompatíveis.
   - Manter Bilinear quando FSR não puder ser aplicado.
 
-- [ ] **F3.A5 — Expor nitidez FSR e integrar à configuração**
+- [x] **F3.A5 — Expor nitidez FSR e integrar à configuração**
   - Aplicar `fsr_sharpness` no passe RCAS.
   - Validar limites, default e persistência da nitidez.
   - Atualizar a UI Qt e os defaults de Android/libretro quando aplicável.

@@ -7,18 +7,17 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F3 — Integração AMD FSR 1
-- Ação: F3.A5 — Expor nitidez FSR e integrar à configuração (em andamento)
-- Microação: F3.A5.M1 — Auditar o caminho completo de `fsr_sharpness`
-  (concluída)
+- Ação: F3.A5 — Expor nitidez FSR e integrar à configuração (concluída)
+- Microação: F3.A5.M2 — Validação completa e conclusão da ação (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: F3.A1 a F3.A4 concluídas; auditoria da nitidez FSR confirmou
-  integração completa em Settings, RCAS, Qt, Android/JNI e libretro
+- Situação: F3.A1 a F3.A5 concluídas; FSR 1 integrado em OpenGL e Vulkan com
+  fallback seguro e nitidez configurável em todos os frontends
 
 ## Progresso
 
-- Última microação concluída: F3.A5.M1
-- Última ação concluída: F3.A4 — Garantir fallback e compatibilidade GLES
+- Última microação concluída: F3.A5.M2
+- Última ação concluída: F3.A5 — Expor nitidez FSR e integrar à configuração
 - Última fase concluída e enviada: F2 — Abstração de filtros e pipeline de
   composição
 - Ação ativa: nenhuma
@@ -451,9 +450,9 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
 
 ## Próximo passo
 
-1. F3.A5: validar `fsr_sharpness` e a integração de configuração em Qt,
-   Android/JNI e libretro (limites, default e persistência).
-2. Prosseguir automaticamente para F3.A6 e o fechamento da fase F3.
+1. F3.A6: validação final do FSR (build, testes, verificação estática de
+   stalls/alocações/dupla aplicação e registro das limitações de GPU).
+2. Fechamento da fase F3 e parada para confirmação antes do push.
 
 ## Fechamento da fase F2
 
@@ -906,7 +905,8 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
 
 | Microação | Resultado | Commit |
 |---|---|---|
-| F3.A5.M1 | Auditoria completa de `fsr_sharpness`, sem lacunas | deste registro |
+| F3.A5.M1 | Auditoria completa de `fsr_sharpness`, sem lacunas | `3bc87ef65` |
+| F3.A5.M2 | Validação completa e conclusão da ação | deste registro |
 
 ### Validação da F3.A5.M1
 
@@ -928,3 +928,15 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
   `fsr_sharpness=25`, não selecionáveis pelo usuário, conforme F1.A4.
 - Nenhuma alteração de código foi necessária; a integração exigida pela ação
   já estava completa e consistente entre os frontends.
+
+### Validação da F3.A5.M2
+
+- `cmake --build /home/henrique/epiphyllum-build -j3` concluído, incluindo
+  `citra_qt` e `bin/Release/azahar`.
+- `ctest --test-dir /home/henrique/epiphyllum-build --output-on-failure`:
+  86 entradas, 81 aprovadas, 5 puladas e 0 falhas (13,90 s). Os pulos são os
+  testes de áudio sem `dspaudio.cdc`.
+- `docs/presentation_pipeline.md` já documenta a nitidez (default, faixa e
+  conversão) na seção 3.2.2 e na seção de configurações.
+- `git diff --check` sem erros; worktree contém apenas a exclusão
+  preexistente de `AI-POLICY.md`, isolada dos commits.
