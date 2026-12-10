@@ -176,8 +176,21 @@ aplicáveis.
 
 ## F4 — Apresentação, captura e dumping
 
-**Objetivo:** garantir que screenshots e video dumping usem exatamente a
-composição filtrada exibida, sem reaplicar o filtro no transporte final.
+**Objetivo:** introduzir o ambient blur das áreas vazias e garantir que
+screenshots e video dumping usem exatamente a composição filtrada exibida,
+sem reaplicar o filtro no transporte final.
+
+- [ ] **F4.A0 — Adicionar ambient blur nas áreas vazias**
+  - Usar somente a tela superior como fonte, sem contribuição da tela
+    inferior, preservando o comportamento atual quando desativado.
+  - Aplicar crop em modo Cover com pequeno overscan, mapeando corretamente
+    a textura rotacionada do 3DS por orientação e `display_texcoords`.
+  - Aplicar blur leve, dessaturação, escurecimento configurável e suavização
+    temporal para evitar flashes em transições de cena.
+  - Integrar o ambiente à composição antes das telas para que screenshots e
+    video dumping capturem o mesmo resultado exibido.
+  - Implementar OpenGL como prioridade e Vulkan com barreiras, layouts e
+    caches sem alocação por frame.
 
 - [ ] **F4.A1 — Garantir composição filtrada em screenshots**
   - Capturar a mesma composição apresentada ao usuário.
@@ -199,33 +212,96 @@ composição filtrada exibida, sem reaplicar o filtro no transporte final.
   - Verificar resize alternado sem realocações excessivas.
   - Registrar limitações de hardware e passos reproduzíveis.
 
-## F5 — Documentação, estabilização e fechamento
+## F5 — Qualidade visual avançada
+
+**Objetivo:** elevar a qualidade visual de assets estáticos no backend
+prioritário OpenGL, preservando compatibilidade com o Vulkan experimental,
+sem introduzir APIs proprietárias, dependências dinâmicas ou vetores de
+movimento.
+
+- [ ] **F5.A1 — Instrumentar upscaling e criar baseline de qualidade**
+  - Adicionar métricas assíncronas de GPU, fila, stales, VRAM e uploads.
+  - Cachear temporários existentes por dimensões antes de ampliar o sistema.
+  - Criar um corpus de referência com fontes, UI, texturas realistas, ETC1,
+    alpha, normals maps e gradientes.
+
+- [ ] **F5.A2 — Adicionar fila assíncrona e versionamento no Texture Cache**
+  - Versionar surfaces por geração e coalescer uploads sujos.
+  - Preservar a surface nativa para compatibilidade e usar a surface
+    ampliada somente para amostragem.
+  - Publicar resultados completos com fallback imediato enquanto o job
+    não estiver pronto, sem `glFinish` no caminho por frame.
+
+- [ ] **F5.A3 — Implementar o primeiro upscaler avançado**
+  - Priorizar RAVU e ArtCNN para UI/line art; avaliar FSRCNNX para conteúdo
+    realista sem usar variantes LineArt de forma geral.
+  - Implementar passes em GLSL/OpenGL, com shared memory e fallback FP32.
+  - Tratar fixed 2x, resampling até `res_scale`, alpha, mipmaps e wrap sem
+    distorcer ou esticar.
+
+- [ ] **F5.A4 — Adicionar classificação, perfis e custom textures**
+  - Excluir depth, normal maps, shadow maps, render targets e texturas de
+    dados do upscaling neural sem evidência explícita.
+  - Criar roteamento conservador por jogo, hash e geração, sem classificação
+    automática irreversível.
+  - Permitir overrides por textura e prioridade para custom texture packs.
+
+- [ ] **F5.A5 — Refinar amostragem e apresentação**
+  - Adicionar anisotropic filtering por capacidade, com clamps e limites.
+  - Avaliar negative LOD bias apenas por perfil, sem ajuste global agressivo.
+  - Adicionar anti-ringing, deband conservador e SMAA opcional por perfil.
+  - Evitar sharpen duplo: RCAS deve ser o último sharpening e ser reduzido
+    quando outro upscaler estiver ativo.
+
+- [ ] **F5.A6 — Otimizar tempo real e evitar micro-stuttering**
+  - Implementar time-slicing e orçamento por frame antes de múltiplos
+    contextos OpenGL.
+  - Avaliar worker com shared context apenas se os timers justificarem.
+  - Garantir fences, rebind, lifetime, feedback loops e paridade Vulkan sem
+    esperas ociosas.
+
+- [ ] **F5.A7 — Avaliar libplacebo de forma condicionada**
+  - Restringir o experimento ao estágio de apresentação OpenGL, sem dupla
+    escala e sem substituir a pipeline atual automaticamente.
+  - Medir ganho de EWA Lanczos, deband e shaders `.hook` sobre a pipeline
+    nativa antes de decidir pela dependência.
+  - Registrar licença, manutenção, estado OpenGL e riscos antes de qualquer
+    integração.
+
+- [ ] **F5.A8 — Validar qualidade, performance e encerrar a fase**
+  - Executar validações visuais em layouts simples, duplos, estéreo,
+    rotacionados e com resize alternado.
+  - Confirmar ausência de alocações por frame, stalls e dupla filtragem.
+  - Registrar custos, limitações de hardware e roteiro reproduzível em
+    `STATE.md`.
+
+## F6 — Documentação, estabilização e fechamento
 
 **Objetivo:** consolidar a documentação, revisar licenças e proveniência,
 executar a validação final e preparar o fechamento da fase.
 
-- [ ] **F5.A1 — Atualizar a documentação de usuário**
+- [ ] **F6.A1 — Atualizar a documentação de usuário**
   - Documentar filtros, FSR, nitidez, defaults e fallbacks.
   - Explicar a diferença entre filtro de textura, adaptação de janela e
     pós-processamento.
   - Preservar links, atribuições e identidade Epiphyllum.
 
-- [ ] **F5.A2 — Atualizar a documentação de desenvolvimento**
+- [ ] **F6.A2 — Atualizar a documentação de desenvolvimento**
   - Registrar arquitetura, ordem das etapas e pontos de extensão.
   - Documentar contratos dos backends e critérios de fallback.
   - Atualizar `STATE.md` com decisões e dívidas remanescentes.
 
-- [ ] **F5.A3 — Revisar licenças e proveniência**
+- [ ] **F6.A3 — Revisar licenças e proveniência**
   - Conferir licença do FidelityFX FSR 1 e dos shaders derivados.
   - Confirmar atribuições e avisos legais preservados.
   - Registrar a revisão em `STATE.md`.
 
-- [ ] **F5.A4 — Executar a validação final multiplataforma**
+- [ ] **F6.A4 — Executar a validação final multiplataforma**
   - Compilar os alvos aplicáveis e executar a suíte de testes.
   - Validar OpenGL, Vulkan, GLES e caminhos de fallback disponíveis.
   - Registrar resultados e limitações em `STATE.md`.
 
-- [ ] **F5.A5 — Encerrar a fase e preparar o push**
+- [ ] **F6.A5 — Encerrar a fase e preparar o push**
   - Confirmar que todas as ações anteriores estão concluídas.
   - Conferir o worktree e o upstream configurado.
   - Fazer push do branch atual sem `--force` e registrar em `STATE.md`.
@@ -243,4 +319,4 @@ executar a validação final e preparar o fechamento da fase.
 | F1.R/F1.R2 | Concluídas e enviadas | Commits `fc667896e`; detalhes em STATE.md |
 | F2.A1–F2.A6 | Concluídas e enviadas | Push `21b59c564..d5f0e9547`; detalhes em STATE.md |
 | F2 (fase) | Concluída e enviada | Push `21b59c564..d5f0e9547`; detalhes em STATE.md |
-| F3–F5 | Pendentes | Aguardando confirmação para iniciar a F3 |
+| F3–F6 | Pendentes | F3 concluída e enviada; F4.A0 e F5 adicionados ao roadmap |
