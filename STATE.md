@@ -6,23 +6,22 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 ## Posição atual
 
-- Fase: F1 — Modelo de configuração e opções de filtro (correção final)
-- Ação: F1.R2 — Fechar as ressalvas da correção F1 (concluída)
-- Microação: F1.R2.M1 — Corrigir a escrita global e a documentação
-  (concluída)
+- Fase: F2 — Abstração de filtros e pipeline de composição
+- Ação: F2.A1 — Criar a abstração comum de filtros de adaptação (concluída)
+- Microação: F2.A1.M1 — Contrato estático e resolução de filtros (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: o desenvolvedor autorizou a F1.R2 e o início imediato da F2
+- Situação: F1.R2 concluída; F2.A1 concluída localmente, pronta para commit
 
 ## Progresso
 
-- Última microação concluída: F1.R2.M1
+- Última microação concluída: F2.A1.M1
 - Última ação concluída: F1.R — Corrigir validação, migração e integração
   per-game
 - Última fase concluída e enviada: F0 — Governança, baseline e identidade
   documental
-- Ação ativa: F2.A1 — Criar a abstração comum de filtros de adaptação (ativa)
-- Próxima ação: F2.A2 — Ativar Nearest/Bilinear e retirar o controle legado
+- Ação ativa: nenhuma
+- Próxima ação: F2.A2 — Implementar Nearest, Bilinear, Bicubic e Lanczos
 
 ## Estado técnico
 
@@ -566,7 +565,7 @@ Após a confirmação do desenvolvedor:
 
 | Microação | Resultado | Commit |
 |---|---|---|
-| F1.R2.M1 | Escrita global de FSR protegida e documentação alinhada | pendente no registro |
+| F1.R2.M1 | Escrita global de FSR protegida e documentação alinhada | `fc667896e` |
 
 ### Validação da F1.R2.M1
 
@@ -576,3 +575,20 @@ Após a confirmação do desenvolvedor:
   até a F2 e o fallback de valores inválidos.
 - Build de `tests` e `citra_qt` concluído; testes de migração/settings
   aprovados; `git diff --check` sem erros.
+
+
+## Histórico da ação F2.A1
+
+| Microação | Resultado | Commit |
+|---|---|---|
+| F2.A1.M1 | Contrato estático de filtros e resolução determinística | pendente no registro |
+
+### Validação da F2.A1.M1
+
+- `src/video_core/window_adaptation_filter.h` define estágio (sampler direto ou
+  passe), sampler e identificador de shader por filtro, sem alocação dinâmica.
+- `ResolveWindowAdaptationFilter` cai em Bilinear para valores inválidos e para
+  `Fsr1` enquanto `fsr1_available` for falso.
+- `src/tests/video_core/window_adaptation.cpp` cobre classificação, fallback e
+  seleção de passe; 3 casos adicionais aprovados no `ctest`.
+- Build do alvo `tests` concluído; `clang-format` aplicado.

@@ -94,7 +94,7 @@ pipeline gráfico.
 janela e integrar os filtros convencionais na composição por tela/olho do 3DS,
 sem dupla aplicação no transporte final.
 
-- [ ] **F2.A1 — Criar a abstração comum de filtros de adaptação**
+- [x] **F2.A1 — Criar a abstração comum de filtros de adaptação**
   - Definir contrato/registro de filtros no `video_core`.
   - Separar claramente `TextureFilter`, `WindowAdaptationFilter` e
     pós-processamento.
