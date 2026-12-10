@@ -33,6 +33,10 @@ set(SHADER_FILES
     window_adaptation/ambient/opengl_ambient_blur.frag
     window_adaptation/ambient/opengl_ambient_temporal.frag
     window_adaptation/ambient/opengl_ambient_background.frag
+    window_adaptation/ambient/vulkan_ambient_source.frag
+    window_adaptation/ambient/vulkan_ambient_blur.frag
+    window_adaptation/ambient/vulkan_ambient_temporal.frag
+    window_adaptation/ambient/vulkan_ambient_background.frag
     window_adaptation/opengl_bicubic.frag
     window_adaptation/opengl_lanczos.frag
     window_adaptation/vulkan_bicubic.frag

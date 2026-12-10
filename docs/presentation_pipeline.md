@@ -205,7 +205,48 @@ Pós-processamento é uma etapa separada da adaptação de janela. Ele atua sobr
 a imagem já composta e não deve ser confundido com `TextureFilter` nem com o
 futuro `WindowAdaptationFilter`.
 
-### 3.4 Amostragem de textura (`TextureSampling`)
+### 3.4 Fundo ambiente (`Ambient Blur`)
+
+`Settings::values.ambient_blur` adiciona um fundo desfocado atrás das telas.
+Quando desativado — o default — o pipeline permanece exatamente igual: o
+fundo continua sendo preenchido com `bg_red`, `bg_green` e `bg_blue`.
+
+A fonte é exclusivamente a tela superior (`screen_infos[0]`). A tela inferior
+não contribui para o ambiente, evitando que menus estáticos de baixo poluam o
+fundo. Se a textura da tela superior estiver indisponível, a passagem é
+ignorada.
+
+A amostragem usa crop em modo **Cover**: calcula a escala necessária para
+preencher a janela sem esticar a tela, aplica um overscan adicional de 5% e
+só então mapeia para a textura rotacionada do 3DS usando
+`display_texcoords` e a orientação do layout.
+
+A pipeline de baixo custo tem quatro passos em alvos RGBA8 de baixa
+resolução:
+
+1. amostragem da tela superior para o alvo atual;
+2. blur separável horizontal de nove taps;
+3. blur separável vertical de nove taps;
+4. mistura temporal com o resultado do frame anterior.
+
+O desenho final do fundo aplica escurecimento e dessaturação fixas. O fundo é
+desenhado antes das telas; a adaptação de janela e a composição continuam
+sendo aplicadas às telas em si, acima do ambiente.
+
+| Configuração | Tipo atual | Default | Etapa | Observações |
+|---|---|---|---|---|
+| `ambient_blur` | `bool` | `false` | Fundo ambiente | Desativado preserva o comportamento anterior |
+| `ambient_blur_dim` | `u32` (35–55%) | `45` | Fundo ambiental | Multiplica a cor do blur; menor escurece mais |
+| `ambient_blur_temporal` | `u32` (0–100%) | `90` | Fundo ambiental | Percentual do frame anterior mantido no ambiente |
+
+No OpenGL, `AmbientBlur` mantém duas instâncias, uma para a janela principal
+e outra para uma janela secundária, preservando históricos temporais
+independentes em janelas separadas. No Vulkan, o backend mantém quatro imagens
+ambiente dedicadas e usa barreiras entre escrita em color attachment e leitura
+por shader; a passagem final é desenhada dentro do render pass principal, antes
+das telas.
+
+### 3.5 Amostragem de textura (`TextureSampling`)
 
 `Settings::values.texture_sampling` usa o enum `Settings::TextureSampling`
 com os valores `GameControlled`, `NearestNeighbor` e `Linear`. Ele substitui

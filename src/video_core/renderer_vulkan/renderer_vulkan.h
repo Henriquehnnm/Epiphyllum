@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include <array>
 #include "common/common_types.h"
 #include "common/math_util.h"
 #include "video_core/renderer_base.h"
@@ -13,6 +14,7 @@
 #include "video_core/renderer_vulkan/vk_instance.h"
 #include "video_core/renderer_vulkan/vk_present_window.h"
 #endif
+#include "video_core/renderer_vulkan/vk_resource_pool.h"
 #include "video_core/renderer_vulkan/vk_rasterizer.h"
 #include "video_core/renderer_vulkan/vk_render_manager.h"
 #include "video_core/renderer_vulkan/vk_scheduler.h"
@@ -31,6 +33,7 @@ class PicaCore;
 
 namespace Layout {
 struct FramebufferLayout;
+enum class DisplayOrientation;
 }
 
 namespace VideoCore {
@@ -70,8 +73,13 @@ struct PresentUniformData {
     int source_orientation = 0;
     // std430 aligns a vec4 to 16 bytes, so this member must keep that offset.
     alignas(16) Common::Vec4f source_rect{};
+    // Ambient background parameters: x=dim, y=saturation, z=overscan,
+    // w=temporal weight. Used only by the ambient shaders.
+    alignas(16) Common::Vec4f ambient_params{};
+    // xy=Cover crop scale, zw=blur direction in texture UV units.
+    alignas(16) Common::Vec4f ambient_source_blur{};
 };
-static_assert(sizeof(PresentUniformData) == 144,
+static_assert(sizeof(PresentUniformData) == 176,
               "PresentUniformData does not structure in shader!");
 
 /// Offscreen color target used by the window adaptation shader pass.
@@ -89,6 +97,8 @@ class RendererVulkan : public VideoCore::RendererBase {
     static constexpr std::size_t PRESENT_PIPELINES = 3;
     static constexpr std::size_t ADAPTATION_PIPELINES = 5;
     static constexpr std::size_t ADAPTATION_IMAGES = 12;
+    static constexpr std::size_t AMBIENT_PIPELINES = 4;
+    static constexpr std::size_t AMBIENT_IMAGES = 4;
 
 public:
     explicit RendererVulkan(Core::System& system, Pica::PicaCore& pica, Frontend::EmuWindow& window,
@@ -122,6 +132,20 @@ private:
     void RenderAdaptationImage(const ScreenInfo& screen_info, float w, float h,
                                Layout::DisplayOrientation orientation,
                                Settings::WindowAdaptationFilter filter);
+    void CompileAmbientShaders();
+    void BuildAmbientPipelines();
+    void EnsureAmbientImage(AdaptationImage& image, u32 width, u32 height);
+    void RenderAmbientPass(u32 pipeline_index, vk::ImageView source_view,
+                           vk::ImageView second_view, bool use_second,
+                           AdaptationImage& destination, PresentUniformData info,
+                           vk::Sampler sampler);
+    void RenderAmbientBackgroundPass(AdaptationImage& source,
+                                     const Layout::FramebufferLayout& layout,
+                                     PresentUniformData info, vk::Sampler sampler);
+    void PrepareAmbientBackground(const ScreenInfo& top_screen,
+                                  const Layout::FramebufferLayout& layout,
+                                  Layout::DisplayOrientation orientation);
+    void DrawAmbientBackground(const Layout::FramebufferLayout& layout);
     void DrawScreenLayout(const Layout::FramebufferLayout& layout);
     void ConfigureFramebufferTexture(TextureInfo& texture,
                                      const Pica::FramebufferConfig& framebuffer);
@@ -172,15 +196,22 @@ private:
     std::unique_ptr<PresentWindow> secondary_present_window_ptr;
     DescriptorHeap present_heap;
     DescriptorHeap adaptation_heap;
+    DescriptorHeap ambient_heap;
     vk::UniquePipelineLayout present_pipeline_layout;
     vk::UniquePipelineLayout adaptation_pipeline_layout;
+    vk::UniquePipelineLayout ambient_pipeline_layout;
     std::array<vk::Pipeline, PRESENT_PIPELINES> present_pipelines;
     std::array<vk::ShaderModule, PRESENT_PIPELINES> present_shaders;
     std::array<vk::Pipeline, ADAPTATION_PIPELINES> adaptation_pipelines{};
     std::array<vk::ShaderModule, ADAPTATION_PIPELINES> adaptation_shaders{};
     std::array<AdaptationImage, ADAPTATION_IMAGES> adaptation_images{};
     std::array<vk::ImageView, ADAPTATION_IMAGES> adapted_views{};
+    std::array<AdaptationImage, AMBIENT_IMAGES> ambient_images{};
+    std::array<vk::Pipeline, AMBIENT_PIPELINES> ambient_pipelines{};
+    std::array<vk::ShaderModule, AMBIENT_PIPELINES> ambient_shaders{};
     vk::RenderPass adaptation_renderpass{};
+    bool ambient_history_a = true;
+    bool ambient_history_initialized = false;
     u32 adaptation_frame = 1;
     u32 adapted_view_count = 0;
     u32 adapted_view_cursor = 0;

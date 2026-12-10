@@ -28,6 +28,10 @@
 #include "video_core/host_shaders/window_adaptation/vulkan_fsr_fallback_frag.h"
 #include "video_core/host_shaders/window_adaptation/vulkan_fsr_rcas_frag.h"
 #include "video_core/host_shaders/window_adaptation/vulkan_lanczos_frag.h"
+#include "video_core/host_shaders/window_adaptation/ambient/vulkan_ambient_source_frag.h"
+#include "video_core/host_shaders/window_adaptation/ambient/vulkan_ambient_blur_frag.h"
+#include "video_core/host_shaders/window_adaptation/ambient/vulkan_ambient_temporal_frag.h"
+#include "video_core/host_shaders/window_adaptation/ambient/vulkan_ambient_background_frag.h"
 
 #include "video_core/host_shaders/vulkan_cursor_frag.h"
 #include "video_core/host_shaders/vulkan_cursor_vert.h"
@@ -71,6 +75,11 @@ constexpr static std::array<vk::DescriptorSetLayoutBinding, 1> PRESENT_BINDINGS 
 
 constexpr static std::array<vk::DescriptorSetLayoutBinding, 1> ADAPTATION_BINDINGS = {{
     {0, vk::DescriptorType::eCombinedImageSampler, 1, vk::ShaderStageFlagBits::eFragment},
+}};
+
+constexpr static std::array<vk::DescriptorSetLayoutBinding, 2> AMBIENT_BINDINGS = {{
+    {0, vk::DescriptorType::eCombinedImageSampler, 1, vk::ShaderStageFlagBits::eFragment},
+    {1, vk::DescriptorType::eCombinedImageSampler, 1, vk::ShaderStageFlagBits::eFragment},
 }};
 
 constexpr vk::Format ADAPTATION_FORMAT = vk::Format::eR8G8B8A8Unorm;
@@ -188,10 +197,13 @@ RendererVulkan::RendererVulkan(Core::System& system, Pica::PicaCore& pica_,
                                          update_queue,
                                          main_present_window.ImageCount()},
       present_heap{instance, scheduler.GetMasterSemaphore(), PRESENT_BINDINGS, 32},
-      adaptation_heap{instance, scheduler.GetMasterSemaphore(), ADAPTATION_BINDINGS, 16} {
+      adaptation_heap{instance, scheduler.GetMasterSemaphore(), ADAPTATION_BINDINGS, 16},
+      ambient_heap{instance, scheduler.GetMasterSemaphore(), AMBIENT_BINDINGS, 16} {
     CompileShaders();
+    CompileAmbientShaders();
     BuildLayouts();
     BuildPipelines();
+    BuildAmbientPipelines();
     if (secondary_window) {
         secondary_present_window_ptr = std::make_unique<PresentWindow>(
             *secondary_window, instance, scheduler, IsLowRefreshRate());
@@ -219,6 +231,17 @@ RendererVulkan::~RendererVulkan() {
         }
     }
     ReleaseAdaptationImages(false);
+    for (auto& image : ambient_images) {
+        DestroyAdaptationImage(image);
+    }
+    for (u32 i = 0; i < AMBIENT_PIPELINES; i++) {
+        if (ambient_pipelines[i]) {
+            device.destroyPipeline(ambient_pipelines[i]);
+        }
+        if (ambient_shaders[i]) {
+            device.destroyShaderModule(ambient_shaders[i]);
+        }
+    }
     if (adaptation_renderpass) {
         device.destroyRenderPass(adaptation_renderpass);
     }
@@ -529,6 +552,447 @@ void RendererVulkan::RenderAdaptationImage(const ScreenInfo& screen_info, float 
                                             easu_image.height, target_width, target_height,
                                             orientation, 3, nearest, sharpness);
     store_view(rcas_image);
+}
+
+void RendererVulkan::CompileAmbientShaders() {
+    const vk::Device device = instance.GetDevice();
+
+    ambient_shaders[0] = Compile(HostShaders::VULKAN_AMBIENT_SOURCE_FRAG,
+                                 vk::ShaderStageFlagBits::eFragment, device);
+    ambient_shaders[1] =
+        Compile(HostShaders::VULKAN_AMBIENT_BLUR_FRAG, vk::ShaderStageFlagBits::eFragment, device);
+    ambient_shaders[2] = Compile(HostShaders::VULKAN_AMBIENT_TEMPORAL_FRAG,
+                                 vk::ShaderStageFlagBits::eFragment, device);
+    ambient_shaders[3] = Compile(HostShaders::VULKAN_AMBIENT_BACKGROUND_FRAG,
+                                 vk::ShaderStageFlagBits::eFragment, device);
+}
+
+void RendererVulkan::BuildAmbientPipelines() {
+    const vk::VertexInputBindingDescription binding = {
+        .binding = 0,
+        .stride = sizeof(ScreenRectVertex),
+        .inputRate = vk::VertexInputRate::eVertex,
+    };
+
+    const std::array attributes = {
+        vk::VertexInputAttributeDescription{
+            .location = 0,
+            .binding = 0,
+            .format = vk::Format::eR32G32Sfloat,
+            .offset = offsetof(ScreenRectVertex, position),
+        },
+        vk::VertexInputAttributeDescription{
+            .location = 1,
+            .binding = 0,
+            .format = vk::Format::eR32G32Sfloat,
+            .offset = offsetof(ScreenRectVertex, tex_coord),
+        },
+    };
+
+    const vk::PipelineVertexInputStateCreateInfo vertex_input_info = {
+        .vertexBindingDescriptionCount = 1,
+        .pVertexBindingDescriptions = &binding,
+        .vertexAttributeDescriptionCount = static_cast<u32>(attributes.size()),
+        .pVertexAttributeDescriptions = attributes.data(),
+    };
+
+    const vk::PipelineInputAssemblyStateCreateInfo input_assembly = {
+        .topology = vk::PrimitiveTopology::eTriangleStrip,
+        .primitiveRestartEnable = false,
+    };
+
+    const vk::PipelineRasterizationStateCreateInfo raster_state = {
+        .depthClampEnable = false,
+        .rasterizerDiscardEnable = false,
+        .cullMode = vk::CullModeFlagBits::eNone,
+        .frontFace = vk::FrontFace::eClockwise,
+        .depthBiasEnable = false,
+        .lineWidth = 1.0f,
+    };
+
+    const vk::PipelineMultisampleStateCreateInfo multisampling = {
+        .rasterizationSamples = vk::SampleCountFlagBits::e1,
+        .sampleShadingEnable = false,
+    };
+
+    const vk::PipelineColorBlendAttachmentState colorblend_attachment = {
+        .blendEnable = false,
+        .colorWriteMask = vk::ColorComponentFlagBits::eR | vk::ColorComponentFlagBits::eG |
+                          vk::ColorComponentFlagBits::eB | vk::ColorComponentFlagBits::eA,
+    };
+
+    const vk::PipelineColorBlendStateCreateInfo color_blending = {
+        .logicOpEnable = false,
+        .attachmentCount = 1,
+        .pAttachments = &colorblend_attachment,
+    };
+
+    const vk::Viewport placeholder_viewport = vk::Viewport{0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f};
+    const vk::Rect2D placeholder_scissor = vk::Rect2D{{0, 0}, {1, 1}};
+    const vk::PipelineViewportStateCreateInfo viewport_info = {
+        .viewportCount = 1,
+        .pViewports = &placeholder_viewport,
+        .scissorCount = 1,
+        .pScissors = &placeholder_scissor,
+    };
+
+    const std::array dynamic_states = {
+        vk::DynamicState::eViewport,
+        vk::DynamicState::eScissor,
+    };
+
+    const vk::PipelineDynamicStateCreateInfo dynamic_info = {
+        .dynamicStateCount = static_cast<u32>(dynamic_states.size()),
+        .pDynamicStates = dynamic_states.data(),
+    };
+
+    const vk::PipelineDepthStencilStateCreateInfo depth_info = {
+        .depthTestEnable = false,
+        .depthWriteEnable = false,
+        .depthCompareOp = vk::CompareOp::eAlways,
+        .depthBoundsTestEnable = false,
+        .stencilTestEnable = false,
+    };
+
+    for (u32 i = 0; i < AMBIENT_PIPELINES; i++) {
+        const std::array shader_stages = {
+            vk::PipelineShaderStageCreateInfo{
+                .stage = vk::ShaderStageFlagBits::eVertex,
+                .module = present_vertex_shader,
+                .pName = "main",
+            },
+            vk::PipelineShaderStageCreateInfo{
+                .stage = vk::ShaderStageFlagBits::eFragment,
+                .module = ambient_shaders[i],
+                .pName = "main",
+            },
+        };
+
+        const bool is_background = i == AMBIENT_PIPELINES - 1;
+        const vk::GraphicsPipelineCreateInfo pipeline_info = {
+            .stageCount = static_cast<u32>(shader_stages.size()),
+            .pStages = shader_stages.data(),
+            .pVertexInputState = &vertex_input_info,
+            .pInputAssemblyState = &input_assembly,
+            .pViewportState = &viewport_info,
+            .pRasterizationState = &raster_state,
+            .pMultisampleState = &multisampling,
+            .pDepthStencilState = &depth_info,
+            .pColorBlendState = &color_blending,
+            .pDynamicState = &dynamic_info,
+            .layout = is_background ? *present_pipeline_layout : *ambient_pipeline_layout,
+            .renderPass =
+                is_background ? main_present_window.Renderpass() : adaptation_renderpass,
+        };
+
+        const auto [result, pipeline] =
+            instance.GetDevice().createGraphicsPipeline({}, pipeline_info);
+        ASSERT_MSG(result == vk::Result::eSuccess, "Unable to build ambient pipelines");
+        ambient_pipelines[i] = pipeline;
+    }
+}
+
+void RendererVulkan::EnsureAmbientImage(AdaptationImage& image, u32 width, u32 height) {
+    width = std::max(width, 1u);
+    height = std::max(height, 1u);
+
+    if (image.image != vk::Image{} && image.width == width && image.height == height) {
+        return;
+    }
+
+    ReleaseAdaptationImage(image);
+
+    const vk::ImageCreateInfo image_info = {
+        .imageType = vk::ImageType::e2D,
+        .format = ADAPTATION_FORMAT,
+        .extent = {width, height, 1},
+        .mipLevels = 1,
+        .arrayLayers = 1,
+        .samples = vk::SampleCountFlagBits::e1,
+        .tiling = vk::ImageTiling::eOptimal,
+        .usage = vk::ImageUsageFlagBits::eColorAttachment | vk::ImageUsageFlagBits::eSampled,
+        .sharingMode = vk::SharingMode::eExclusive,
+        .initialLayout = vk::ImageLayout::eUndefined,
+    };
+
+    const VmaAllocationCreateInfo alloc_info = {
+        .flags = VMA_ALLOCATION_CREATE_WITHIN_BUDGET_BIT,
+        .usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE,
+    };
+
+    VkImage unsafe_image{};
+    VkImageCreateInfo unsafe_image_info = static_cast<VkImageCreateInfo>(image_info);
+    const VkResult result = vmaCreateImage(instance.GetAllocator(), &unsafe_image_info, &alloc_info,
+                                           &unsafe_image, &image.allocation, nullptr);
+    if (result != VK_SUCCESS) [[unlikely]] {
+        LOG_CRITICAL(Render_Vulkan, "Failed allocating ambient image with error {}", result);
+        UNREACHABLE();
+    }
+    image.image = vk::Image{unsafe_image};
+
+    const vk::ImageViewCreateInfo view_info = {
+        .image = image.image,
+        .viewType = vk::ImageViewType::e2D,
+        .format = ADAPTATION_FORMAT,
+        .subresourceRange{
+            .aspectMask = vk::ImageAspectFlagBits::eColor,
+            .baseMipLevel = 0,
+            .levelCount = 1,
+            .baseArrayLayer = 0,
+            .layerCount = 1,
+        },
+    };
+    image.image_view = instance.GetDevice().createImageView(view_info);
+
+    const vk::FramebufferCreateInfo framebuffer_info = {
+        .renderPass = adaptation_renderpass,
+        .attachmentCount = 1,
+        .pAttachments = &image.image_view,
+        .width = width,
+        .height = height,
+        .layers = 1,
+    };
+    image.framebuffer = instance.GetDevice().createFramebuffer(framebuffer_info);
+    image.width = width;
+    image.height = height;
+    image.frame = adaptation_frame;
+}
+
+void RendererVulkan::RenderAmbientPass(u32 pipeline_index, vk::ImageView source_view,
+                                       vk::ImageView second_view, bool use_second,
+                                       AdaptationImage& destination, PresentUniformData info,
+                                       vk::Sampler sampler) {
+    const float width = static_cast<float>(destination.width);
+    const float height = static_cast<float>(destination.height);
+    const std::array<ScreenRectVertex, 4> vertices{{
+        ScreenRectVertex(0.0f, 0.0f, 0.0f, 0.0f),
+        ScreenRectVertex(width, 0.0f, 1.0f, 0.0f),
+        ScreenRectVertex(0.0f, height, 0.0f, 1.0f),
+        ScreenRectVertex(width, height, 1.0f, 1.0f),
+    }};
+
+    const u64 size = sizeof(ScreenRectVertex) * vertices.size();
+    auto [data, offset, invalidate] = vertex_buffer.Map(size, 16);
+    std::memcpy(data, vertices.data(), size);
+    vertex_buffer.Commit(size);
+
+    const auto ambient_set = ambient_heap.Commit();
+    update_queue.AddImageSampler(ambient_set, 0, 0, source_view, sampler);
+    if (use_second) {
+        update_queue.AddImageSampler(ambient_set, 1, 0, second_view, sampler);
+    }
+
+    info.modelview = MakeOrthographicMatrix(destination.width, destination.height);
+    info.i_resolution = Common::MakeVec(width, height, 1.0f / width, 1.0f / height);
+    info.o_resolution = Common::MakeVec(width, height, 1.0f / width, 1.0f / height);
+
+    renderpass_cache.EndRendering();
+    scheduler.Record([this, framebuffer = destination.framebuffer, image_handle = destination.image,
+                      width = destination.width, height = destination.height, ambient_set,
+                      offset = offset, info, pipeline_index](vk::CommandBuffer cmdbuf) {
+        const vk::Viewport viewport = {
+            .x = 0.0f,
+            .y = 0.0f,
+            .width = static_cast<float>(width),
+            .height = static_cast<float>(height),
+            .minDepth = 0.0f,
+            .maxDepth = 1.0f,
+        };
+        const vk::Rect2D scissor = {
+            .offset = {0, 0},
+            .extent = {width, height},
+        };
+        cmdbuf.setViewport(0, viewport);
+        cmdbuf.setScissor(0, scissor);
+
+        const vk::ClearValue clear{.color = vk::ClearColorValue{}};
+        const vk::RenderPassBeginInfo renderpass_info = {
+            .renderPass = adaptation_renderpass,
+            .framebuffer = framebuffer,
+            .renderArea = vk::Rect2D{{0, 0}, {width, height}},
+            .clearValueCount = 1,
+            .pClearValues = &clear,
+        };
+        cmdbuf.beginRenderPass(renderpass_info, vk::SubpassContents::eInline);
+        cmdbuf.bindPipeline(vk::PipelineBindPoint::eGraphics, ambient_pipelines[pipeline_index]);
+        cmdbuf.bindDescriptorSets(vk::PipelineBindPoint::eGraphics, *ambient_pipeline_layout, 0,
+                                  ambient_set, {});
+        cmdbuf.pushConstants(*ambient_pipeline_layout,
+                             vk::ShaderStageFlagBits::eFragment | vk::ShaderStageFlagBits::eVertex,
+                             0, sizeof(info), &info);
+        cmdbuf.bindVertexBuffers(0, vertex_buffer.Handle(), {0});
+        cmdbuf.draw(4, 1, static_cast<u32>(offset) / sizeof(ScreenRectVertex), 0);
+        cmdbuf.endRenderPass();
+
+        const vk::ImageSubresourceRange range = {
+            .aspectMask = vk::ImageAspectFlagBits::eColor,
+            .baseMipLevel = 0,
+            .levelCount = 1,
+            .baseArrayLayer = 0,
+            .layerCount = 1,
+        };
+        const vk::ImageMemoryBarrier barrier = {
+            .srcAccessMask = vk::AccessFlagBits::eColorAttachmentWrite,
+            .dstAccessMask = vk::AccessFlagBits::eShaderRead,
+            .oldLayout = vk::ImageLayout::eGeneral,
+            .newLayout = vk::ImageLayout::eGeneral,
+            .srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
+            .dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
+            .image = image_handle,
+            .subresourceRange = range,
+        };
+        cmdbuf.pipelineBarrier(vk::PipelineStageFlagBits::eColorAttachmentOutput,
+                               vk::PipelineStageFlagBits::eFragmentShader,
+                               vk::DependencyFlagBits::eByRegion, {}, {}, barrier);
+    });
+}
+
+void RendererVulkan::PrepareAmbientBackground(const ScreenInfo& top_screen,
+                                              const Layout::FramebufferLayout& layout,
+                                              Layout::DisplayOrientation orientation) {
+    if (!Settings::values.ambient_blur.GetValue() || top_screen.image_view == vk::ImageView{} ||
+        layout.width == 0 || layout.height == 0) {
+        ambient_history_initialized = false;
+        return;
+    }
+
+    const u32 max_dimension = std::max(layout.width, layout.height);
+    const u32 new_width = std::clamp<u32>(
+        static_cast<u32>(std::lround(96.0f * static_cast<float>(layout.width) /
+                                     static_cast<float>(max_dimension))),
+        16u, 96u);
+    const u32 new_height = std::clamp<u32>(
+        static_cast<u32>(std::lround(96.0f * static_cast<float>(layout.height) /
+                                     static_cast<float>(max_dimension))),
+        16u, 96u);
+
+    for (auto& image : ambient_images) {
+        EnsureAmbientImage(image, new_width, new_height);
+    }
+    if (!ambient_images[0].image) {
+        ambient_history_initialized = false;
+        return;
+    }
+
+    const bool is_landscape = orientation == Layout::DisplayOrientation::Landscape ||
+                              orientation == Layout::DisplayOrientation::LandscapeFlipped;
+    const float logical_width = is_landscape ? 400.0f : 240.0f;
+    const float logical_height = is_landscape ? 240.0f : 400.0f;
+    const float cover_scale =
+        std::max(static_cast<float>(layout.width) / logical_width,
+                 static_cast<float>(layout.height) / logical_height);
+    const float crop_scale_x =
+        (static_cast<float>(layout.width) / logical_width) / cover_scale;
+    const float crop_scale_y =
+        (static_cast<float>(layout.height) / logical_height) / cover_scale;
+
+    const vk::Sampler linear =
+        present_samplers[static_cast<std::size_t>(VideoCore::WindowAdaptationSampler::Linear)];
+    const vk::Sampler nearest =
+        present_samplers[static_cast<std::size_t>(VideoCore::WindowAdaptationSampler::Nearest)];
+
+    PresentUniformData info{};
+    info.source_orientation =
+        orientation == Layout::DisplayOrientation::Landscape
+            ? 0
+            : (orientation == Layout::DisplayOrientation::Portrait ? 1 : 2);
+    info.source_rect = Common::MakeVec(top_screen.texcoords.left, top_screen.texcoords.top,
+                                       top_screen.texcoords.right, top_screen.texcoords.bottom);
+    info.ambient_params = Common::MakeVec(
+        0.0f, 0.75f, 1.05f,
+        static_cast<float>(Settings::values.ambient_blur_temporal.GetValue()) / 100.0f);
+    info.ambient_source_blur = Common::MakeVec(crop_scale_x, crop_scale_y, 0.0f, 0.0f);
+
+    RenderAmbientPass(0, top_screen.image_view, vk::ImageView{}, false, ambient_images[0], info,
+                      linear);
+
+    PresentUniformData blur_info = info;
+    blur_info.ambient_source_blur =
+        Common::MakeVec(0.0f, 0.0f, 1.0f / static_cast<float>(new_width), 0.0f);
+    RenderAmbientPass(1, ambient_images[0].image_view, vk::ImageView{}, false,
+                      ambient_images[1], blur_info, nearest);
+
+    blur_info.ambient_source_blur =
+        Common::MakeVec(0.0f, 0.0f, 0.0f, 1.0f / static_cast<float>(new_height));
+    RenderAmbientPass(1, ambient_images[1].image_view, vk::ImageView{}, false,
+                      ambient_images[0], blur_info, nearest);
+
+    auto& output = ambient_history_a ? ambient_images[2] : ambient_images[3];
+    auto& previous = ambient_history_a ? ambient_images[3] : ambient_images[2];
+
+    PresentUniformData temporal_info = info;
+    if (!ambient_history_initialized) {
+        temporal_info.ambient_params.w = 0.0f;
+    }
+    RenderAmbientPass(2, previous.image_view, ambient_images[0].image_view, true, output,
+                      temporal_info, linear);
+
+    ambient_history_a = !ambient_history_a;
+    ambient_history_initialized = true;
+}
+
+void RendererVulkan::DrawAmbientBackground(const Layout::FramebufferLayout& layout) {
+    if (!Settings::values.ambient_blur.GetValue() || !ambient_history_initialized ||
+        layout.width == 0 || layout.height == 0) {
+        return;
+    }
+
+    // PrepareAmbientBackground flips the history after rendering, so the last
+    // output is the opposite of the current output index.
+    const auto& history = ambient_history_a ? ambient_images[3] : ambient_images[2];
+
+    const float width = static_cast<float>(layout.width);
+    const float height = static_cast<float>(layout.height);
+    const std::array<ScreenRectVertex, 4> vertices{{
+        ScreenRectVertex(0.0f, 0.0f, 0.0f, 0.0f),
+        ScreenRectVertex(width, 0.0f, 1.0f, 0.0f),
+        ScreenRectVertex(0.0f, height, 0.0f, 1.0f),
+        ScreenRectVertex(width, height, 1.0f, 1.0f),
+    }};
+
+    const u64 size = sizeof(ScreenRectVertex) * vertices.size();
+    auto [data, offset, invalidate] = vertex_buffer.Map(size, 16);
+    std::memcpy(data, vertices.data(), size);
+    vertex_buffer.Commit(size);
+
+    const auto present_set = present_heap.Commit();
+    update_queue.AddImageSampler(
+        present_set, 0, 0, history.image_view,
+        present_samplers[static_cast<std::size_t>(VideoCore::WindowAdaptationSampler::Linear)]);
+
+    PresentUniformData info{};
+    info.modelview = MakeOrthographicMatrix(layout.width, layout.height);
+    info.i_resolution = Common::MakeVec(width, height, 1.0f / width, 1.0f / height);
+    info.o_resolution = Common::MakeVec(width, height, 1.0f / width, 1.0f / height);
+    info.ambient_params = Common::MakeVec(
+        static_cast<float>(Settings::values.ambient_blur_dim.GetValue()) / 100.0f, 0.75f, 1.05f,
+        0.0f);
+
+    scheduler.Record([this, present_set, offset = offset, info, width = layout.width,
+                      height = layout.height](vk::CommandBuffer cmdbuf) {
+        const vk::Viewport viewport = {
+            .x = 0.0f,
+            .y = 0.0f,
+            .width = static_cast<float>(width),
+            .height = static_cast<float>(height),
+            .minDepth = 0.0f,
+            .maxDepth = 1.0f,
+        };
+        const vk::Rect2D scissor = {
+            .offset = {0, 0},
+            .extent = {width, height},
+        };
+        cmdbuf.setViewport(0, viewport);
+        cmdbuf.setScissor(0, scissor);
+        cmdbuf.bindPipeline(vk::PipelineBindPoint::eGraphics, ambient_pipelines[3]);
+        cmdbuf.bindDescriptorSets(vk::PipelineBindPoint::eGraphics, *present_pipeline_layout, 0,
+                                  present_set, {});
+        cmdbuf.pushConstants(*present_pipeline_layout,
+                             vk::ShaderStageFlagBits::eFragment | vk::ShaderStageFlagBits::eVertex,
+                             0, sizeof(info), &info);
+        cmdbuf.bindVertexBuffers(0, vertex_buffer.Handle(), {0});
+        cmdbuf.draw(4, 1, static_cast<u32>(offset) / sizeof(ScreenRectVertex), 0);
+    });
 }
 
 void RendererVulkan::PrepareRendertarget() {
@@ -1530,6 +1994,7 @@ void RendererVulkan::DrawScreens(Frame* frame, const Layout::FramebufferLayout& 
 
     adapted_view_count = 0;
     adapted_view_cursor = 0;
+    const bool use_ambient = Settings::values.ambient_blur.GetValue();
     if (use_adaptation) {
         adaptation_filter =
             VideoCore::ResolveWindowAdaptationFilter(requested_filter, capabilities);
@@ -1545,7 +2010,18 @@ void RendererVulkan::DrawScreens(Frame* frame, const Layout::FramebufferLayout& 
         adaptation_mode = false;
     }
 
+    if (use_ambient) {
+        const auto ambient_orientation = layout.is_rotated
+                                             ? Layout::DisplayOrientation::Landscape
+                                             : Layout::DisplayOrientation::Portrait;
+        PrepareAmbientBackground(screen_infos[0], layout, ambient_orientation);
+    }
+
     PrepareDraw(frame, layout);
+
+    if (use_ambient) {
+        DrawAmbientBackground(layout);
+    }
 
     draw_info.modelview = MakeOrthographicMatrix(layout.width, layout.height);
     DrawScreenLayout(layout);

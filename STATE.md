@@ -8,7 +8,7 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 - Fase: F4 — Apresentação, captura e dumping
 - Ação: F4.A0 — Adicionar ambient blur nas áreas vazias
-- Microação: F4.A0.M2 — Adicionar shaders e pipeline OpenGL do ambient blur
+- Microação: F4.A0.M6 — Integrar o backend Vulkan experimental do ambient blur
   (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
@@ -17,7 +17,7 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 ## Progresso
 
-- Última microação concluída: F4.A0.M1
+- Última microação concluída: F4.A0.M6
 - Última ação concluída: F3.R — Corrigir a orientação dos passes de adaptação
 - Última fase concluída e enviada: F2 — Abstração de filtros e pipeline de
   composição
@@ -1110,7 +1110,9 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
 | F4.A0.M1 | Chaves, valores persistentes, defaults e testes | `a15c5d7e9` |
 | F4.A0.M2 | Shaders e pipeline OpenGL do ambient blur | `2692e3b48` |
 | F4.A0.M3 | Pipeline OpenGL integrado à composição | `2692e3b48` |
-| F4.A0.M4 | Configurações expostas na interface Qt | deste registro |
+| F4.A0.M4 | Configurações expostas na interface Qt | `e66533a6b` |
+| F4.A0.M5 | Validação de build, testes e documentação | deste registro |
+| F4.A0.M6 | Integração do backend Vulkan experimental | deste registro |
 
 ### Validação da F4.A0.M1
 
@@ -1159,3 +1161,24 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
   controles ficam desabilitados, sem alterar o estado global.
 - `cmake --build /home/henrique/epiphyllum-build --target citra_qt -j3`
   concluído.
+
+### Validação da F4.A0.M5
+
+- `docs/presentation_pipeline.md` documenta a fonte exclusiva da tela
+  superior, o crop Cover com overscan, a pipeline de blur/temporal, o
+  escurecimento/dessaturação e as três novas chaves.
+- `git diff --check` sem erros; a exclusão preexistente de `AI-POLICY.md`
+  permanece fora dos commits.
+
+### Validação da F4.A0.M6
+
+- Backend Vulkan recebeu quatro pipelines ambiente, quatro imagens dedicadas
+  por janela, barreiras color attachment write → shader read, mistura temporal
+  e passagem final dentro do render pass principal, antes das telas.
+- `cmake --build /home/henrique/epiphyllum-build --target citra_meta -j3`
+  concluído.
+- `glslang -V` aprovou os quatro shaders Vulkan de ambiente.
+- `ctest --test-dir /home/henrique/epiphyllum-build`: 89 entradas, 84
+  aprovadas, 5 puladas e 0 falhas.
+- Limitação: sem GPU/display e validation layers no ambiente, a validação
+  visual e a validação de sincronização Vulkan dependem do desenvolvedor.
