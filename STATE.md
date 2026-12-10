@@ -6,10 +6,10 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 ## Posição atual
 
-- Fase: F3 — Integração AMD FSR 1 (correção F3.R em andamento)
-- Ação: F3.R — Corrigir a orientação dos passes de adaptação
-- Microação: F3.R.M2 — Orientação e dimensões lógicas do EASU/conclusão da
-  correção F3.R (concluída)
+- Fase: F3 — Integração AMD FSR 1 (correção F3.R concluída localmente)
+- Ação: F3.R — Corrigir a orientação dos passes de adaptação (concluída)
+- Microação: F3.R.M3 — Documentação, validação final e registro das
+  limitações (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
 - Situação: o desenvolvedor relatou imagem de cabeça para baixo em Bicubic,
@@ -18,8 +18,8 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 ## Progresso
 
-- Última microação concluída: F3.R.M1
-- Última ação concluída: F3.A6 — Validar qualidade e performance do FSR
+- Última microação concluída: F3.R.M3
+- Última ação concluída: F3.R — Corrigir a orientação dos passes de adaptação
 - Última fase concluída e enviada: F2 — Abstração de filtros e pipeline de
   composição
 - Ação ativa: nenhuma
@@ -452,9 +452,12 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
 
 ## Próximo passo
 
-1. Fechamento da fase F3: verificar worktree e remotes, executar o push sem
-   `--force` e registrar o resultado.
-2. Parar para confirmação do desenvolvedor antes de iniciar a fase F4.
+1. Confirmação visual do desenvolvedor em Bicubic, Lanczos e Fsr1 (layouts
+   paisagem, retrato e girado, 3D off/anáglifo/entrelaçado e nitidez 0/25/200).
+2. Somente após a confirmação: verificar worktree e remotes, executar o push
+   sem `--force` do fechamento da fase F3 e registrar o resultado em
+   `STATE.md`.
+3. Parar para confirmação antes de iniciar a fase F4.
 
 ## Fechamento da fase F2
 
@@ -1061,3 +1064,17 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
   aplicabilidade com dimensões lógicas.
 - A ação está concluída localmente; o fechamento do push da fase F3 continua
   bloqueado até a confirmação visual do desenvolvedor.
+
+### Validação da F3.R.M3
+
+- `cmake --build /home/henrique/epiphyllum-build -j3` concluído após a
+  reconfiguração, incluindo `citra_qt` e `bin/Release/azahar`.
+- `ctest --test-dir /home/henrique/epiphyllum-build`: 87 entradas, 82
+  aprovadas, 5 puladas e 0 falhas.
+- `docs/presentation_pipeline.md` documenta a correção de orientação do EASU,
+  as dimensões lógicas e a invariante de V invertido na composição OpenGL.
+- `git diff --check` sem erros; worktree com apenas a exclusão preexistente de
+  `AI-POLICY.md`, isolada dos commits.
+- Nenhum push realizado; `origin/master` segue sem os commits locais da F3.
+- Limitações: a validação visual depende do desenvolvedor (GPU/ROM/display);
+  `VK_LAYER_KHRONOS_validation` e NDK/SDK Android ausentes no ambiente.
