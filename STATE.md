@@ -6,24 +6,26 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 ## Posição atual
 
-- Fase: F1 — Modelo de configuração e opções de filtro (reaberta para correção)
-- Ação: F1.R — Corrigir validação, migração e integração per-game (ativa)
-- Microação: F1.R.M5 — Executar validação limpa e concluir a correção (em
-  execução)
+- Fase: F1 — Modelo de configuração e opções de filtro (concluída localmente
+  após a correção F1.R)
+- Ação: F1.R — Corrigir validação, migração e integração per-game (concluída)
+- Microação: F1.R.M5 — Executar validação limpa e concluir a correção
+  (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: a revisão encontrou bloqueadores na F1; o desenvolvedor autorizou a
-  correção antes da F2
+- Situação: correção da F1 concluída e validada localmente; aguardando
+  confirmação do desenvolvedor antes da F2 e do push de fechamento da fase
 
 ## Progresso
 
-- Última microação concluída: F1.R.M4
-- Última ação concluída: F1.A4 — Integrar defaults e compatibilidade Android/libretro
+- Última microação concluída: F1.R.M5
+- Última ação concluída: F1.R — Corrigir validação, migração e integração
+  per-game
 - Última fase concluída e enviada: F0 — Governança, baseline e identidade
   documental
-- Ação ativa: F1.R — Corrigir validação, migração e integração per-game
+- Ação ativa: nenhuma
 - Próxima ação: F2.A1 — Criar a abstração comum de filtros de adaptação
-  (bloqueada até a conclusão da correção)
+  (aguardando confirmação do desenvolvedor)
 
 ## Estado técnico
 
@@ -51,7 +53,8 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
   F0.A2.M2 com o workflow de parada por ação.
 - `STATE.md`: criado em F0.A1.M1 e atualizado nas microações seguintes.
 - `.local_todo.md`: reescrito do zero para as microações de F0.A4.
-- `TODO.md`: F0.A1 a F0.A4 concluídas; F1.A1 aguardando confirmação.
+- `TODO.md`: F0.A1 a F0.A4 e F1.A1 a F1.A4 concluídas; F1.R registrada
+  como correção local concluída.
 
 ## Histórico da ação F0.A1
 
@@ -430,8 +433,8 @@ ctest --test-dir /home/henrique/epiphyllum-build -C Release \
 
 ## Pendências e riscos
 
-- A fase F0 está concluída e enviada; a F1.A1 aguarda confirmação do
-  desenvolvedor.
+- A F1 e sua correção F1.R estão concluídas localmente; o push de fechamento e
+  o início da F2 aguardam confirmação do desenvolvedor.
 - Limitações do baseline: `ENABLE_FFMPEG=OFF` deixa o video dumping fora da
   validação; 5 testes de áudio são pulados por falta de `dspaudio.cdc`; não
   houve validação visual nem medição de GPU.
@@ -445,16 +448,18 @@ ctest --test-dir /home/henrique/epiphyllum-build -C Release \
 
 ## Ponto exato de parada
 
-A fase F0 foi concluída, enviada para `origin/master` e registrada. A execução
-está parada para confirmação do desenvolvedor antes de iniciar a F1.A1.
+A ação F1.R foi concluída e validada localmente. A execução está parada para
+confirmação do desenvolvedor antes do push de fechamento da fase F1 e do início
+da F2.
 
 ## Próximo passo
 
 Após a confirmação do desenvolvedor:
 
-1. Reescrever `.local_todo.md` para a ação F1.A1 — Adicionar enum e settings
-   do filtro de adaptação.
-2. Executar as microações da F1.A1.
+1. Fazer o push de fechamento da fase F1 para `origin/master`, sem `--force`.
+2. Reescrever `.local_todo.md` para a ação F2.A1 — Criar a abstração comum de
+   filtros de adaptação.
+3. Executar as microações da F2.A1.
 
 
 ### Fase F1 concluída e enviada
@@ -464,10 +469,11 @@ Após a confirmação do desenvolvedor:
 **Resumo das ações:**
 - F1.A1: Enum `WindowAdaptationFilter` (Nearest=0, Bilinear=1, Bicubic=2, Lanczos=3, Fsr1=4), chaves `window_adaptation_filter` e `fsr_sharpness` em `GenerateSettingKeys.cmake` e `Settings::values`, default Bilinear e 25, validação determinística.
 - F1.A2: Migração de `filter_mode` (false→Nearest, true→Bilinear, ausente→Bilinear) na leitura Qt (`Layout` group), preservação de `/use_global` e `/default`.
-- F1.A3: UI Qt com `QComboBox` (5 filtros) e `QSpinBox` (FSR sharpness 0–200%) em `ConfigureEnhancements`, suportando configuração global e por jogo via `SetColoredComboBox`/`SetColoredSpinBox` e `ApplyPerGameSetting`.
+- F1.A3: UI Qt com `QComboBox` (5 filtros) e `QSpinBox` (FSR sharpness 0–200%) em `ConfigureEnhancements`.
 - F1.A4: Android JNI lê novas chaves em grupo `Renderer`; `default_ini.h` documenta defaults; libretro define `window_adaptation_filter=Nearest` (compatível com `filter_mode=false` legado).
+- F1.R: migração Qt corrigida por presença, validade e escopo; UI per-game da nitidez FSR corrigida; controle legado restaurado até a F2; migração Android/JNI e chaves Kotlin completadas.
 
-**Validação:** `ctest` 75/75 (70 passed, 5 skipped), build desktop OK, sem falhas. Chave legada `filter_mode` preservada apenas para migração.
+**Validação:** `ctest` 77 entradas (72 aprovadas, 5 puladas, 0 falhas), build de `tests`, `citra_qt` e `citra_meta` OK. Chave legada `filter_mode` permanece ativa no pipeline até a F2, sem ser ressignificada.
 
 
 ## Histórico da ação F1.R
@@ -477,7 +483,8 @@ Após a confirmação do desenvolvedor:
 | F1.R.M1 | Helper de migração recuperado e resolução compartilhada testada | `18d9dbb1a` |
 | F1.R.M2 | Migração Qt por presença, validade e escopo | `c688fac54` |
 | F1.R.M3 | UI per-game corrigida e controle legado restaurado | `c30ea0ec3` |
-| F1.R.M4 | Migração Android/JNI e chaves Kotlin completadas | pendente no registro |
+| F1.R.M4 | Migração Android/JNI e chaves Kotlin completadas | `b33300484` |
+| F1.R.M5 | Validação limpa e conclusão da correção | pendente no registro |
 
 ### Validação da F1.R.M1
 
@@ -528,3 +535,25 @@ Após a confirmação do desenvolvedor:
   a nova chave é derivada na leitura, preservando o comportamento existente.
 - `git diff --check` sem erros. O build Android/JNI não foi executado porque o
   ambiente não possui NDK/SDK Android; a validação foi estática.
+
+
+### Validação da F1.R.M5
+
+- `cmake --build /home/henrique/epiphyllum-build --target tests citra_qt
+  citra_meta -j3` concluído com sucesso.
+- `ctest --test-dir /home/henrique/epiphyllum-build --output-on-failure`:
+  77 entradas, 72 aprovadas, 5 puladas e 0 falhas. Os pulos são os testes de
+  áudio sem `dspaudio.cdc`.
+- Os testes `[common][settings]` cobrem valores persistidos, defaults, clamp da
+  nitidez FSR e migração de valores válidos, ausentes e inválidos.
+- Cenários de INI revisados: chave nova válida prevalece; chave nova
+  ausente/inválida deriva do `filter_mode`; `/use_global=true` herda o global
+  sem escrever no slot global; `/default` resolve para Bilinear; override
+  legado por jogo gera override equivalente.
+- `git diff --check` sem erros. O worktree contém apenas a exclusão
+  preexistente de `AI-POLICY.md`, que não foi incluída nos commits.
+- O build Android/JNI não foi executado por ausência de NDK/SDK Android; a
+  validação foi estática. A inspeção visual interativa da UI também não foi
+  executada neste ambiente.
+- O checkout commitado equivale ao estado compilado, exceto pela exclusão
+  preexistente de `AI-POLICY.md`, que não afeta o build.

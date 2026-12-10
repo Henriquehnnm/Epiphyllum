@@ -125,17 +125,26 @@ adaptação da imagem final e não substitui `TextureFilter`.
 `window_adaptation_filter` e `fsr_sharpness` são `SwitchableSetting`s e
 respeitam o escopo global e as configurações por jogo do frontend. Na F1 elas
 apenas persistem a escolha, sem alterar o pipeline; a F2 passa a consumi-las
-na composição por tela/olho. `filter_mode` permanece como chave legada
-somente para leitura e migração, sem ser ressignificada.
+na composição por tela/olho. Até a F2, o checkbox de filtragem linear continua
+controlando `filter_mode`, que permanece a chave efetiva do pipeline e não é
+ressignificada.
 
 `filter_mode` é uma `SwitchableSetting`, portanto respeita o escopo global e
 as configurações por jogo do frontend. A migração para
-`window_adaptation_filter` deve preservar esse comportamento e aplicar a
-seguinte equivalência:
+`window_adaptation_filter` preserva esse comportamento:
 
+- Um valor novo válido e persistido sempre prevalece.
 - `filter_mode=false` → `Nearest`.
 - `filter_mode=true` → `Bilinear`.
-- Chave ausente ou inválida → `Bilinear`.
+- Chave nova ausente ou inválida → deriva do `filter_mode` do mesmo escopo.
+- Ausência do próprio `filter_mode` usa seu default histórico (`true`), que
+  produz `Bilinear`.
+- Em configuração por jogo, `/use_global=true` herda o valor global sem alterar
+  o slot global; um override legado de `filter_mode` gera um override
+  equivalente da nova chave.
+
+O Android aplica a mesma resolução no JNI, considerando primeiro a chave nova
+no INI por jogo, depois a chave global e, por fim, o `filter_mode` efetivo.
 
 ## 5. Critérios de separação
 

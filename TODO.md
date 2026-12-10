@@ -74,6 +74,16 @@ pipeline gráfico.
   - Manter o libretro em Nearest ou no comportamento anterior documentado.
   - Validar que nenhuma chave persistente existente foi ressignificada.
 
+- [x] **F1.R — Corrigir validação, migração e integração per-game**
+  - Recuperar o helper de migração e os testes fora do histórico.
+  - Corrigir a migração Qt por presença, validade e escopo, sem escrever no
+    slot global ao ler configuração por jogo.
+  - Corrigir a UI per-game da nitidez FSR e restaurar o controle legado até a
+    F2.
+  - Completar a migração Android/JNI e as chaves Kotlin.
+  - Validar build, testes e documentação; push permanece para o fechamento da
+    fase.
+
 ## F2 — Abstração de filtros e pipeline de composição
 
 **Objetivo:** implementar a arquitetura extensível de filtros de adaptação de
@@ -212,4 +222,6 @@ executar a validação final e preparar o fechamento da fase.
 | F0.A3 | Concluída | Pipeline de apresentação documentado; histórico em STATE.md |
 | F0.A4 | Concluída | Baseline de build e testes registrado; histórico em STATE.md |
 | F0 (fase) | Concluída e enviada | Push `56bf53da3..58eb8023e`; detalhes em STATE.md |
-| F1–F5 | Pendentes | Aguardando execução sequencial |
+| F1.A1–F1.A4 | Concluídas | Commits `12ef219ef..d555b90c7`; detalhes em STATE.md |
+| F1.R | Concluída localmente | Correção de migração/UI/Android; push pendente de confirmação |
+| F2–F5 | Pendentes | Aguardando execução sequencial |
