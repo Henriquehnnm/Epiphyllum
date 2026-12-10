@@ -407,6 +407,9 @@ void RendererOpenGL::InitOpenGLObjects() {
             glGetUniformLocation(adaptation_programs[i].handle, "o_resolution");
     }
     adaptation_fsr_sharpness = glGetUniformLocation(adaptation_programs[3].handle, "fsr_sharpness");
+    adaptation_source_rect = glGetUniformLocation(adaptation_programs[2].handle, "source_rect");
+    adaptation_source_orientation =
+        glGetUniformLocation(adaptation_programs[2].handle, "source_orientation");
 
     ReloadShader(Settings::values.render_3d.GetValue());
 
@@ -738,6 +741,13 @@ void RendererOpenGL::RenderAdaptationDraw(AdaptationTarget& target, GLuint sourc
     if (program_index == AdaptationProgramFsrRcas) {
         glUniform1f(adaptation_fsr_sharpness, sharpness);
     }
+    // Only the EASU program declares these uniforms: they map its screen-aligned
+    // sampling into the rotated 3DS source texture and its sub-rectangle.
+    if (program_index == AdaptationProgramFsrEasu) {
+        glUniform4f(adaptation_source_rect, texcoords.left, texcoords.top, texcoords.right,
+                    texcoords.bottom);
+        glUniform1i(adaptation_source_orientation, static_cast<GLint>(orientation));
+    }
 
     glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(vertices), vertices.data());
     glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
@@ -847,8 +857,11 @@ bool RendererOpenGL::TryDrawAdaptedScreen(const ScreenInfo& screen_info, float x
         const u32 scale_factor = GetResolutionScaleFactor();
         const u32 source_width = std::max(1u, screen_info.texture.width * scale_factor);
         const u32 source_height = std::max(1u, screen_info.texture.height * scale_factor);
-        if (VideoCore::IsWindowAdaptationFsrApplicable(source_width, source_height, target_width,
-                                                       target_height)) {
+        const auto [fsr_source_width, fsr_source_height] =
+            VideoCore::GetWindowAdaptationLogicalSourceSize(orientation, source_width,
+                                                            source_height);
+        if (VideoCore::IsWindowAdaptationFsrApplicable(fsr_source_width, fsr_source_height,
+                                                       target_width, target_height)) {
             auto& easu_target = adaptation_targets[0].Get(target_width, target_height);
             auto& rcas_target = adaptation_targets[2].Get(target_width, target_height);
             const GLuint texture =
@@ -901,7 +914,10 @@ bool RendererOpenGL::TryDrawAdaptedScreenStereo(const ScreenInfo& screen_info_l,
             const u32 scale_factor = GetResolutionScaleFactor();
             const u32 source_width = std::max(1u, info.texture.width * scale_factor);
             const u32 source_height = std::max(1u, info.texture.height * scale_factor);
-            if (VideoCore::IsWindowAdaptationFsrApplicable(source_width, source_height,
+            const auto [fsr_source_width, fsr_source_height] =
+                VideoCore::GetWindowAdaptationLogicalSourceSize(orientation, source_width,
+                                                                source_height);
+            if (VideoCore::IsWindowAdaptationFsrApplicable(fsr_source_width, fsr_source_height,
                                                            target_width, target_height)) {
                 auto& easu_target = adaptation_targets[easu_index].Get(target_width, target_height);
                 auto& rcas_target = adaptation_targets[rcas_index].Get(target_width, target_height);

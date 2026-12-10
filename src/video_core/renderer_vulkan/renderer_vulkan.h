@@ -64,8 +64,14 @@ struct PresentUniformData {
     int reverse_interlaced = 0;
     // RCAS sharpness in stops; unused by the non-FSR shaders.
     f32 fsr_sharpness = 0.0f;
+    // EASU source mapping: Layout::DisplayOrientation and the display texcoords
+    // rectangle (left, top, right, bottom) in screen-space UV. Unused by the
+    // non-FSR shaders.
+    int source_orientation = 0;
+    // std430 aligns a vec4 to 16 bytes, so this member must keep that offset.
+    alignas(16) Common::Vec4f source_rect{};
 };
-static_assert(sizeof(PresentUniformData) == 116,
+static_assert(sizeof(PresentUniformData) == 144,
               "PresentUniformData does not structure in shader!");
 
 /// Offscreen color target used by the window adaptation shader pass.

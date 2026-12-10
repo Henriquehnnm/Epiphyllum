@@ -414,6 +414,9 @@ AdaptationImage& RendererVulkan::RenderAdaptationPass(
         static_cast<f32>(image.width), static_cast<f32>(image.height),
         1.0f / static_cast<f32>(image.width), 1.0f / static_cast<f32>(image.height));
     info.fsr_sharpness = sharpness;
+    info.source_orientation = static_cast<int>(orientation);
+    info.source_rect =
+        Common::MakeVec(texcoords.left, texcoords.top, texcoords.right, texcoords.bottom);
 
     renderpass_cache.EndRendering();
     scheduler.Record([this, framebuffer = image.framebuffer, image_handle = image.image,
@@ -507,8 +510,10 @@ void RendererVulkan::RenderAdaptationImage(const ScreenInfo& screen_info, float 
     }
 
     const f32 sharpness = static_cast<f32>(Settings::values.fsr_sharpness.GetValue()) / 100.0f;
-    if (!VideoCore::IsWindowAdaptationFsrApplicable(source_width, source_height, target_width,
-                                                    target_height)) {
+    const auto [fsr_source_width, fsr_source_height] =
+        VideoCore::GetWindowAdaptationLogicalSourceSize(orientation, source_width, source_height);
+    if (!VideoCore::IsWindowAdaptationFsrApplicable(fsr_source_width, fsr_source_height,
+                                                    target_width, target_height)) {
         auto& image = RenderAdaptationPass(screen_info.image_view, screen_info.texcoords,
                                            source_width, source_height, target_width, target_height,
                                            orientation, 4, linear, sharpness);

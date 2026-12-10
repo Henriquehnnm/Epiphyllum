@@ -6,7 +6,9 @@
 
 #include <array>
 #include <string_view>
+#include <utility>
 #include "common/settings.h"
+#include "core/frontend/framebuffer_layout.h"
 
 namespace VideoCore {
 
@@ -55,6 +57,25 @@ struct WindowAdaptationCapabilities {
     /// The backend can run the AMD FSR 1 passes.
     bool fsr1{};
 };
+
+/**
+ * Returns the source dimensions in the orientation presented on screen.
+ * 3DS framebuffers are stored rotated 90 degrees: landscape layouts sample the
+ * texture with swapped axes, so FSR applicability and the EASU logical input
+ * size must use these dimensions instead of the raw texture size.
+ */
+constexpr std::pair<u32, u32> GetWindowAdaptationLogicalSourceSize(
+    Layout::DisplayOrientation orientation, u32 source_width, u32 source_height) {
+    switch (orientation) {
+    case Layout::DisplayOrientation::Landscape:
+    case Layout::DisplayOrientation::LandscapeFlipped:
+        return {source_height, source_width};
+    case Layout::DisplayOrientation::Portrait:
+    case Layout::DisplayOrientation::PortraitFlipped:
+        return {source_width, source_height};
+    }
+    return {source_width, source_height};
+}
 
 /// FSR 1 upscales spatial content up to 4x per axis. Smaller or equal targets
 /// and larger scale factors use the backend's Bilinear fallback.

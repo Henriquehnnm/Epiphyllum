@@ -175,6 +175,10 @@ private:
     std::array<GLuint, 5> adaptation_i_resolution{};
     std::array<GLuint, 5> adaptation_o_resolution{};
     GLuint adaptation_fsr_sharpness{};
+    // EASU-only uniforms mapping screen-aligned sampling into the rotated
+    // 3DS source texture.
+    GLuint adaptation_source_rect{};
+    GLuint adaptation_source_orientation{};
 
     // Whether the window adaptation shader programs linked on this device.
     bool shader_pass_supported = true;

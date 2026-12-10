@@ -23,23 +23,62 @@ layout(location = 0) out vec4 color;
 
 layout(binding = 0) uniform sampler2D color_texture;
 
-// xy = input viewport size, zw = 1 / input viewport size.
-uniform vec4 i_resolution;
 // xy = output size, zw = 1 / output size.
 uniform vec4 o_resolution;
 
+// Source rectangle in screen-space UV coordinates (left, top, right, bottom)
+// and the orientation of the 3DS displays. Emulated framebuffers are stored
+// rotated 90 degrees, so screen-aligned sampling must be mapped into the
+// source texture orientation.
+uniform vec4 source_rect;
+uniform int source_orientation;
+
+// Maps a logical screen-aligned UV (x horizontal, y top-down) into the source
+// texture, following the same vertex convention as the composition passes.
+vec2 MapToSource(vec2 screen) {
+    // Non-constant initializers are not allowed in the ES profile, so these
+    // uniform-derived values are plain locals.
+    float left = source_rect.x;
+    float top = source_rect.y;
+    float right = source_rect.z;
+    float bottom = source_rect.w;
+    switch (source_orientation) {
+    case 0: // Landscape
+        return vec2(mix(bottom, top, screen.y), mix(left, right, screen.x));
+    case 1: // Portrait
+        return vec2(mix(bottom, top, screen.x), mix(right, left, screen.y));
+    case 2: // LandscapeFlipped
+        return vec2(mix(top, bottom, screen.y), mix(right, left, screen.x));
+    default: // PortraitFlipped
+        return vec2(mix(top, bottom, screen.x), mix(left, right, screen.y));
+    }
+}
+
+// Logical input size in screen-aligned pixels, derived from the source
+// rectangle and the layout orientation.
+vec2 LogicalInputSize() {
+    vec2 texel_size = vec2(textureSize(color_texture, 0));
+    float horizontal_extent = abs(source_rect.z - source_rect.x);
+    float vertical_extent = abs(source_rect.w - source_rect.y);
+    if (source_orientation == 1 || source_orientation == 3) {
+        // Portrait: the horizontal axis is the texture's first axis.
+        return vec2(vertical_extent * texel_size.x, horizontal_extent * texel_size.y);
+    }
+    return vec2(horizontal_extent * texel_size.y, vertical_extent * texel_size.x);
+}
+
 AF4 FsrEasuRF(AF2 p) {
-    return textureGather(color_texture, p, 0);
+    return textureGather(color_texture, MapToSource(vec2(p.x, 1.0 - p.y)), 0);
 }
 AF4 FsrEasuGF(AF2 p) {
-    return textureGather(color_texture, p, 1);
+    return textureGather(color_texture, MapToSource(vec2(p.x, 1.0 - p.y)), 1);
 }
 AF4 FsrEasuBF(AF2 p) {
-    return textureGather(color_texture, p, 2);
+    return textureGather(color_texture, MapToSource(vec2(p.x, 1.0 - p.y)), 2);
 }
 
 void main() {
-    AF2 input_size = AF2(textureSize(color_texture, 0));
+    AF2 input_size = AF2(LogicalInputSize());
     AF2 output_size = AF2(o_resolution.xy);
     AU2 position = AU2(ivec2(gl_FragCoord.xy));
 

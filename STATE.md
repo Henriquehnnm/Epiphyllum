@@ -8,8 +8,8 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 - Fase: F3 — Integração AMD FSR 1 (correção F3.R em andamento)
 - Ação: F3.R — Corrigir a orientação dos passes de adaptação
-- Microação: F3.R.M1 — Corrigir a inversão vertical da composição OpenGL
-  (concluída)
+- Microação: F3.R.M2 — Orientação e dimensões lógicas do EASU/conclusão da
+  correção F3.R (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
 - Situação: o desenvolvedor relatou imagem de cabeça para baixo em Bicubic,
@@ -1003,7 +1003,8 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
 
 | Microação | Resultado | Commit |
 |---|---|---|
-| F3.R.M1 | Inversão vertical da composição OpenGL corrigida | deste registro |
+| F3.R.M1 | Inversão vertical da composição OpenGL corrigida | `b77acf095` |
+| F3.R.M2 | EASU com rotação/subretângulo e dimensões lógicas | deste registro |
 
 ### Diagnóstico da F3.R
 
@@ -1031,3 +1032,32 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
   aprovadas, 5 puladas e 0 falhas (12,39 s).
 - `git diff --check` sem erros.
 - A confirmação visual depende do desenvolvedor; nenhum push foi feito.
+
+### Validação da F3.R.M2
+
+- Novo helper `VideoCore::GetWindowAdaptationLogicalSourceSize` em
+  `window_adaptation_filter.h` devolve as dimensões da orientação apresentada;
+  usado nas verificações de aplicabilidade do FSR em OpenGL e Vulkan.
+- Os wrappers EASU (`opengl_fsr_easu.frag`, `vulkan_fsr_easu.frag`) mapeiam a
+  amostragem para `source_rect` e `source_orientation` (uniform no OpenGL,
+  push constant no Vulkan) e derivam `LogicalInputSize` do subretângulo por
+  orientação; `PresentUniformData` passa a 144 bytes
+  (`source_orientation` + `source_rect` com `alignas(16)` para casar com o
+  `std430`, com atualização do `static_assert`).
+- Teste novo em `src/tests/video_core/window_adaptation.cpp`: troca de eixos
+  por orientação e aplicabilidade lógica (2x em 800x480, limite 4x).
+- `clang-format` aplicado; build de `tests` concluído.
+- `ctest --test-dir /home/henrique/epiphyllum-build`: 87 entradas, 82
+  aprovadas, 5 puladas e 0 falhas.
+- `glslang` aprovou o EASU regenerado em GL430, ES320 e SPIR-V; a geração dos
+  shaders FSR ocorre no configure, que foi reexecutado.
+- Limitação: sem GPU/display neste ambiente, a validação visual da correção
+  depende do desenvolvedor; nenhum push foi feito.
+
+## Conclusão da ação F3.R
+
+- Os três defeitos de orientação estão corrigidos em código: composição
+  OpenGL com V invertido, EASU com rotação/subretângulo da origem e
+  aplicabilidade com dimensões lógicas.
+- A ação está concluída localmente; o fechamento do push da fase F3 continua
+  bloqueado até a confirmação visual do desenvolvedor.

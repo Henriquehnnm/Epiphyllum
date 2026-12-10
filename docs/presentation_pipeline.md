@@ -138,6 +138,17 @@ Os cabeçalhos oficiais `ffx_a.h` e `ffx_fsr1.h` são vendorizados sem edição 
 (`src/video_core/host_shaders/CMakeLists.txt`). O caminho usado é o FP32
 (`FSR_EASU_F` e `FSR_RCAS_F`).
 
+Como os framebuffers do 3DS são armazenados rotacionados 90 graus, o EASU
+mapeia sua amostragem alinhada à tela de volta à textura de origem
+(`source_rect` e `source_orientation`; uniform no OpenGL, push constant no
+Vulkan) e deriva a dimensão lógica de entrada do subretângulo
+`display_texcoords` por orientação. A aplicabilidade do FSR e a dimensão
+lógica usam `VideoCore::GetWindowAdaptationLogicalSourceSize`, nunca o tamanho
+cru da textura. A composição amostra o intermediário 1:1 com sampler nearest;
+no OpenGL os intermediários gravam o topo da tela em `t=1` (matriz sem flip),
+então os vértices da composição usam V invertido, independentemente de
+`layout_flipped`.
+
 A nitidez vem de `Settings::values.fsr_sharpness` (0–200, default 25) e é
 convertida em paradas de redução: `fsr_sharpness / 100.0`. `0` desliga a
 redução de nitidez e `200` é o máximo suportado. No OpenGL o valor é um

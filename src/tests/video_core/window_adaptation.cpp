@@ -137,6 +137,41 @@ TEST_CASE("Window adaptation only upscales with FSR 1 inside its supported range
     REQUIRE_FALSE(IsWindowAdaptationFsrApplicable(400, 240, 1600, 961));
 }
 
+TEST_CASE("Window adaptation FSR applicability uses logical screen-aligned source size",
+          "[video_core][window_adaptation]") {
+    using Layout::DisplayOrientation;
+    using VideoCore::GetWindowAdaptationLogicalSourceSize;
+    using VideoCore::IsWindowAdaptationFsrApplicable;
+
+    // 3DS framebuffers are stored rotated: landscape layouts sample the texture
+    // with swapped axes, so the logical source size swaps the axes too.
+    const auto landscape =
+        GetWindowAdaptationLogicalSourceSize(DisplayOrientation::Landscape, 240, 400);
+    REQUIRE(landscape.first == 400);
+    REQUIRE(landscape.second == 240);
+
+    const auto landscape_flipped =
+        GetWindowAdaptationLogicalSourceSize(DisplayOrientation::LandscapeFlipped, 240, 400);
+    REQUIRE(landscape_flipped.first == 400);
+    REQUIRE(landscape_flipped.second == 240);
+
+    const auto portrait =
+        GetWindowAdaptationLogicalSourceSize(DisplayOrientation::Portrait, 240, 400);
+    REQUIRE(portrait.first == 240);
+    REQUIRE(portrait.second == 400);
+
+    const auto portrait_flipped =
+        GetWindowAdaptationLogicalSourceSize(DisplayOrientation::PortraitFlipped, 240, 400);
+    REQUIRE(portrait_flipped.first == 240);
+    REQUIRE(portrait_flipped.second == 400);
+
+    // A landscape 2x window (800x480) is a 2x upscale of the logical source,
+    // never the 3.33x/1.2x the raw texture dimensions alone would suggest.
+    REQUIRE(IsWindowAdaptationFsrApplicable(landscape.first, landscape.second, 800, 480));
+    REQUIRE(IsWindowAdaptationFsrApplicable(landscape.first, landscape.second, 1600, 960));
+    REQUIRE_FALSE(IsWindowAdaptationFsrApplicable(landscape.first, landscape.second, 1601, 960));
+}
+
 TEST_CASE("Window adaptation kernels expose the expected support",
           "[video_core][window_adaptation]") {
     using VideoCore::GetWindowAdaptationKernelRadius;
