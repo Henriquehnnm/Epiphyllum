@@ -13,8 +13,8 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
   (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: correção da F1 concluída e validada localmente; aguardando
-  confirmação do desenvolvedor antes da F2 e do push de fechamento da fase
+- Situação: correção da F1 concluída, validada e enviada para `origin/master`;
+  aguardando confirmação do desenvolvedor antes de iniciar a F2
 
 ## Progresso
 
@@ -448,18 +448,16 @@ ctest --test-dir /home/henrique/epiphyllum-build -C Release \
 
 ## Ponto exato de parada
 
-A ação F1.R foi concluída e validada localmente. A execução está parada para
-confirmação do desenvolvedor antes do push de fechamento da fase F1 e do início
-da F2.
+A ação F1.R foi concluída, validada e enviada. A execução está parada para
+confirmação do desenvolvedor antes de iniciar a F2.
 
 ## Próximo passo
 
 Após a confirmação do desenvolvedor:
 
-1. Fazer o push de fechamento da fase F1 para `origin/master`, sem `--force`.
-2. Reescrever `.local_todo.md` para a ação F2.A1 — Criar a abstração comum de
+1. Reescrever `.local_todo.md` para a ação F2.A1 — Criar a abstração comum de
    filtros de adaptação.
-3. Executar as microações da F2.A1.
+2. Executar as microações da F2.A1.
 
 
 ### Fase F1 concluída e enviada
@@ -557,3 +555,11 @@ Após a confirmação do desenvolvedor:
   executada neste ambiente.
 - O checkout commitado equivale ao estado compilado, exceto pela exclusão
   preexistente de `AI-POLICY.md`, que não afeta o build.
+
+
+### Push de fechamento da correção F1.R
+
+**Push realizado:** `git push origin master` (commit `d555b90c7..bfc46de7d`)
+
+- A fase F1 e a correção F1.R estão registradas no `origin/master`.
+- O worktree manteve isolada a exclusão preexistente de `AI-POLICY.md`.
