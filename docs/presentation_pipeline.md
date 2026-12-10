@@ -116,10 +116,10 @@ adaptação da imagem final e não substitui `TextureFilter`.
 |---|---|---|---|---|
 | `texture_filter` | `Settings::TextureFilter` | `NoFilter` | Textura do jogo | Upscaling de texturas guest no rasterizer cache |
 | `texture_sampling` | `Settings::TextureSampling` | `GameControlled` | Amostragem de textura | Substitui a filtragem definida pelo jogo |
-| `filter_mode` | `bool` | `true` | Adaptação de janela (legado) | `true` = linear, `false` = nearest; permanece apenas como chave legada de leitura e migração |
+| `filter_mode` | `bool` | `true` | Adaptação de janela (legado) | `true` = linear, `false` = nearest; permanece a chave efetiva do pipeline até a F2 e depois apenas como chave de migração |
 | `pp_shader_name` | `std::string` | `None (builtin)` | Pós-processamento | Consumido apenas pelo OpenGL atualmente |
 | `anaglyph_shader_name` | `std::string` | `Dubois (builtin)` | Pós-processamento anáglifo | Consumido apenas pelo OpenGL atualmente |
-| `window_adaptation_filter` | `Settings::WindowAdaptationFilter` | `Bilinear` | Adaptação de janela | Nearest=0, Bilinear=1, Bicubic=2, Lanczos=3, Fsr1=4; valores inválidos caem em Bilinear |
+| `window_adaptation_filter` | `Settings::WindowAdaptationFilter` | `Bilinear` | Adaptação de janela | Nearest=0, Bilinear=1, Bicubic=2, Lanczos=3, Fsr1=4; valor novo válido prevalece, valor novo ausente ou inválido deriva de `filter_mode` no mesmo escopo |
 | `fsr_sharpness` | `u32` (0–200%) | `25` | RCAS do FSR 1 | `0` desliga o sharpening; `200` é o máximo; a F3 aplica `fsr_sharpness / 100.0` em `FsrRcasCon` |
 
 `window_adaptation_filter` e `fsr_sharpness` são `SwitchableSetting`s e

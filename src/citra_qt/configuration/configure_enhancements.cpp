@@ -169,8 +169,10 @@ void ConfigureEnhancements::ApplyConfiguration() {
     ConfigurationShared::ApplyPerGameSetting(&Settings::values.window_adaptation_filter,
                                              ui->window_adaptation_filter_combobox);
     if (Settings::IsConfiguringGlobal()) {
-        Settings::values.fsr_sharpness.SetValue(
-            static_cast<u32>(ui->fsr_sharpness_spinbox->value()));
+        if (Settings::values.fsr_sharpness.UsingGlobal()) {
+            Settings::values.fsr_sharpness.SetValue(
+                static_cast<u32>(ui->fsr_sharpness_spinbox->value()));
+        }
     } else if (ui->fsr_sharpness_mode_combobox->currentIndex() == 0) {
         Settings::values.fsr_sharpness.SetGlobal(true);
     } else {

@@ -84,6 +84,10 @@ pipeline gráfico.
   - Validar build, testes e documentação; push permanece para o fechamento da
     fase.
 
+- [x] **F1.R2 — Fechar as ressalvas da correção F1**
+  - Proteger a escrita global da nitidez FSR com `UsingGlobal()`.
+  - Alinhar a documentação com a vigência de `filter_mode` até a F2.
+
 ## F2 — Abstração de filtros e pipeline de composição
 
 **Objetivo:** implementar a arquitetura extensível de filtros de adaptação de

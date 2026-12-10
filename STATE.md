@@ -6,26 +6,23 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 ## Posição atual
 
-- Fase: F1 — Modelo de configuração e opções de filtro (concluída localmente
-  após a correção F1.R)
-- Ação: F1.R — Corrigir validação, migração e integração per-game (concluída)
-- Microação: F1.R.M5 — Executar validação limpa e concluir a correção
+- Fase: F1 — Modelo de configuração e opções de filtro (correção final)
+- Ação: F1.R2 — Fechar as ressalvas da correção F1 (concluída)
+- Microação: F1.R2.M1 — Corrigir a escrita global e a documentação
   (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: correção da F1 concluída, validada e enviada para `origin/master`;
-  aguardando confirmação do desenvolvedor antes de iniciar a F2
+- Situação: o desenvolvedor autorizou a F1.R2 e o início imediato da F2
 
 ## Progresso
 
-- Última microação concluída: F1.R.M5
+- Última microação concluída: F1.R2.M1
 - Última ação concluída: F1.R — Corrigir validação, migração e integração
   per-game
 - Última fase concluída e enviada: F0 — Governança, baseline e identidade
   documental
-- Ação ativa: nenhuma
-- Próxima ação: F2.A1 — Criar a abstração comum de filtros de adaptação
-  (aguardando confirmação do desenvolvedor)
+- Ação ativa: F2.A1 — Criar a abstração comum de filtros de adaptação (ativa)
+- Próxima ação: F2.A2 — Ativar Nearest/Bilinear e retirar o controle legado
 
 ## Estado técnico
 
@@ -563,3 +560,19 @@ Após a confirmação do desenvolvedor:
 
 - A fase F1 e a correção F1.R estão registradas no `origin/master`.
 - O worktree manteve isolada a exclusão preexistente de `AI-POLICY.md`.
+
+
+## Histórico da ação F1.R2
+
+| Microação | Resultado | Commit |
+|---|---|---|
+| F1.R2.M1 | Escrita global de FSR protegida e documentação alinhada | pendente no registro |
+
+### Validação da F1.R2.M1
+
+- `fsr_sharpness` só grava no modo global quando `UsingGlobal()` é verdadeiro.
+- O caminho per-game global/customizado permaneceu inalterado.
+- `docs/presentation_pipeline.md` agora diferencia a vigência de `filter_mode`
+  até a F2 e o fallback de valores inválidos.
+- Build de `tests` e `citra_qt` concluído; testes de migração/settings
+  aprovados; `git diff --check` sem erros.
