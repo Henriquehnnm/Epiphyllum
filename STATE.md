@@ -7,23 +7,21 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F2 — Abstração de filtros e pipeline de composição
-- Ação: F2.A5 — Integrar filtros convencionais na composição Vulkan
-  (concluída)
-- Microação: F2.A5.M1 — Integrar o pre-passe de adaptação no Vulkan (concluída)
+- Ação: F2.A6 — Validar filtros convencionais (concluída)
+- Microação: F2.A6.M1 — Regressão CPU e consolidação das validações (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: F2.A1 a F2.A5 concluídas localmente; validação final dos filtros
-  convencionais pendente
+- Situação: F2 concluída localmente; push e início da F3 aguardam confirmação
 
 ## Progresso
 
-- Última microação concluída: F2.A5.M1
+- Última microação concluída: F2.A6.M1
 - Última ação concluída: F1.R — Corrigir validação, migração e integração
   per-game
 - Última fase concluída e enviada: F0 — Governança, baseline e identidade
   documental
 - Ação ativa: nenhuma
-- Próxima ação: F2.A6 — Validar filtros convencionais
+- Próxima ação: F3 — Integração AMD FSR 1 (aguardando confirmação)
 
 ## Estado técnico
 
@@ -674,7 +672,7 @@ Após a confirmação do desenvolvedor:
 
 | Microação | Resultado | Commit |
 |---|---|---|
-| F2.A5.M1 | Pre-passe de adaptação integrado ao Vulkan | pendente no registro |
+| F2.A5.M1 | Pre-passe de adaptação integrado ao Vulkan | `489173a24` |
 
 ### Validação da F2.A5.M1
 
@@ -696,3 +694,47 @@ Após a confirmação do desenvolvedor:
 - Shaders revalidados com glslang em GLSL 430, GLES 320 e Vulkan SPIR-V.
 - Sem GPU/validation layers neste ambiente, a validação em runtime dos
   pipelines Vulkan fica registrada como limitação para a F2.A6.
+
+
+## Histórico da ação F2.A6
+
+| Microação | Resultado | Commit |
+|---|---|---|
+| F2.A6.M1 | Regressão CPU e consolidação das validações | pendente no registro |
+
+### Validação da F2.A6.M1
+
+- Teste adicionado em `src/tests/video_core/window_adaptation.cpp`: kernels
+  Bicubic e Lanczos3 reduzem à identidade em posições inteiras.
+- `cmake --build /home/henrique/epiphyllum-build --target tests citra_qt -j3`
+  concluído.
+- `bin/Release/tests "[window_adaptation]"`: 8 casos e 121 asserções aprovadas.
+- `ctest --test-dir /home/henrique/epiphyllum-build --output-on-failure`: 85
+  entradas, 80 aprovadas, 5 puladas e 0 falhas.
+- Quatro shaders revalidados com glslang em GLSL 430, GLES 320 e Vulkan SPIR-V,
+  sem erros.
+- Verificação estática: o transporte final usa `GL_LINEAR` e
+  `vk::Filter::eLinear` fixos; a seleção do filtro de adaptação ocorre apenas na
+  composição.
+- `git diff --check` sem erros.
+
+### Limitações da validação
+
+- Sem GPU, ROM e display interativo, a validação visual não foi executada.
+- Sem NDK/SDK Android neste ambiente, o backend GLES Android não foi compilado.
+- Sem validation layers Vulkan disponíveis, os novos pipelines não puderam ser
+  validados em runtime.
+
+### Roteiro reproduzível de validação visual
+
+1. Compilar `citra_qt` em Release e iniciar com um jogo carregado.
+2. Em Configurações → Gráficos, alternar entre Nearest, Bilinear, Bicubic e
+   Lanczos; confirmar que a mudança se aplica no frame seguinte.
+3. Repetir nos layouts Default, Large Screen, Side by Side, Side by Side Full,
+   Separate Windows e com tela adicional, em orientação normal e rotacionada.
+4. Repetir em 3D Off, Anáglifo, Entrelaçado e Entrelaçado reverso; confirmar que
+   os dois olhos recebem o mesmo filtro.
+5. Alternar o tamanho da janela repetidamente e confirmar que não há
+   realocação por frame, artefatos de borda, feedback loop nem dupla filtragem.
+6. Comparar screenshots com a janela e, no Vulkan, executar com
+   `VK_LAYER_KHRONOS_validation` habilitada quando disponível.

@@ -122,7 +122,7 @@ sem dupla aplicação no transporte final.
   - Respeitar `Scheduler`, frames em voo, layouts e barreiras.
   - Evitar feedback loop entre imagem sampled e color attachment.
 
-- [ ] **F2.A6 — Validar filtros convencionais**
+- [x] **F2.A6 — Validar filtros convencionais**
   - Adicionar testes de regressão independentes de GPU quando possível.
   - Executar validação visual nos layouts relevantes.
   - Registrar comandos, limitações e resultados em `STATE.md`.
@@ -229,5 +229,6 @@ executar a validação final e preparar o fechamento da fase.
 | F0.A4 | Concluída | Baseline de build e testes registrado; histórico em STATE.md |
 | F0 (fase) | Concluída e enviada | Push `56bf53da3..58eb8023e`; detalhes em STATE.md |
 | F1.A1–F1.A4 | Concluídas | Commits `12ef219ef..d555b90c7`; detalhes em STATE.md |
-| F1.R | Concluída localmente | Correção de migração/UI/Android; push pendente de confirmação |
-| F2–F5 | Pendentes | Aguardando execução sequencial |
+| F1.R/F1.R2 | Concluídas e enviadas | Commits `fc667896e`; detalhes em STATE.md |
+| F2.A1–F2.A6 | Concluídas localmente | Commits `9342c89bf..F2.A6`; push pendente de confirmação |
+| F3–F5 | Pendentes | Aguardando confirmação para iniciar a F3 |

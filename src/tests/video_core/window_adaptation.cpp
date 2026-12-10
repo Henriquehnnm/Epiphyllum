@@ -164,6 +164,28 @@ TEST_CASE("Window adaptation kernels produce normalized symmetric weights",
     }
 }
 
+TEST_CASE("Window adaptation kernels reduce to identity at integer positions",
+          "[video_core][window_adaptation]") {
+    using VideoCore::ComputeWindowAdaptationWeights;
+    using VideoCore::WindowAdaptationKernel;
+
+    const auto bicubic = ComputeWindowAdaptationWeights<4>(WindowAdaptationKernel::Bicubic, 0.0f);
+    REQUIRE(std::abs(bicubic[1] - 1.0f) < 1e-5f);
+    for (std::size_t i = 0; i < bicubic.size(); ++i) {
+        if (i != 1) {
+            REQUIRE(std::abs(bicubic[i]) < 1e-5f);
+        }
+    }
+
+    const auto lanczos = ComputeWindowAdaptationWeights<6>(WindowAdaptationKernel::Lanczos3, 0.0f);
+    REQUIRE(std::abs(lanczos[2] - 1.0f) < 1e-5f);
+    for (std::size_t i = 0; i < lanczos.size(); ++i) {
+        if (i != 2) {
+            REQUIRE(std::abs(lanczos[i]) < 1e-5f);
+        }
+    }
+}
+
 TEST_CASE("Window adaptation taps clamp at texture edges", "[video_core][window_adaptation]") {
     using VideoCore::ClampWindowAdaptationTap;
 
