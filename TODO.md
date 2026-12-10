@@ -230,5 +230,6 @@ executar a validação final e preparar o fechamento da fase.
 | F0 (fase) | Concluída e enviada | Push `56bf53da3..58eb8023e`; detalhes em STATE.md |
 | F1.A1–F1.A4 | Concluídas | Commits `12ef219ef..d555b90c7`; detalhes em STATE.md |
 | F1.R/F1.R2 | Concluídas e enviadas | Commits `fc667896e`; detalhes em STATE.md |
-| F2.A1–F2.A6 | Concluídas localmente | Commits `9342c89bf..F2.A6`; push pendente de confirmação |
+| F2.A1–F2.A6 | Concluídas e enviadas | Push `21b59c564..d5f0e9547`; detalhes em STATE.md |
+| F2 (fase) | Concluída e enviada | Push `21b59c564..d5f0e9547`; detalhes em STATE.md |
 | F3–F5 | Pendentes | Aguardando confirmação para iniciar a F3 |

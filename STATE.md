@@ -11,17 +11,16 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 - Microação: F2.A6.M1 — Regressão CPU e consolidação das validações (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: F2 concluída localmente; push e início da F3 aguardam confirmação
+- Situação: F2 concluída e enviada; a F3 aguarda confirmação do desenvolvedor
 
 ## Progresso
 
 - Última microação concluída: F2.A6.M1
-- Última ação concluída: F1.R — Corrigir validação, migração e integração
-  per-game
-- Última fase concluída e enviada: F0 — Governança, baseline e identidade
-  documental
+- Última ação concluída: F2.A6 — Validar filtros convencionais
+- Última fase concluída e enviada: F2 — Abstração de filtros e pipeline de
+  composição
 - Ação ativa: nenhuma
-- Próxima ação: F3 — Integração AMD FSR 1 (aguardando confirmação)
+- Próxima ação: F3.A1 — Vendorizar o FidelityFX FSR 1 (aguardando confirmação)
 
 ## Estado técnico
 
@@ -445,16 +444,40 @@ ctest --test-dir /home/henrique/epiphyllum-build -C Release \
 
 ## Ponto exato de parada
 
-A ação F1.R foi concluída, validada e enviada. A execução está parada para
-confirmação do desenvolvedor antes de iniciar a F2.
+A fase F2 foi concluída, validada e enviada para `origin/master`. A execução
+está parada para confirmação do desenvolvedor antes de iniciar a F3.
 
 ## Próximo passo
 
 Após a confirmação do desenvolvedor:
 
-1. Reescrever `.local_todo.md` para a ação F2.A1 — Criar a abstração comum de
-   filtros de adaptação.
-2. Executar as microações da F2.A1.
+1. Reescrever `.local_todo.md` para a ação F3.A1 — Vendorizar o FidelityFX
+   FSR 1.
+2. Executar as microações da F3.A1.
+
+## Fechamento da fase F2
+
+**Data:** 2026-12-10
+
+- Todas as ações F2.A1–F2.A6 estão concluídas e marcadas no `TODO.md`.
+- Validações de fechamento:
+  - `cmake --build /home/henrique/epiphyllum-build -j3` concluído, incluindo
+    `bin/Release/azahar`.
+  - `ctest --test-dir /home/henrique/epiphyllum-build`: 85 entradas, 80
+    aprovadas, 5 puladas e 0 falhas (20,68 s).
+  - `git diff --check` sem erros.
+- Worktree: apenas a exclusão preexistente de `AI-POLICY.md`, isolada dos
+  commits.
+- Upstream configurado: `origin` →
+  `https://github.com/Henriquehnnm/Epiphyllum.git`; `upstream` →
+  `https://github.com/azahar-emu/azahar.git`.
+- Push sem `--force`: `master` → `origin/master`,
+  `21b59c564..d5f0e9547`, concluído com sucesso.
+- Os 7 commits locais da fase (F1.R2 e F2.A1–F2.A6) foram enviados; o commit
+  deste registro é enviado na sequência, ainda no mesmo fechamento de fase.
+- Limitações: validação visual interativa, build Android/GLES e validation
+  layers Vulkan continuam dependentes de ambiente com GPU, ROM, display,
+  NDK/SDK e layers; o roteiro reproduzível permanece registrado acima.
 
 
 ### Fase F1 concluída e enviada
