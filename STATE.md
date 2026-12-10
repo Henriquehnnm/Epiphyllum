@@ -8,7 +8,8 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 - Fase: F1 — Modelo de configuração e opções de filtro (reaberta para correção)
 - Ação: F1.R — Corrigir validação, migração e integração per-game (ativa)
-- Microação: F1.R.M4 — Implementar a migração no Android/JNI (em execução)
+- Microação: F1.R.M5 — Executar validação limpa e concluir a correção (em
+  execução)
 - Branch: `master`
 - Upstream: `origin/master`
 - Situação: a revisão encontrou bloqueadores na F1; o desenvolvedor autorizou a
@@ -16,7 +17,7 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 ## Progresso
 
-- Última microação concluída: F1.R.M3
+- Última microação concluída: F1.R.M4
 - Última ação concluída: F1.A4 — Integrar defaults e compatibilidade Android/libretro
 - Última fase concluída e enviada: F0 — Governança, baseline e identidade
   documental
@@ -475,7 +476,8 @@ Após a confirmação do desenvolvedor:
 |---|---|---|
 | F1.R.M1 | Helper de migração recuperado e resolução compartilhada testada | `18d9dbb1a` |
 | F1.R.M2 | Migração Qt por presença, validade e escopo | `c688fac54` |
-| F1.R.M3 | UI per-game corrigida e controle legado restaurado | pendente no registro |
+| F1.R.M3 | UI per-game corrigida e controle legado restaurado | `c30ea0ec3` |
+| F1.R.M4 | Migração Android/JNI e chaves Kotlin completadas | pendente no registro |
 
 ### Validação da F1.R.M1
 
@@ -513,3 +515,16 @@ Após a confirmação do desenvolvedor:
 - A inspeção visual interativa da aba Enhancements não foi executada neste
   ambiente; o fluxo foi validado por compilação, revisão do `.ui` e análise dos
   caminhos de leitura/escrita.
+
+
+### Validação da F1.R.M4
+
+- O JNI agora resolve `window_adaptation_filter` por presença e validade,
+  usando o `filter_mode` efetivo do mesmo escopo como fallback. Chaves vazias
+  ou ilegíveis não sobrescrevem a migração.
+- As declarações `window_adaptation_filter()` e `fsr_sharpness()` foram
+  adicionadas a `SettingKeys.kt`, alinhando o código Kotlin às chaves geradas.
+- A UI Android continua expondo apenas o controle legado de filtragem linear;
+  a nova chave é derivada na leitura, preservando o comportamento existente.
+- `git diff --check` sem erros. O build Android/JNI não foi executado porque o
+  ambiente não possui NDK/SDK Android; a validação foi estática.

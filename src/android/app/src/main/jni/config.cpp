@@ -232,7 +232,36 @@ void Config::ReadValues() {
     Settings::values.pp_shader_name =
         GetSettingFromKey<std::string>("Renderer", "pp_shader_name", default_shader);
     ReadSetting("Renderer", Settings::values.filter_mode);
-    ReadSetting("Renderer", Settings::values.window_adaptation_filter);
+    {
+        // Migrate the legacy boolean when the new key is absent or invalid. A valid persisted
+        // value always takes precedence, and the legacy value is resolved with per-game scope
+        // already applied by the filter_mode read above.
+        const std::string key = Settings::values.window_adaptation_filter.GetLabel();
+        const auto read_persisted_value = [&key](const std::unique_ptr<INIReader>& config) {
+            if (!config) {
+                return std::optional<int>{};
+            }
+            // Empty values and unparseable values fall back to -1, which is not a valid filter.
+            const long value = config->GetInteger("Renderer", key, -1);
+            return value >= 0 ? std::optional<int>{static_cast<int>(value)} : std::nullopt;
+        };
+
+        std::optional<int> persisted = read_persisted_value(per_game_config);
+        if (!persisted) {
+            persisted = read_persisted_value(android_config);
+        }
+
+        auto filter = Settings::WindowAdaptationFilter::Bilinear;
+        bool has_valid_value = false;
+        if (persisted) {
+            filter = static_cast<Settings::WindowAdaptationFilter>(*persisted);
+            has_valid_value = Settings::IsValidWindowAdaptationFilter(filter);
+        }
+        if (!has_valid_value) {
+            filter = Settings::MigrateFilterMode(Settings::values.filter_mode.GetValue());
+        }
+        Settings::values.window_adaptation_filter = filter;
+    }
     ReadSetting("Renderer", Settings::values.fsr_sharpness);
     ReadSetting("Renderer", Settings::values.use_integer_scaling);
 
