@@ -8,16 +8,16 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 - Fase: F3 — Integração AMD FSR 1
 - Ação: F3.A2 — Implementar EASU e RCAS no backend OpenGL (em execução)
-- Microação: F3.A2.M2 — Definir o contrato FSR 1 e os testes de
-  aplicabilidade (em execução)
+- Microação: F3.A2.M3 — Integrar os passes OpenGL, fallback e caches por
+  dimensões (em execução)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: F3.A1 concluída; F3.A2.M1 concluída; contrato FSR 1 definido em
-  `window_adaptation_filter.h` e coberto por testes
+- Situação: F3.A1 concluída; F3.A2.M1 e F3.A2.M2 concluídas; integração
+  OpenGL de EASU/RCAS implementada, validação em andamento
 
 ## Progresso
 
-- Última microação concluída: F3.A2.M1
+- Última microação concluída: F3.A2.M2
 - Última ação concluída: F3.A1 — Vendorizar o FidelityFX FSR 1
 - Última fase concluída e enviada: F2 — Abstração de filtros e pipeline de
   composição
@@ -822,7 +822,7 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
 | Microação | Resultado | Commit |
 |---|---|---|
 | F3.A2.M1 | Shaders EASU/RCAS/fallback OpenGL/GLES e build | pendente no registro |
-| F3.A2.M2 | Contrato FSR 1 e testes de aplicabilidade | pendente no registro |
+| F3.A2.M2 | Contrato FSR 1 e testes de aplicabilidade | `4326d1680` |
 | F3.A2.M3 | Integração OpenGL, fallback e cache por dimensões | pendente no registro |
 | F3.A2.M4 | Validação de build e testes da integração OpenGL | pendente no registro |
 
@@ -832,3 +832,10 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
   concatenação dos cabeçalhos oficiais e ajuste `0`→`0u` apenas na cópia gerada.
 - `glslang` validou GLSL 430 e GLES 320 para os três shaders OpenGL e SPIR-V
   para os três shaders Vulkan.
+
+### Validação da F3.A2.M2
+
+- `Fsr1` classificado como `ShaderPass` com sampler `Nearest` e nome `fsr1`;
+  `WindowAdaptationCapabilities::fsr1` passa a ser reportado pelos backends.
+- `IsWindowAdaptationFsrApplicable` cobre zero, 1:1, downscale e escala acima
+  de 4x por eixo; nove casos novos em `src/tests/video_core/window_adaptation.cpp`.

@@ -109,6 +109,14 @@ private:
     void RenderAdaptationPass(AdaptationTarget& target, const ScreenInfo& screen_info, float w,
                               float h, Layout::DisplayOrientation orientation,
                               Settings::WindowAdaptationFilter filter);
+    void RenderAdaptationDraw(AdaptationTarget& target, GLuint source_texture,
+                              const Common::Rectangle<float>& texcoords, u32 source_width,
+                              u32 source_height, float w, float h,
+                              Layout::DisplayOrientation orientation, std::size_t program_index,
+                              GLuint sampler, float sharpness);
+    GLuint RenderFsrScreen(const ScreenInfo& screen_info, float w, float h,
+                           Layout::DisplayOrientation orientation, AdaptationTarget& easu_target,
+                           AdaptationTarget& rcas_target);
     void DrawAdaptedTexture(GLuint texture, float x, float y, float w, float h);
     void RestoreWindowState();
     bool TryDrawAdaptedScreen(const ScreenInfo& screen_info, float x, float y, float w, float h,
@@ -131,10 +139,10 @@ private:
     OGLVertexArray vertex_array;
     OGLBuffer vertex_buffer;
     OGLProgram shader;
-    std::array<OGLProgram, 2> adaptation_programs;
+    std::array<OGLProgram, 5> adaptation_programs;
     OGLFramebuffer screenshot_framebuffer;
     std::array<OGLSampler, 2> samplers;
-    std::array<AdaptationTargetCache, 2> adaptation_targets;
+    std::array<AdaptationTargetCache, 4> adaptation_targets;
 
     // Display information for top and bottom screens respectively
     std::array<ScreenInfo, 3> screen_infos;
@@ -150,8 +158,10 @@ private:
     GLuint uniform_layer;
 
     // Window adaptation pass uniforms, indexed like adaptation_programs.
-    std::array<GLuint, 2> adaptation_modelview_matrix{};
-    std::array<GLuint, 2> adaptation_i_resolution{};
+    std::array<GLuint, 5> adaptation_modelview_matrix{};
+    std::array<GLuint, 5> adaptation_i_resolution{};
+    std::array<GLuint, 5> adaptation_o_resolution{};
+    GLuint adaptation_fsr_sharpness{};
 
     // Window state captured at the start of DrawScreens, restored after adaptation passes.
     u32 layout_width = 0;

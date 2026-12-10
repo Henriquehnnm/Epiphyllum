@@ -24,6 +24,9 @@
 #include "video_core/host_shaders/opengl_present_interlaced_frag.h"
 #include "video_core/host_shaders/opengl_present_vert.h"
 #include "video_core/host_shaders/window_adaptation/opengl_bicubic_frag.h"
+#include "video_core/host_shaders/window_adaptation/opengl_fsr_easu_frag.h"
+#include "video_core/host_shaders/window_adaptation/opengl_fsr_fallback_frag.h"
+#include "video_core/host_shaders/window_adaptation/opengl_fsr_rcas_frag.h"
 #include "video_core/host_shaders/window_adaptation/opengl_lanczos_frag.h"
 
 namespace OpenGL {
@@ -370,12 +373,21 @@ void RendererOpenGL::InitOpenGLObjects() {
                                   HostShaders::OPENGL_BICUBIC_FRAG);
     adaptation_programs[1].Create(HostShaders::OPENGL_PRESENT_VERT,
                                   HostShaders::OPENGL_LANCZOS_FRAG);
+    adaptation_programs[2].Create(HostShaders::OPENGL_PRESENT_VERT,
+                                  HostShaders::OPENGL_FSR_EASU_FRAG);
+    adaptation_programs[3].Create(HostShaders::OPENGL_PRESENT_VERT,
+                                  HostShaders::OPENGL_FSR_RCAS_FRAG);
+    adaptation_programs[4].Create(HostShaders::OPENGL_PRESENT_VERT,
+                                  HostShaders::OPENGL_FSR_FALLBACK_FRAG);
     for (std::size_t i = 0; i < adaptation_programs.size(); ++i) {
         adaptation_modelview_matrix[i] =
             glGetUniformLocation(adaptation_programs[i].handle, "modelview_matrix");
         adaptation_i_resolution[i] =
             glGetUniformLocation(adaptation_programs[i].handle, "i_resolution");
+        adaptation_o_resolution[i] =
+            glGetUniformLocation(adaptation_programs[i].handle, "o_resolution");
     }
+    adaptation_fsr_sharpness = glGetUniformLocation(adaptation_programs[3].handle, "fsr_sharpness");
 
     ReloadShader(Settings::values.render_3d.GetValue());
 
@@ -619,10 +631,18 @@ void AdaptationTargetCache::Release() {
 }
 
 namespace {
+enum AdaptationProgram : std::size_t {
+    AdaptationProgramBicubic = 0,
+    AdaptationProgramLanczos = 1,
+    AdaptationProgramFsrEasu = 2,
+    AdaptationProgramFsrRcas = 3,
+    AdaptationProgramFsrFallback = 4,
+};
+
 VideoCore::WindowAdaptationCapabilities GetOpenGLCapabilities() {
     return {
         .shader_pass = true,
-        .fsr1 = false,
+        .fsr1 = true,
     };
 }
 
@@ -665,39 +685,47 @@ std::array<ScreenRectVertex, 4> BuildScreenRectVertices(float x, float y, float 
 }
 } // Anonymous namespace
 
-void RendererOpenGL::RenderAdaptationPass(AdaptationTarget& target, const ScreenInfo& screen_info,
-                                          float w, float h, Layout::DisplayOrientation orientation,
-                                          Settings::WindowAdaptationFilter filter) {
+void RendererOpenGL::RenderAdaptationDraw(AdaptationTarget& target, GLuint source_texture,
+                                          const Common::Rectangle<float>& texcoords,
+                                          u32 source_width, u32 source_height, float w, float h,
+                                          Layout::DisplayOrientation orientation,
+                                          std::size_t program_index, GLuint sampler,
+                                          float sharpness) {
     const u32 target_width = std::max(1u, static_cast<u32>(std::lround(w)));
     const u32 target_height = std::max(1u, static_cast<u32>(std::lround(h)));
+    source_width = std::max(source_width, 1u);
+    source_height = std::max(source_height, 1u);
 
-    const std::size_t program_index = filter == Settings::WindowAdaptationFilter::Lanczos ? 1 : 0;
-    const auto vertices = BuildScreenRectVertices(0.0f, 0.0f, static_cast<float>(target_width),
-                                                  static_cast<float>(target_height), orientation,
-                                                  screen_info.display_texcoords);
+    const auto vertices =
+        BuildScreenRectVertices(0.0f, 0.0f, static_cast<float>(target_width),
+                                static_cast<float>(target_height), orientation, texcoords);
 
     const GLuint previous_framebuffer = state.draw.draw_framebuffer;
     const bool blend_was_enabled = state.blend.enabled;
     state.draw.draw_framebuffer = target.framebuffer.handle;
     state.draw.shader_program = adaptation_programs[program_index].handle;
     state.blend.enabled = false;
-    state.texture_units[0].texture_2d = screen_info.display_texture;
-    state.texture_units[0].sampler = 0;
+    state.texture_units[0].texture_2d = source_texture;
+    state.texture_units[0].sampler = sampler;
     state.Apply();
 
     glViewport(0, 0, target_width, target_height);
-    // The intermediate keeps the source orientation; the final composition applies
-    // `layout_flipped` exactly once.
+    // The intermediate keeps the source orientation, which is the same
+    // convention used by the conventional Bicubic/Lanczos passes.
     const auto ortho = MakeOrthographicMatrix(static_cast<float>(target_width),
                                               static_cast<float>(target_height), false);
     glUniformMatrix3x2fv(adaptation_modelview_matrix[program_index], 1, GL_FALSE, ortho.data());
-
-    const u32 scale_factor = GetResolutionScaleFactor();
-    const u32 source_width = std::max(1u, screen_info.texture.width * scale_factor);
-    const u32 source_height = std::max(1u, screen_info.texture.height * scale_factor);
     glUniform4f(adaptation_i_resolution[program_index], static_cast<float>(source_width),
                 static_cast<float>(source_height), 1.0f / static_cast<float>(source_width),
                 1.0f / static_cast<float>(source_height));
+    glUniform4f(adaptation_o_resolution[program_index], static_cast<float>(target_width),
+                static_cast<float>(target_height), 1.0f / static_cast<float>(target_width),
+                1.0f / static_cast<float>(target_height));
+    // Only the RCAS program declares this uniform; other programs are skipped so
+    // the location index cannot alias one of their uniforms.
+    if (program_index == AdaptationProgramFsrRcas) {
+        glUniform1f(adaptation_fsr_sharpness, sharpness);
+    }
 
     glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(vertices), vertices.data());
     glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
@@ -707,6 +735,47 @@ void RendererOpenGL::RenderAdaptationPass(AdaptationTarget& target, const Screen
     state.draw.draw_framebuffer = previous_framebuffer;
     state.blend.enabled = blend_was_enabled;
     state.Apply();
+}
+
+void RendererOpenGL::RenderAdaptationPass(AdaptationTarget& target, const ScreenInfo& screen_info,
+                                          float w, float h, Layout::DisplayOrientation orientation,
+                                          Settings::WindowAdaptationFilter filter) {
+    const std::size_t program_index = filter == Settings::WindowAdaptationFilter::Lanczos
+                                          ? AdaptationProgramLanczos
+                                          : AdaptationProgramBicubic;
+    const u32 scale_factor = GetResolutionScaleFactor();
+    const u32 source_width = std::max(1u, screen_info.texture.width * scale_factor);
+    const u32 source_height = std::max(1u, screen_info.texture.height * scale_factor);
+    const GLuint sampler =
+        samplers[static_cast<std::size_t>(VideoCore::WindowAdaptationSampler::Nearest)].handle;
+    RenderAdaptationDraw(target, screen_info.display_texture, screen_info.display_texcoords,
+                         source_width, source_height, w, h, orientation, program_index, sampler,
+                         0.0f);
+}
+
+GLuint RendererOpenGL::RenderFsrScreen(const ScreenInfo& screen_info, float w, float h,
+                                       Layout::DisplayOrientation orientation,
+                                       AdaptationTarget& easu_target,
+                                       AdaptationTarget& rcas_target) {
+    const u32 scale_factor = GetResolutionScaleFactor();
+    const u32 source_width = std::max(1u, screen_info.texture.width * scale_factor);
+    const u32 source_height = std::max(1u, screen_info.texture.height * scale_factor);
+    const GLuint linear =
+        samplers[static_cast<std::size_t>(VideoCore::WindowAdaptationSampler::Linear)].handle;
+    const GLuint nearest =
+        samplers[static_cast<std::size_t>(VideoCore::WindowAdaptationSampler::Nearest)].handle;
+    const float sharpness = static_cast<float>(Settings::values.fsr_sharpness.GetValue()) / 100.0f;
+
+    // EASU upscales the screen to the intermediate size; RCAS then sharpens the
+    // result in place size-wise and produces the texture sampled by composition.
+    RenderAdaptationDraw(easu_target, screen_info.display_texture, screen_info.display_texcoords,
+                         source_width, source_height, w, h, orientation, AdaptationProgramFsrEasu,
+                         linear, sharpness);
+    RenderAdaptationDraw(rcas_target, easu_target.texture.handle,
+                         Common::Rectangle<float>(0.0f, 0.0f, 1.0f, 1.0f), easu_target.width,
+                         easu_target.height, w, h, orientation, AdaptationProgramFsrRcas, nearest,
+                         sharpness);
+    return rcas_target.texture.handle;
 }
 
 void RendererOpenGL::RestoreWindowState() {
@@ -756,8 +825,37 @@ bool RendererOpenGL::TryDrawAdaptedScreen(const ScreenInfo& screen_info, float x
     }
 
     const auto resolved = VideoCore::ResolveWindowAdaptationFilter(requested, capabilities);
-    auto& target = adaptation_targets[0].Get(std::max(1u, static_cast<u32>(std::lround(w))),
-                                             std::max(1u, static_cast<u32>(std::lround(h))));
+    const u32 target_width = std::max(1u, static_cast<u32>(std::lround(w)));
+    const u32 target_height = std::max(1u, static_cast<u32>(std::lround(h)));
+
+    if (resolved == Settings::WindowAdaptationFilter::Fsr1) {
+        const u32 scale_factor = GetResolutionScaleFactor();
+        const u32 source_width = std::max(1u, screen_info.texture.width * scale_factor);
+        const u32 source_height = std::max(1u, screen_info.texture.height * scale_factor);
+        if (VideoCore::IsWindowAdaptationFsrApplicable(source_width, source_height, target_width,
+                                                       target_height)) {
+            auto& easu_target = adaptation_targets[0].Get(target_width, target_height);
+            auto& rcas_target = adaptation_targets[2].Get(target_width, target_height);
+            const GLuint texture =
+                RenderFsrScreen(screen_info, w, h, orientation, easu_target, rcas_target);
+            RestoreWindowState();
+            DrawAdaptedTexture(texture, x, y, w, h);
+            return true;
+        }
+
+        // Downscale, 1:1 and beyond 4x use the bilinear fallback pass.
+        auto& target = adaptation_targets[0].Get(target_width, target_height);
+        const GLuint linear =
+            samplers[static_cast<std::size_t>(VideoCore::WindowAdaptationSampler::Linear)].handle;
+        RenderAdaptationDraw(target, screen_info.display_texture, screen_info.display_texcoords,
+                             source_width, source_height, w, h, orientation,
+                             AdaptationProgramFsrFallback, linear, 0.0f);
+        RestoreWindowState();
+        DrawAdaptedTexture(target.texture.handle, x, y, w, h);
+        return true;
+    }
+
+    auto& target = adaptation_targets[0].Get(target_width, target_height);
     RenderAdaptationPass(target, screen_info, w, h, orientation, resolved);
 
     RestoreWindowState();
@@ -781,6 +879,62 @@ bool RendererOpenGL::TryDrawAdaptedScreenStereo(const ScreenInfo& screen_info_l,
     const auto resolved = VideoCore::ResolveWindowAdaptationFilter(requested, capabilities);
     const u32 target_width = std::max(1u, static_cast<u32>(std::lround(w)));
     const u32 target_height = std::max(1u, static_cast<u32>(std::lround(h)));
+
+    if (resolved == Settings::WindowAdaptationFilter::Fsr1) {
+        const auto render_eye = [&](const ScreenInfo& info, std::size_t easu_index,
+                                    std::size_t rcas_index) {
+            const u32 scale_factor = GetResolutionScaleFactor();
+            const u32 source_width = std::max(1u, info.texture.width * scale_factor);
+            const u32 source_height = std::max(1u, info.texture.height * scale_factor);
+            if (VideoCore::IsWindowAdaptationFsrApplicable(source_width, source_height,
+                                                           target_width, target_height)) {
+                auto& easu_target = adaptation_targets[easu_index].Get(target_width, target_height);
+                auto& rcas_target = adaptation_targets[rcas_index].Get(target_width, target_height);
+                return RenderFsrScreen(info, w, h, orientation, easu_target, rcas_target);
+            }
+
+            // Per-eye fallback when the eye cannot be upscaled by FSR 1.
+            auto& target = adaptation_targets[easu_index].Get(target_width, target_height);
+            const GLuint linear =
+                samplers[static_cast<std::size_t>(VideoCore::WindowAdaptationSampler::Linear)]
+                    .handle;
+            RenderAdaptationDraw(target, info.display_texture, info.display_texcoords, source_width,
+                                 source_height, w, h, orientation, AdaptationProgramFsrFallback,
+                                 linear, 0.0f);
+            return target.texture.handle;
+        };
+
+        const GLuint texture_l = render_eye(screen_info_l, 0, 2);
+        const GLuint texture_r = render_eye(screen_info_r, 1, 3);
+
+        RestoreWindowState();
+        const std::array<ScreenRectVertex, 4> vertices{{
+            ScreenRectVertex(x, y, 0.0f, 0.0f),
+            ScreenRectVertex(x + w, y, 1.0f, 0.0f),
+            ScreenRectVertex(x, y + h, 0.0f, 1.0f),
+            ScreenRectVertex(x + w, y + h, 1.0f, 1.0f),
+        }};
+        const GLuint sampler =
+            samplers[static_cast<std::size_t>(VideoCore::WindowAdaptationSampler::Nearest)].handle;
+        glUniform4f(uniform_i_resolution, w, h, 1.0f / w, 1.0f / h);
+        glUniform4f(uniform_o_resolution, w, h, 1.0f / w, 1.0f / h);
+        state.texture_units[0].texture_2d = texture_l;
+        state.texture_units[1].texture_2d = texture_r;
+        state.texture_units[0].sampler = sampler;
+        state.texture_units[1].sampler = sampler;
+        state.Apply();
+
+        glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(vertices), vertices.data());
+        glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+
+        state.texture_units[0].texture_2d = 0;
+        state.texture_units[1].texture_2d = 0;
+        state.texture_units[0].sampler = 0;
+        state.texture_units[1].sampler = 0;
+        state.Apply();
+        return true;
+    }
+
     auto& target_l = adaptation_targets[0].Get(target_width, target_height);
     auto& target_r = adaptation_targets[1].Get(target_width, target_height);
     RenderAdaptationPass(target_l, screen_info_l, w, h, orientation, resolved);
