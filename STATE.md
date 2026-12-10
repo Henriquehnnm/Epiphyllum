@@ -8,8 +8,7 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 - Fase: F1 — Modelo de configuração e opções de filtro (reaberta para correção)
 - Ação: F1.R — Corrigir validação, migração e integração per-game (ativa)
-- Microação: F1.R.M3 — Corrigir a UI global/per-game e restaurar o controle
-  legado (em execução)
+- Microação: F1.R.M4 — Implementar a migração no Android/JNI (em execução)
 - Branch: `master`
 - Upstream: `origin/master`
 - Situação: a revisão encontrou bloqueadores na F1; o desenvolvedor autorizou a
@@ -17,7 +16,7 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 ## Progresso
 
-- Última microação concluída: F1.R.M2
+- Última microação concluída: F1.R.M3
 - Última ação concluída: F1.A4 — Integrar defaults e compatibilidade Android/libretro
 - Última fase concluída e enviada: F0 — Governança, baseline e identidade
   documental
@@ -475,7 +474,8 @@ Após a confirmação do desenvolvedor:
 | Microação | Resultado | Commit |
 |---|---|---|
 | F1.R.M1 | Helper de migração recuperado e resolução compartilhada testada | `18d9dbb1a` |
-| F1.R.M2 | Migração Qt por presença, validade e escopo | pendente no registro |
+| F1.R.M2 | Migração Qt por presença, validade e escopo | `c688fac54` |
+| F1.R.M3 | UI per-game corrigida e controle legado restaurado | pendente no registro |
 
 ### Validação da F1.R.M1
 
@@ -497,3 +497,19 @@ Após a confirmação do desenvolvedor:
   `QSpinBox` em `configuration_shared` e pela ausência de overload per-game;
   essa falha é corrigida na microação seguinte (F1.R.M3), não pela migração.
 - `git diff --check` sem erros.
+
+
+### Validação da F1.R.M3
+
+- A nitidez FSR agora usa um combo explícito de escopo (global ou
+  customizado) e um spinbox, removendo a semântica de igualdade numérica com o
+  global e o helper `SetColoredSpinBox`.
+- O checkbox legado `toggle_linear_filter` foi restaurado e volta a controlar
+  `filter_mode` até a F2 assumir o pipeline.
+- O combo de adaptação de janela continua usando `SetColoredComboBox` e a
+  configuração global/per-game existente.
+- Build completo do alvo `citra_qt` concluído com sucesso; `git diff --check`
+  sem erros.
+- A inspeção visual interativa da aba Enhancements não foi executada neste
+  ambiente; o fluxo foi validado por compilação, revisão do `.ui` e análise dos
+  caminhos de leitura/escrita.

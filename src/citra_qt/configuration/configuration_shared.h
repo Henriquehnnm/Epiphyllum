@@ -68,22 +68,6 @@ void ApplyPerGameSetting(Settings::SwitchableSetting<Type, ranged>* setting,
     return ApplyPerGameSetting(setting, combobox, transform);
 }
 
-/// ApplyPerGameSetting for QSpinBox
-template <typename Type, bool ranged>
-void ApplyPerGameSetting(Settings::SwitchableSetting<Type, ranged>* setting,
-                         const QSpinBox* spinbox, int global_value) {
-    if (Settings::IsConfiguringGlobal() && setting->UsingGlobal()) {
-        setting->SetValue(static_cast<Type>(spinbox->value()));
-    } else if (!Settings::IsConfiguringGlobal()) {
-        if (spinbox->value() == global_value) {
-            setting->SetGlobal(true);
-        } else {
-            setting->SetGlobal(false);
-            setting->SetValue(static_cast<Type>(spinbox->value()));
-        }
-    }
-}
-
 /// Sets a Qt UI element given a Settings::Setting
 void SetPerGameSetting(QCheckBox* checkbox, const Settings::SwitchableSetting<bool>* setting);
 
@@ -124,9 +108,6 @@ void SetColoredTristate(QCheckBox* checkbox, bool global, bool state, bool globa
 /// Sets up coloring of a QWidget `target` based on the state of a QComboBox, and calls
 /// InsertGlobalItem
 void SetColoredComboBox(QComboBox* combobox, QWidget* target, int global);
-
-/// Sets up coloring of a QWidget `target` based on the state of a QSpinBox
-void SetColoredSpinBox(QSpinBox* spinbox, QWidget* target, int global_value);
 
 /// Adds the "Use Global Configuration" selection and separator to the beginning of a QComboBox
 void InsertGlobalItem(QComboBox* combobox, int global_index);

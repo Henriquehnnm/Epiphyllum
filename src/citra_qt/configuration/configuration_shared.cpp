@@ -87,16 +87,6 @@ void ConfigurationShared::SetColoredComboBox(QComboBox* combobox, QWidget* targe
                      [target](int index) { SetHighlight(target, index != 0); });
 }
 
-void ConfigurationShared::SetColoredSpinBox(QSpinBox* spinbox, QWidget* target, int global_value) {
-    // Store the global value in a property so we can check against it
-    spinbox->setProperty("global_value", global_value);
-    QObject::connect(spinbox, qOverload<int>(&QSpinBox::valueChanged), target,
-                     [target, spinbox](int value) {
-                         int global_val = spinbox->property("global_value").toInt();
-                         SetHighlight(target, value != global_val);
-                     });
-}
-
 void ConfigurationShared::InsertGlobalItem(QComboBox* combobox, int global_index) {
     const QString use_global_text =
         ConfigurePerGame::tr("Use global configuration (%1)").arg(combobox->itemText(global_index));

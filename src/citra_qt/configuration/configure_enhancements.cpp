@@ -16,6 +16,8 @@ ConfigureEnhancements::ConfigureEnhancements(QWidget* parent)
     : QWidget(parent), ui(std::make_unique<Ui::ConfigureEnhancements>()) {
     ui->setupUi(this);
 
+    ui->fsr_sharpness_mode_combobox->setVisible(!Settings::IsConfiguringGlobal());
+
     SetupPerGameUI();
     SetConfiguration();
 
@@ -62,8 +64,17 @@ void ConfigureEnhancements::SetConfiguration() {
                                                &Settings::values.antialiasing);
         ConfigurationShared::SetPerGameSetting(ui->window_adaptation_filter_combobox,
                                                &Settings::values.window_adaptation_filter);
-        ConfigurationShared::SetPerGameSetting(ui->fsr_sharpness_spinbox,
-                                               &Settings::values.fsr_sharpness);
+        if (Settings::values.fsr_sharpness.UsingGlobal()) {
+            ui->fsr_sharpness_mode_combobox->setCurrentIndex(0);
+            ui->fsr_sharpness_spinbox->setEnabled(false);
+            ui->fsr_sharpness_spinbox->setValue(Settings::values.fsr_sharpness.GetValue(true));
+        } else {
+            ui->fsr_sharpness_mode_combobox->setCurrentIndex(1);
+            ui->fsr_sharpness_spinbox->setEnabled(true);
+            ui->fsr_sharpness_spinbox->setValue(Settings::values.fsr_sharpness.GetValue());
+        }
+        ConfigurationShared::SetHighlight(ui->widget_fsr_sharpness,
+                                          !Settings::values.fsr_sharpness.UsingGlobal());
         ConfigurationShared::SetPerGameSetting(ui->texture_filter_combobox,
                                                &Settings::values.texture_filter);
         ConfigurationShared::SetHighlight(ui->widget_texture_filter,
@@ -87,6 +98,7 @@ void ConfigureEnhancements::SetConfiguration() {
     ui->mono_rendering_eye->setCurrentIndex(
         static_cast<int>(Settings::values.mono_render_option.GetValue()));
     updateShaders(Settings::values.render_3d.GetValue());
+    ui->toggle_linear_filter->setChecked(Settings::values.filter_mode.GetValue());
     ui->use_integer_scaling->setChecked(Settings::values.use_integer_scaling.GetValue());
     ui->toggle_dump_textures->setChecked(Settings::values.dump_textures.GetValue());
     ui->toggle_custom_textures->setChecked(Settings::values.custom_textures.GetValue());
@@ -152,11 +164,20 @@ void ConfigureEnhancements::ApplyConfiguration() {
     }
     Settings::values.disable_right_eye_render = ui->disable_right_eye_render->isChecked();
 
+    ConfigurationShared::ApplyPerGameSetting(&Settings::values.filter_mode,
+                                             ui->toggle_linear_filter, linear_filter);
     ConfigurationShared::ApplyPerGameSetting(&Settings::values.window_adaptation_filter,
                                              ui->window_adaptation_filter_combobox);
-    ConfigurationShared::ApplyPerGameSetting(&Settings::values.fsr_sharpness,
-                                             ui->fsr_sharpness_spinbox,
-                                             Settings::values.fsr_sharpness.GetDefault());
+    if (Settings::IsConfiguringGlobal()) {
+        Settings::values.fsr_sharpness.SetValue(
+            static_cast<u32>(ui->fsr_sharpness_spinbox->value()));
+    } else if (ui->fsr_sharpness_mode_combobox->currentIndex() == 0) {
+        Settings::values.fsr_sharpness.SetGlobal(true);
+    } else {
+        Settings::values.fsr_sharpness.SetGlobal(false);
+        Settings::values.fsr_sharpness.SetValue(
+            static_cast<u32>(ui->fsr_sharpness_spinbox->value()));
+    }
     ConfigurationShared::ApplyPerGameSetting(&Settings::values.use_integer_scaling,
                                              ui->use_integer_scaling, use_integer_scaling);
     ConfigurationShared::ApplyPerGameSetting(&Settings::values.texture_filter,
@@ -183,6 +204,7 @@ void ConfigureEnhancements::SetupPerGameUI() {
             Settings::values.window_adaptation_filter.UsingGlobal());
         ui->widget_fsr_sharpness->setEnabled(Settings::values.fsr_sharpness.UsingGlobal());
         ui->widget_texture_filter->setEnabled(Settings::values.texture_filter.UsingGlobal());
+        ui->toggle_linear_filter->setEnabled(Settings::values.filter_mode.UsingGlobal());
         ui->use_integer_scaling->setEnabled(Settings::values.use_integer_scaling.UsingGlobal());
         ui->toggle_dump_textures->setEnabled(Settings::values.dump_textures.UsingGlobal());
         ui->toggle_custom_textures->setEnabled(Settings::values.custom_textures.UsingGlobal());
@@ -200,12 +222,17 @@ void ConfigureEnhancements::SetupPerGameUI() {
 
     ui->widget_shader->setVisible(false);
 
+    connect(ui->fsr_sharpness_mode_combobox, qOverload<int>(&QComboBox::activated), this,
+            [this](int index) {
+                ui->fsr_sharpness_spinbox->setEnabled(index == 1);
+                ConfigurationShared::SetHighlight(ui->widget_fsr_sharpness, index == 1);
+            });
+
     ConfigurationShared::SetColoredComboBox(
         ui->window_adaptation_filter_combobox, ui->widget_window_adaptation_filter,
         static_cast<int>(Settings::values.window_adaptation_filter.GetValue(true)));
-    ConfigurationShared::SetColoredSpinBox(
-        ui->fsr_sharpness_spinbox, ui->widget_fsr_sharpness,
-        static_cast<int>(Settings::values.fsr_sharpness.GetValue(true)));
+    ConfigurationShared::SetColoredTristate(ui->toggle_linear_filter, Settings::values.filter_mode,
+                                            linear_filter);
     ConfigurationShared::SetColoredTristate(
         ui->use_integer_scaling, Settings::values.use_integer_scaling, use_integer_scaling);
     ConfigurationShared::SetColoredTristate(ui->toggle_dump_textures,
