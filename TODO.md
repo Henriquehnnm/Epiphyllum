@@ -180,7 +180,7 @@ aplicáveis.
 screenshots e video dumping usem exatamente a composição filtrada exibida,
 sem reaplicar o filtro no transporte final.
 
-- [ ] **F4.A0 — Adicionar ambient blur nas áreas vazias**
+- [x] **F4.A0 — Adicionar ambient blur nas áreas vazias**
   - Usar somente a tela superior como fonte, sem contribuição da tela
     inferior, preservando o comportamento atual quando desativado.
   - Aplicar crop em modo Cover com pequeno overscan, mapeando corretamente

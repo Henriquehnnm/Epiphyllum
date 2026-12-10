@@ -7,21 +7,21 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F4 — Apresentação, captura e dumping
-- Ação: F4.A0 — Adicionar ambient blur nas áreas vazias
+- Ação: F4.A0 — Adicionar ambient blur nas áreas vazias (concluída localmente)
 - Microação: F4.A0.M6 — Integrar o backend Vulkan experimental do ambient blur
   (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: F3 concluída e enviada; F4 iniciada pelo desenvolvedor com a ação
-  F4.A0
+- Situação: F4.A0 concluída nos backends OpenGL e Vulkan; próxima ação F4.A1
+  aguarda confirmação do desenvolvedor
 
 ## Progresso
 
 - Última microação concluída: F4.A0.M6
-- Última ação concluída: F3.R — Corrigir a orientação dos passes de adaptação
+- Última ação concluída: F4.A0 — Adicionar ambient blur nas áreas vazias
 - Última fase concluída e enviada: F2 — Abstração de filtros e pipeline de
   composição
-- Ação ativa: F4.A0 — Adicionar ambient blur nas áreas vazias
+- Ação ativa: nenhuma
 
 ## Estado técnico
 
@@ -1182,3 +1182,13 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
   aprovadas, 5 puladas e 0 falhas.
 - Limitação: sem GPU/display e validation layers no ambiente, a validação
   visual e a validação de sincronização Vulkan dependem do desenvolvedor.
+
+## Conclusão da ação F4.A0
+
+- Ação concluída localmente e marcada no `TODO.md`.
+- A pipeline do ambient blur está integrada em OpenGL e Vulkan, com default
+  desativado preservando o comportamento anterior.
+- A integração de screenshots e video dumping precisa de confirmação visual:
+  o fundo já é desenhado antes das telas, portanto a composição capturada
+  deve incluir o mesmo ambiente exibido.
+- Nenhum push foi feito; o push continua reservado ao fechamento da fase.
