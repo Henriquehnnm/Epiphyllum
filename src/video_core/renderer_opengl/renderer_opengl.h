@@ -11,6 +11,7 @@
 #include "video_core/renderer_opengl/gl_rasterizer.h"
 #include "video_core/renderer_opengl/gl_resource_manager.h"
 #include "video_core/renderer_opengl/gl_state.h"
+#include "video_core/window_adaptation_filter.h"
 
 namespace Layout {
 struct FramebufferLayout;
@@ -84,6 +85,18 @@ public:
     void CleanupVideoDumping() override;
 
 private:
+    /**
+     * Reports the adaptation filters this device can execute. When the
+     * adaptation shaders failed to link, every shader filter resolves to
+     * Bilinear instead of drawing with a broken program.
+     */
+    VideoCore::WindowAdaptationCapabilities GetWindowAdaptationCapabilities() const {
+        return {
+            .shader_pass = shader_pass_supported,
+            .fsr1 = shader_pass_supported,
+        };
+    }
+
     void InitOpenGLObjects();
     void ReloadShader(Settings::StereoRenderOption render_3d);
     void PrepareRendertarget();
@@ -162,6 +175,9 @@ private:
     std::array<GLuint, 5> adaptation_i_resolution{};
     std::array<GLuint, 5> adaptation_o_resolution{};
     GLuint adaptation_fsr_sharpness{};
+
+    // Whether the window adaptation shader programs linked on this device.
+    bool shader_pass_supported = true;
 
     // Window state captured at the start of DrawScreens, restored after adaptation passes.
     u32 layout_width = 0;

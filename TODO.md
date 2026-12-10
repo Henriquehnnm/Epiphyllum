@@ -154,7 +154,7 @@ aplicáveis.
   - Aplicar barreiras, layouts e lifetime corretos aos recursos.
   - Reutilizar destinos intermediários sem alocação por frame.
 
-- [ ] **F3.A4 — Garantir fallback e compatibilidade GLES**
+- [x] **F3.A4 — Garantir fallback e compatibilidade GLES**
   - Definir o caminho FP32/GLES suportado e as condições de fallback.
   - Evitar falha de shader ou formato em dispositivos incompatíveis.
   - Manter Bilinear quando FSR não puder ser aplicado.

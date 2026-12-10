@@ -7,18 +7,19 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F3 — Integração AMD FSR 1
-- Ação: F3.A3 — Implementar EASU e RCAS no backend Vulkan (concluída)
-- Microação: F3.A3.M2 — Validar build, testes e SPIR-V da integração Vulkan
+- Ação: F3.A4 — Garantir fallback e compatibilidade GLES (concluída)
+- Microação: F3.A4.M2 — Documentar caminho FP32/GLES e concluir a ação
   (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: F3.A1, F3.A2 e F3.A3 concluídas; EASU/RCAS implementados em
-  OpenGL e Vulkan; documentação do pipeline ainda descreve Fsr1 como pendente
+- Situação: F3.A1 a F3.A4 concluídas; EASU/RCAS implementados em OpenGL e
+  Vulkan, com capacidade dinâmica de shader e documentação do pipeline
+  completa
 
 ## Progresso
 
-- Última microação concluída: F3.A3.M2
-- Última ação concluída: F3.A3 — Implementar EASU e RCAS no backend Vulkan
+- Última microação concluída: F3.A4.M2
+- Última ação concluída: F3.A4 — Garantir fallback e compatibilidade GLES
 - Última fase concluída e enviada: F2 — Abstração de filtros e pipeline de
   composição
 - Ação ativa: nenhuma
@@ -451,8 +452,9 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
 
 ## Próximo passo
 
-1. Atualizar a documentação do pipeline para EASU/RCAS implementados (F3.A4).
-2. Prosseguir automaticamente por F3.A5 e F3.A6.
+1. F3.A5: validar `fsr_sharpness` e a integração de configuração em Qt,
+   Android/JNI e libretro (limites, default e persistência).
+2. Prosseguir automaticamente para F3.A6 e o fechamento da fase F3.
 
 ## Fechamento da fase F2
 
@@ -863,3 +865,40 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
 
 - Build completo e `ctest` (86 entradas, 81 aprovadas, 5 puladas, 0 falhas).
 - `glslang -V` gerou SPIR-V para os três shaders Vulkan sem erros.
+
+## Histórico da ação F3.A4
+
+| Microação | Resultado | Commit |
+|---|---|---|
+| F3.A4.M1 | Capacidade dinâmica e fallback Bilinear no OpenGL | deste registro |
+| F3.A4.M2 | Caminho FP32/GLES documentado e conclusão da ação | deste registro |
+
+### Validação da F3.A4.M1
+
+- O OpenGL passa a verificar o status de link dos cinco programas de
+  adaptação em `InitOpenGLObjects`; `shader_pass_supported` é membro da
+  classe e alimenta `GetWindowAdaptationCapabilities()`, agora também membro.
+- A antiga função livre `GetOpenGLCapabilities()`, que reportava suporte
+  estático e quebraria por acesso a membro privado, foi removida; todos os
+  pontos de chamada usam o novo helper.
+- Sem link dos shaders, todo filtro de passe resolve para Bilinear em vez de
+  desenhar com programa quebrado; o erro é registrado em log.
+- Build completo e suíte de testes aprovados após a alteração (86 entradas,
+  81 aprovadas, 5 puladas, 0 falhas).
+
+### Validação da F3.A4.M2
+
+- `docs/presentation_pipeline.md` ganha a seção 3.2.2: caminho FP32
+  (`FSR_EASU_F`/`FSR_RCAS_F`), nitidez, condições de fallback, tabela de
+  shaders por backend, caches de destino e comportamento GLES.
+- A nota "resolvem temporariamente para Bilinear" foi removida da seção 3.2;
+  o texto agora reflete os passes implementados.
+- O caminho FP32 exige `highp float` e `textureGather`, built-in do GLSL ES
+  3.20; dispositivos sem GLES 3.2 caem no fallback pela própria falha de link.
+- `cmake --build /home/henrique/epiphyllum-build --target tests -j3` confirma
+  build atual (`ninja: no work to do`).
+- `bin/Release/tests "[window_adaptation]"`: 9 casos e 138 asserções
+  aprovadas.
+- `git diff --check` sem erros.
+- O build Android/JNI não foi executado por ausência de NDK/SDK; a
+  compatibilidade GLES foi validada estaticamente e via glslang (GLES 320).

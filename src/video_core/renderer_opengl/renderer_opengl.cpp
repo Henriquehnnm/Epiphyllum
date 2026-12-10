@@ -379,6 +379,25 @@ void RendererOpenGL::InitOpenGLObjects() {
                                   HostShaders::OPENGL_FSR_RCAS_FRAG);
     adaptation_programs[4].Create(HostShaders::OPENGL_PRESENT_VERT,
                                   HostShaders::OPENGL_FSR_FALLBACK_FRAG);
+    // A device without FP32 shader support cannot run the FSR 1 passes. Keep the
+    // capability flag false so every shader filter resolves to Bilinear instead
+    // of drawing with a broken program.
+    shader_pass_supported = true;
+    for (const auto& program : adaptation_programs) {
+        if (program.handle == 0) {
+            shader_pass_supported = false;
+            continue;
+        }
+        GLint link_status = GL_FALSE;
+        glGetProgramiv(program.handle, GL_LINK_STATUS, &link_status);
+        if (link_status != GL_TRUE) {
+            shader_pass_supported = false;
+        }
+    }
+    if (!shader_pass_supported) {
+        LOG_ERROR(Render_OpenGL,
+                  "Window adaptation shaders failed to link; shader filters fall back to Bilinear");
+    }
     for (std::size_t i = 0; i < adaptation_programs.size(); ++i) {
         adaptation_modelview_matrix[i] =
             glGetUniformLocation(adaptation_programs[i].handle, "modelview_matrix");
@@ -639,13 +658,6 @@ enum AdaptationProgram : std::size_t {
     AdaptationProgramFsrFallback = 4,
 };
 
-VideoCore::WindowAdaptationCapabilities GetOpenGLCapabilities() {
-    return {
-        .shader_pass = true,
-        .fsr1 = true,
-    };
-}
-
 std::array<ScreenRectVertex, 4> BuildScreenRectVertices(float x, float y, float w, float h,
                                                         Layout::DisplayOrientation orientation,
                                                         const Common::Rectangle<float>& texcoords) {
@@ -815,7 +827,7 @@ void RendererOpenGL::DrawAdaptedTexture(GLuint texture, float x, float y, float 
 
 bool RendererOpenGL::TryDrawAdaptedScreen(const ScreenInfo& screen_info, float x, float y, float w,
                                           float h, Layout::DisplayOrientation orientation) {
-    const auto capabilities = GetOpenGLCapabilities();
+    const auto capabilities = GetWindowAdaptationCapabilities();
     const auto requested = Settings::values.window_adaptation_filter.GetValue();
     if (!VideoCore::UsesWindowAdaptationShaderPass(requested, capabilities)) {
         return false;
@@ -867,7 +879,7 @@ bool RendererOpenGL::TryDrawAdaptedScreenStereo(const ScreenInfo& screen_info_l,
                                                 const ScreenInfo& screen_info_r, float x, float y,
                                                 float w, float h,
                                                 Layout::DisplayOrientation orientation) {
-    const auto capabilities = GetOpenGLCapabilities();
+    const auto capabilities = GetWindowAdaptationCapabilities();
     const auto requested = Settings::values.window_adaptation_filter.GetValue();
     if (!VideoCore::UsesWindowAdaptationShaderPass(requested, capabilities)) {
         return false;
@@ -987,7 +999,7 @@ void RendererOpenGL::DrawSingleScreen(const ScreenInfo& screen_info, float x, fl
 
     const u32 scale_factor = GetResolutionScaleFactor();
     const auto adaptation_sampler = VideoCore::GetWindowAdaptationSampler(
-        Settings::values.window_adaptation_filter.GetValue(), GetOpenGLCapabilities());
+        Settings::values.window_adaptation_filter.GetValue(), GetWindowAdaptationCapabilities());
     const GLuint sampler = samplers[static_cast<std::size_t>(adaptation_sampler)].handle;
     glUniform4f(uniform_i_resolution, static_cast<float>(screen_info.texture.width * scale_factor),
                 static_cast<float>(screen_info.texture.height * scale_factor),
@@ -1027,7 +1039,7 @@ void RendererOpenGL::DrawSingleScreenStereo(const ScreenInfo& screen_info_l,
 
     const u32 scale_factor = GetResolutionScaleFactor();
     const auto adaptation_sampler = VideoCore::GetWindowAdaptationSampler(
-        Settings::values.window_adaptation_filter.GetValue(), GetOpenGLCapabilities());
+        Settings::values.window_adaptation_filter.GetValue(), GetWindowAdaptationCapabilities());
     const GLuint sampler = samplers[static_cast<std::size_t>(adaptation_sampler)].handle;
     glUniform4f(uniform_i_resolution,
                 static_cast<float>(screen_info_l.texture.width * scale_factor),

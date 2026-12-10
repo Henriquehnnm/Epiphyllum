@@ -78,10 +78,9 @@ Não é um filtro da imagem final da janela.
 A seleção é feita por `Settings::values.window_adaptation_filter`, com as
 opções Nearest, Bilinear, Bicubic, Lanczos e Fsr1. Bilinear é o default.
 
-O filtro é aplicado durante o desenho de cada tela ou olho no layout. Na F2,
-Nearest e Bilinear são amostrados diretamente na composição; Bicubic, Lanczos e
-Fsr1 resolvem temporariamente para Bilinear até suas integrações de passe serem
-concluídas.
+O filtro é aplicado durante o desenho de cada tela ou olho no layout. Nearest e
+Bilinear são amostrados diretamente na composição; Bicubic, Lanczos e Fsr1 usam
+um passe intermediário por tela/olho em OpenGL e Vulkan.
 
 A chave booleana `filter_mode` permanece apenas como fonte de migração para
 usuários existentes. Ela não controla mais o pipeline: `true` migra para
@@ -122,6 +121,67 @@ A implementação de referência dos pesos e do clamp fica em
 `src/video_core/window_adaptation_kernel.h`, com testes CPU em
 `src/tests/video_core/window_adaptation.cpp`. OpenGL e Vulkan executam os
 shaders em um passe intermediário antes da composição final.
+
+#### 3.2.2 FSR 1 (EASU + RCAS)
+
+`Fsr1` aplica o AMD FidelityFX Super Resolution 1 espacial em dois passes de
+fragmento sobre alvos RGBA8 intermediários:
+
+1. **EASU** amplia a tela ou olho para a dimensão do destino no layout. O
+   shader deriva o tamanho da origem com `textureSize` e recebe a dimensão de
+   saída em `o_resolution`.
+2. **RCAS** executa o sharpening de contraste no resultado do EASU, no mesmo
+   tamanho, e produz a textura amostrada pela composição final.
+
+Os cabeçalhos oficiais `ffx_a.h` e `ffx_fsr1.h` são vendorizados sem edição em
+`externals/fidelityfx-fsr1/` e concatenados aos wrappers em tempo de build
+(`src/video_core/host_shaders/CMakeLists.txt`). O caminho usado é o FP32
+(`FSR_EASU_F` e `FSR_RCAS_F`).
+
+A nitidez vem de `Settings::values.fsr_sharpness` (0–200, default 25) e é
+convertida em paradas de redução: `fsr_sharpness / 100.0`. `0` desliga a
+redução de nitidez e `200` é o máximo suportado. No OpenGL o valor é um
+`uniform float fsr_sharpness` do programa RCAS; no Vulkan ele ocupa o último
+membro do bloco de push constants (`PresentUniformData`, 116 bytes).
+
+Condições de fallback para Bilinear, definidas em
+`VideoCore::IsWindowAdaptationFsrApplicable` e cobertas por testes:
+
+- qualquer dimensão de origem ou destino igual a zero;
+- destino menor ou igual à origem em algum eixo (1:1 ou downscale);
+- destino acima de 4x a dimensão da origem em algum eixo.
+
+Quando o FSR não se aplica, OpenGL e Vulkan usam o shader fallback
+(`opengl_fsr_fallback.frag`, `vulkan_fsr_fallback.frag`) com sampler linear, e
+a composição final continua usando o sampler nearest 1:1 sobre o intermediário.
+No modo estéreo o fallback é avaliado por olho.
+
+Um dispositivo cujos shaders de adaptação não compilam ou não linkam mantém os
+filtros de passe executáveis: no OpenGL `GetWindowAdaptationCapabilities` passa
+a reportar `shader_pass = false` e todo filtro de passe resolve para Bilinear.
+
+Os shaders ficam em `src/video_core/host_shaders/window_adaptation/`:
+
+| Arquivo | Backend | Etapa |
+|---|---|---|
+| `opengl_fsr_easu.frag` | OpenGL/GLES | EASU, `i_resolution`/`o_resolution` |
+| `opengl_fsr_rcas.frag` | OpenGL/GLES | RCAS, `fsr_sharpness` |
+| `opengl_fsr_fallback.frag` | OpenGL/GLES | Bilinear quando FSR não se aplica |
+| `vulkan_fsr_easu.frag` | Vulkan | EASU, push constant `std430` de 116 bytes |
+| `vulkan_fsr_rcas.frag` | Vulkan | RCAS, mesmo push constant |
+| `vulkan_fsr_fallback.frag` | Vulkan | Bilinear quando FSR não se aplica |
+
+OpenGL cria cinco programas de adaptação (Bicubic, Lanczos, EASU, RCAS,
+fallback) e mantém quatro caches de destino: dois para os resultados EASU de
+cada tela/olho e dois para os resultados RCAS, com LRU de dois destinos por
+dimensão. Vulkan cria cinco pipelines na mesma ordem e um pool de 12 imagens
+intermediárias, suficiente para EASU e RCAS distintos por tela/olho no mesmo
+frame; o pool marca o frame e nunca reutiliza uma imagem dentro do mesmo frame.
+
+O caminho FP32 exige `highp float`, disponível em GLSL 430 e GLSL ES 3.20, e
+`textureGather` para as 12 amostras do EASU. Dispositivos sem GLES 3.2 usam o
+fallback do próprio caminho: os shaders não linkam e o filtro resolve para
+Bilinear.
 
 ### 3.3 Pós-processamento
 
