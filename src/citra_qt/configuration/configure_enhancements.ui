@@ -212,13 +212,6 @@
           </widget>
       </item>
       <item>
-       <widget class="QCheckBox" name="toggle_linear_filter">
-        <property name="text">
-         <string>Enable Linear Filtering</string>
-        </property>
-       </widget>
-      </item>
-      <item>
        <widget class="QWidget" name="widget_window_adaptation_filter" native="true">
         <layout class="QHBoxLayout" name="horizontalLayout_window_adaptation_filter">
          <property name="leftMargin">
@@ -613,7 +606,6 @@
  </widget>
  <tabstops>
   <tabstop>resolution_factor_combobox</tabstop>
-  <tabstop>toggle_linear_filter</tabstop>
   <tabstop>window_adaptation_filter_combobox</tabstop>
   <tabstop>fsr_sharpness_mode_combobox</tabstop>
   <tabstop>fsr_sharpness_spinbox</tabstop>

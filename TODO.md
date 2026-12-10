@@ -100,25 +100,27 @@ sem dupla aplicação no transporte final.
     pós-processamento.
   - Definir fallback seguro para filtros indisponíveis.
 
-- [ ] **F2.A2 — Implementar Nearest, Bilinear, Bicubic e Lanczos**
-  - Adicionar shaders host e registrar os recursos de build.
-  - Preservar Bilinear como comportamento padrão.
-  - Implementar seleção de sampler/filtro sem compilação por frame.
+- [ ] **F2.A2 — Ativar Nearest/Bilinear e retirar o controle legado**
+  - Selecionar samplers pela nova configuração em OpenGL e Vulkan.
+  - Resolver Bicubic, Lanczos e Fsr1 temporariamente para Bilinear.
+  - Retirar o blit de transporte da consulta a `filter_mode`.
+  - Remover o checkbox legado sem remover a migração da chave.
 
-- [ ] **F2.A3 — Integrar os filtros convencionais na composição OpenGL**
+- [ ] **F2.A3 — Implementar shaders Bicubic e Lanczos**
+  - Adicionar shaders de adaptação para OpenGL/GLES e Vulkan.
+  - Registrar os shaders em `host_shaders/CMakeLists.txt`.
+  - Definir coordenadas, bordas e normalização dos pesos.
+  - Adicionar testes CPU de pesos e bordas.
+
+- [ ] **F2.A4 — Integrar filtros convencionais na composição OpenGL**
   - Aplicar o filtro por tela/olho antes da composição final.
   - Usar mailbox e `OpenGLState` sem sincronizações adicionais.
   - Reutilizar recursos GPU por formato e dimensões.
 
-- [ ] **F2.A4 — Integrar os filtros convencionais na composição Vulkan**
+- [ ] **F2.A5 — Integrar filtros convencionais na composição Vulkan**
   - Aplicar o filtro por tela/olho antes da composição final.
   - Respeitar `Scheduler`, frames em voo, layouts e barreiras.
   - Evitar feedback loop entre imagem sampled e color attachment.
-
-- [ ] **F2.A5 — Eliminar a dupla aplicação no transporte final**
-  - Garantir que mailbox/swapchain apenas transportem a composição final.
-  - Ajustar o blit que hoje consulta `filter_mode`.
-  - Validar layouts de tela única, dupla e estereoscópica.
 
 - [ ] **F2.A6 — Validar filtros convencionais**
   - Adicionar testes de regressão independentes de GPU quando possível.

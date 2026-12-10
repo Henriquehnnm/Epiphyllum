@@ -6,8 +6,15 @@
 #include "video_core/window_adaptation_filter.h"
 
 using Settings::WindowAdaptationFilter;
+using VideoCore::WindowAdaptationCapabilities;
 using VideoCore::WindowAdaptationSampler;
 using VideoCore::WindowAdaptationStage;
+
+namespace {
+constexpr WindowAdaptationCapabilities no_capabilities{};
+constexpr WindowAdaptationCapabilities shader_pass_only{.shader_pass = true};
+constexpr WindowAdaptationCapabilities fsr1_only{.fsr1 = true};
+} // namespace
 
 TEST_CASE("Window adaptation filters have a stable direct or pass classification",
           "[video_core][window_adaptation]") {
@@ -28,27 +35,70 @@ TEST_CASE("Window adaptation filters have a stable direct or pass classification
     }
 }
 
-TEST_CASE("Window adaptation resolves invalid and unavailable FSR filters",
+TEST_CASE("Window adaptation resolves invalid and unavailable filters",
           "[video_core][window_adaptation]") {
     constexpr auto invalid = static_cast<WindowAdaptationFilter>(0xFFFF);
 
-    REQUIRE(VideoCore::ResolveWindowAdaptationFilter(invalid, false) ==
+    REQUIRE(VideoCore::ResolveWindowAdaptationFilter(invalid, no_capabilities) ==
             WindowAdaptationFilter::Bilinear);
-    REQUIRE(VideoCore::ResolveWindowAdaptationFilter(WindowAdaptationFilter::Fsr1, false) ==
-            WindowAdaptationFilter::Bilinear);
-    REQUIRE(VideoCore::ResolveWindowAdaptationFilter(WindowAdaptationFilter::Fsr1, true) ==
+    REQUIRE(VideoCore::ResolveWindowAdaptationFilter(
+                WindowAdaptationFilter::Fsr1, no_capabilities) == WindowAdaptationFilter::Bilinear);
+    REQUIRE(VideoCore::ResolveWindowAdaptationFilter(WindowAdaptationFilter::Fsr1, fsr1_only) ==
             WindowAdaptationFilter::Fsr1);
-    REQUIRE(VideoCore::ResolveWindowAdaptationFilter(WindowAdaptationFilter::Bicubic, false) ==
+    REQUIRE(VideoCore::ResolveWindowAdaptationFilter(WindowAdaptationFilter::Bicubic,
+                                                     no_capabilities) ==
+            WindowAdaptationFilter::Bilinear);
+    REQUIRE(VideoCore::ResolveWindowAdaptationFilter(WindowAdaptationFilter::Bicubic,
+                                                     shader_pass_only) ==
             WindowAdaptationFilter::Bicubic);
+    REQUIRE(VideoCore::ResolveWindowAdaptationFilter(WindowAdaptationFilter::Lanczos,
+                                                     shader_pass_only) ==
+            WindowAdaptationFilter::Lanczos);
+    REQUIRE(VideoCore::ResolveWindowAdaptationFilter(WindowAdaptationFilter::Nearest,
+                                                     no_capabilities) ==
+            WindowAdaptationFilter::Nearest);
+    REQUIRE(VideoCore::ResolveWindowAdaptationFilter(WindowAdaptationFilter::Bilinear,
+                                                     no_capabilities) ==
+            WindowAdaptationFilter::Bilinear);
 }
 
 TEST_CASE("Window adaptation selects an intermediate pass only for shader filters",
           "[video_core][window_adaptation]") {
+    REQUIRE_FALSE(VideoCore::UsesWindowAdaptationShaderPass(WindowAdaptationFilter::Nearest,
+                                                            no_capabilities));
+    REQUIRE_FALSE(VideoCore::UsesWindowAdaptationShaderPass(WindowAdaptationFilter::Bilinear,
+                                                            no_capabilities));
     REQUIRE_FALSE(
-        VideoCore::UsesWindowAdaptationShaderPass(WindowAdaptationFilter::Nearest, false));
-    REQUIRE_FALSE(
-        VideoCore::UsesWindowAdaptationShaderPass(WindowAdaptationFilter::Bilinear, false));
-    REQUIRE_FALSE(VideoCore::UsesWindowAdaptationShaderPass(WindowAdaptationFilter::Fsr1, false));
-    REQUIRE(VideoCore::UsesWindowAdaptationShaderPass(WindowAdaptationFilter::Bicubic, false));
-    REQUIRE(VideoCore::UsesWindowAdaptationShaderPass(WindowAdaptationFilter::Lanczos, false));
+        VideoCore::UsesWindowAdaptationShaderPass(WindowAdaptationFilter::Fsr1, no_capabilities));
+    REQUIRE_FALSE(VideoCore::UsesWindowAdaptationShaderPass(WindowAdaptationFilter::Bicubic,
+                                                            no_capabilities));
+    REQUIRE_FALSE(VideoCore::UsesWindowAdaptationShaderPass(WindowAdaptationFilter::Lanczos,
+                                                            no_capabilities));
+    REQUIRE(VideoCore::UsesWindowAdaptationShaderPass(WindowAdaptationFilter::Bicubic,
+                                                      shader_pass_only));
+    REQUIRE(VideoCore::UsesWindowAdaptationShaderPass(WindowAdaptationFilter::Lanczos,
+                                                      shader_pass_only));
+}
+
+TEST_CASE("Window adaptation selects the sampler for executable filters",
+          "[video_core][window_adaptation]") {
+    REQUIRE(
+        VideoCore::GetWindowAdaptationSampler(WindowAdaptationFilter::Nearest, no_capabilities) ==
+        WindowAdaptationSampler::Nearest);
+    REQUIRE(
+        VideoCore::GetWindowAdaptationSampler(WindowAdaptationFilter::Bilinear, no_capabilities) ==
+        WindowAdaptationSampler::Linear);
+
+    // Filters whose backend integration is unavailable fall back to linear.
+    for (const auto filter : {WindowAdaptationFilter::Bicubic, WindowAdaptationFilter::Lanczos,
+                              WindowAdaptationFilter::Fsr1}) {
+        REQUIRE(VideoCore::GetWindowAdaptationSampler(filter, no_capabilities) ==
+                WindowAdaptationSampler::Linear);
+    }
+
+    // The intermediate shader pass is sampled 1:1 in the final composition.
+    for (const auto filter : {WindowAdaptationFilter::Bicubic, WindowAdaptationFilter::Lanczos}) {
+        REQUIRE(VideoCore::GetWindowAdaptationSampler(filter, shader_pass_only) ==
+                WindowAdaptationSampler::Nearest);
+    }
 }

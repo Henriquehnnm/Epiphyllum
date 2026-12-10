@@ -7,21 +7,24 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F2 — Abstração de filtros e pipeline de composição
-- Ação: F2.A1 — Criar a abstração comum de filtros de adaptação (concluída)
-- Microação: F2.A1.M1 — Contrato estático e resolução de filtros (concluída)
+- Ação: F2.A2 — Ativar Nearest/Bilinear e retirar o controle legado
+  (concluída)
+- Microação: F2.A2.M1 — Ativar a nova seleção e remover o controle legado
+  (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: F1.R2 concluída; F2.A1 concluída localmente, pronta para commit
+- Situação: F2.A1 e F2.A2 concluídas localmente; próximas ações de shaders e
+  integração de passe pendentes
 
 ## Progresso
 
-- Última microação concluída: F2.A1.M1
+- Última microação concluída: F2.A2.M1
 - Última ação concluída: F1.R — Corrigir validação, migração e integração
   per-game
 - Última fase concluída e enviada: F0 — Governança, baseline e identidade
   documental
 - Ação ativa: nenhuma
-- Próxima ação: F2.A2 — Implementar Nearest, Bilinear, Bicubic e Lanczos
+- Próxima ação: F2.A3 — Implementar shaders Bicubic e Lanczos
 
 ## Estado técnico
 
@@ -581,7 +584,7 @@ Após a confirmação do desenvolvedor:
 
 | Microação | Resultado | Commit |
 |---|---|---|
-| F2.A1.M1 | Contrato estático de filtros e resolução determinística | pendente no registro |
+| F2.A1.M1 | Contrato estático de filtros e resolução determinística | `9342c89bf` |
 
 ### Validação da F2.A1.M1
 
@@ -592,3 +595,31 @@ Após a confirmação do desenvolvedor:
 - `src/tests/video_core/window_adaptation.cpp` cobre classificação, fallback e
   seleção de passe; 3 casos adicionais aprovados no `ctest`.
 - Build do alvo `tests` concluído; `clang-format` aplicado.
+
+
+## Histórico da ação F2.A2
+
+| Microação | Resultado | Commit |
+|---|---|---|
+| F2.A2.M1 | Nova seleção ativa e controle legado removido | pendente no registro |
+
+### Validação da F2.A2.M1
+
+- `WindowAdaptationCapabilities` resolve Bicubic/Lanczos para Bilinear sem
+  passe de shader e Fsr1 para Bilinear sem integração FSR.
+- OpenGL usa `samplers[WindowAdaptationSampler]` em `DrawSingleScreen` e
+  `DrawSingleScreenStereo`.
+- Vulkan ordena `present_samplers` como Nearest=0/Linear=1 e indexa pelo
+  sampler resolvido em `PrepareDraw`.
+- `CopyToSwapchain` usa `vk::Filter::eLinear` fixo; o transporte não consulta
+  mais `filter_mode`.
+- O checkbox `toggle_linear_filter` e o `CheckState linear_filter` foram
+  removidos; `filter_mode` continua sendo lida e migrada.
+- Auditoria: nenhum arquivo de `src/video_core` referencia
+  `Settings::values.filter_mode`.
+- Build de `tests` e `citra_qt` concluído.
+- `ctest --test-dir /home/henrique/epiphyllum-build`: 81 entradas, 76
+  aprovadas, 5 puladas e 0 falhas.
+- `git diff --check` sem erros.
+- A inspeção visual interativa dos filtros não foi executada neste ambiente;
+  fica para a validação da F2.A6.

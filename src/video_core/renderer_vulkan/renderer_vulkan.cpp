@@ -14,6 +14,7 @@
 #include "video_core/renderer_vulkan/renderer_vulkan.h"
 #include "video_core/renderer_vulkan/vk_memory_util.h"
 #include "video_core/renderer_vulkan/vk_shader_util.h"
+#include "video_core/window_adaptation_filter.h"
 
 #include "video_core/host_shaders/vulkan_present_anaglyph_frag.h"
 #include "video_core/host_shaders/vulkan_present_frag.h"
@@ -186,7 +187,10 @@ void RendererVulkan::PrepareRendertarget() {
 }
 
 void RendererVulkan::PrepareDraw(Frame* frame, const Layout::FramebufferLayout& layout) {
-    const auto sampler = present_samplers[!Settings::values.filter_mode.GetValue()];
+    const auto adaptation_sampler =
+        VideoCore::GetWindowAdaptationSampler(Settings::values.window_adaptation_filter.GetValue(),
+                                              VideoCore::WindowAdaptationCapabilities{});
+    const auto sampler = present_samplers[static_cast<std::size_t>(adaptation_sampler)];
     const auto present_set = present_heap.Commit();
     for (u32 index = 0; index < screen_infos.size(); index++) {
         update_queue.AddImageSampler(present_set, 0, index, screen_infos[index].image_view,
@@ -312,13 +316,15 @@ void RendererVulkan::CompileShaders() {
         Compile(HostShaders::VULKAN_CURSOR_FRAG, vk::ShaderStageFlagBits::eFragment, device);
 
     for (std::size_t i = 0; i < present_samplers.size(); i++) {
-        const bool linear = i == 0;
-        const vk::Filter filter_mode = linear ? vk::Filter::eLinear : vk::Filter::eNearest;
+        // Keep the array ordered like VideoCore::WindowAdaptationSampler.
+        const bool linear =
+            i == static_cast<std::size_t>(VideoCore::WindowAdaptationSampler::Linear);
+        const vk::Filter vk_filter = linear ? vk::Filter::eLinear : vk::Filter::eNearest;
         const vk::SamplerMipmapMode mipmap_mode =
             linear ? vk::SamplerMipmapMode::eLinear : vk::SamplerMipmapMode::eNearest;
         const vk::SamplerCreateInfo sampler_info = {
-            .magFilter = filter_mode,
-            .minFilter = filter_mode,
+            .magFilter = vk_filter,
+            .minFilter = vk_filter,
             .mipmapMode = mipmap_mode,
             .addressModeU = vk::SamplerAddressMode::eClampToEdge,
             .addressModeV = vk::SamplerAddressMode::eClampToEdge,
@@ -1399,7 +1405,7 @@ bool RendererVulkan::TryRenderScreenshotWithHostMemory() {
                 .handleType = vk::ExternalMemoryHandleTypeFlagBits::eHostAllocationEXT,
                 .pHostPointer = aligned_pointer,
             },
-        };
+    };
 
     // Import host memory
     const vk::UniqueDeviceMemory imported_memory =
@@ -1415,7 +1421,7 @@ bool RendererVulkan::TryRenderScreenshotWithHostMemory() {
             vk::ExternalMemoryBufferCreateInfo{
                 .handleTypes = vk::ExternalMemoryHandleTypeFlagBits::eHostAllocationEXT,
             },
-        };
+    };
 
     // Bind imported memory to buffer
     const vk::UniqueBuffer imported_buffer = device.createBufferUnique(buffer_info.get());

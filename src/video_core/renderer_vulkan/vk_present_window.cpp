@@ -464,11 +464,13 @@ void PresentWindow::CopyToSwapchain(Frame* frame) {
                            {}, {}, pre_barriers);
 
     if (blit_supported) {
+        // This is the final transport of the already-composed image. The window adaptation
+        // filter has already been applied, so a fixed linear policy is used when the blit is
+        // not 1:1 (for example while a resize is settling).
         cmdbuf.blitImage(frame->image, vk::ImageLayout::eTransferSrcOptimal, swapchain_image,
                          vk::ImageLayout::eTransferDstOptimal,
                          MakeImageBlit(frame->width, frame->height, extent.width, extent.height),
-                         Settings::values.filter_mode.GetValue() ? vk::Filter::eLinear
-                                                                 : vk::Filter::eNearest);
+                         vk::Filter::eLinear);
     } else {
         cmdbuf.copyImage(frame->image, vk::ImageLayout::eTransferSrcOptimal, swapchain_image,
                          vk::ImageLayout::eTransferDstOptimal,

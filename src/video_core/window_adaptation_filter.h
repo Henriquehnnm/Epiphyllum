@@ -50,19 +50,33 @@ inline constexpr std::array<WindowAdaptationFilterInfo, 5> WINDOW_ADAPTATION_FIL
      {}},
 }};
 
+/// Backend capabilities used to resolve a requested filter to an executable one.
+struct WindowAdaptationCapabilities {
+    /// The backend can run the Bicubic/Lanczos intermediate shader pass.
+    bool shader_pass{};
+    /// The backend can run the AMD FSR 1 passes.
+    bool fsr1{};
+};
+
 /**
- * Resolves a requested filter to one that the current build can execute.
- * Invalid values and FSR1 (until its backend integration exists) fall back to Bilinear.
+ * Resolves a requested filter to one the current backend can execute.
+ * Invalid values, filters whose backend integration is unavailable, and FSR1
+ * until its integration exists fall back to Bilinear.
  */
 constexpr Settings::WindowAdaptationFilter ResolveWindowAdaptationFilter(
-    Settings::WindowAdaptationFilter requested, bool fsr1_available) {
+    Settings::WindowAdaptationFilter requested, WindowAdaptationCapabilities capabilities) {
     if (!Settings::IsValidWindowAdaptationFilter(requested)) {
         return Settings::WindowAdaptationFilter::Bilinear;
     }
-    if (requested == Settings::WindowAdaptationFilter::Fsr1 && !fsr1_available) {
-        return Settings::WindowAdaptationFilter::Bilinear;
+    switch (requested) {
+    case Settings::WindowAdaptationFilter::Bicubic:
+    case Settings::WindowAdaptationFilter::Lanczos:
+        return capabilities.shader_pass ? requested : Settings::WindowAdaptationFilter::Bilinear;
+    case Settings::WindowAdaptationFilter::Fsr1:
+        return capabilities.fsr1 ? requested : Settings::WindowAdaptationFilter::Bilinear;
+    default:
+        return requested;
     }
-    return requested;
 }
 
 /// Returns the static description for a filter. Invalid values resolve to Bilinear.
@@ -78,9 +92,16 @@ constexpr const WindowAdaptationFilterInfo& GetWindowAdaptationFilterInfo(
 }
 
 constexpr bool UsesWindowAdaptationShaderPass(Settings::WindowAdaptationFilter filter,
-                                              bool fsr1_available) {
-    const auto resolved = ResolveWindowAdaptationFilter(filter, fsr1_available);
+                                              WindowAdaptationCapabilities capabilities) {
+    const auto resolved = ResolveWindowAdaptationFilter(filter, capabilities);
     return GetWindowAdaptationFilterInfo(resolved).stage == WindowAdaptationStage::ShaderPass;
+}
+
+/// Returns the sampler the final composition must use for an executable filter.
+constexpr WindowAdaptationSampler GetWindowAdaptationSampler(
+    Settings::WindowAdaptationFilter filter, WindowAdaptationCapabilities capabilities) {
+    const auto resolved = ResolveWindowAdaptationFilter(filter, capabilities);
+    return GetWindowAdaptationFilterInfo(resolved).sampler;
 }
 
 } // namespace VideoCore

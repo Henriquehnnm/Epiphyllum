@@ -75,19 +75,22 @@ Não é um filtro da imagem final da janela.
 
 ### 3.2 Filtro de adaptação de janela
 
-Hoje a seleção é feita por `Settings::values.filter_mode`, um booleano com
-default `true`:
+A seleção é feita por `Settings::values.window_adaptation_filter`, com as
+opções Nearest, Bilinear, Bicubic, Lanczos e Fsr1. Bilinear é o default.
 
-- `true`: amostragem linear (bilinear).
-- `false`: amostragem nearest.
+O filtro é aplicado durante o desenho de cada tela ou olho no layout. Na F2,
+Nearest e Bilinear são amostrados diretamente na composição; Bicubic, Lanczos e
+Fsr1 resolvem temporariamente para Bilinear até suas integrações de passe serem
+concluídas.
 
-O filtro é aplicado durante o desenho de cada tela ou olho no layout. Ele é o
-ponto que será generalizado para `WindowAdaptationFilter`, com as opções
-Nearest, Bilinear, Bicubic, Lanczos e Fsr1.
+A chave booleana `filter_mode` permanece apenas como fonte de migração para
+usuários existentes. Ela não controla mais o pipeline: `true` migra para
+Bilinear e `false` migra para Nearest quando a nova chave está ausente ou
+inválida.
 
-A implementação futura deve aplicar essa etapa uma única vez por tela/olho,
-antes da composição final. O transporte para mailbox ou swapchain não deve
-reaplicar a escolha do usuário.
+A etapa deve ser aplicada uma única vez por tela/olho, antes da composição
+final. O transporte para mailbox ou swapchain não deve reaplicar a escolha do
+usuário.
 
 ### 3.3 Pós-processamento
 
@@ -116,18 +119,17 @@ adaptação da imagem final e não substitui `TextureFilter`.
 |---|---|---|---|---|
 | `texture_filter` | `Settings::TextureFilter` | `NoFilter` | Textura do jogo | Upscaling de texturas guest no rasterizer cache |
 | `texture_sampling` | `Settings::TextureSampling` | `GameControlled` | Amostragem de textura | Substitui a filtragem definida pelo jogo |
-| `filter_mode` | `bool` | `true` | Adaptação de janela (legado) | `true` = linear, `false` = nearest; permanece a chave efetiva do pipeline até a F2 e depois apenas como chave de migração |
+| `filter_mode` | `bool` | `true` | Migração (legado) | `true` migra para Bilinear e `false` para Nearest quando a nova chave está ausente ou inválida; não é mais consultada pelo pipeline |
 | `pp_shader_name` | `std::string` | `None (builtin)` | Pós-processamento | Consumido apenas pelo OpenGL atualmente |
 | `anaglyph_shader_name` | `std::string` | `Dubois (builtin)` | Pós-processamento anáglifo | Consumido apenas pelo OpenGL atualmente |
 | `window_adaptation_filter` | `Settings::WindowAdaptationFilter` | `Bilinear` | Adaptação de janela | Nearest=0, Bilinear=1, Bicubic=2, Lanczos=3, Fsr1=4; valor novo válido prevalece, valor novo ausente ou inválido deriva de `filter_mode` no mesmo escopo |
 | `fsr_sharpness` | `u32` (0–200%) | `25` | RCAS do FSR 1 | `0` desliga o sharpening; `200` é o máximo; a F3 aplica `fsr_sharpness / 100.0` em `FsrRcasCon` |
 
 `window_adaptation_filter` e `fsr_sharpness` são `SwitchableSetting`s e
-respeitam o escopo global e as configurações por jogo do frontend. Na F1 elas
-apenas persistem a escolha, sem alterar o pipeline; a F2 passa a consumi-las
-na composição por tela/olho. Até a F2, o checkbox de filtragem linear continua
-controlando `filter_mode`, que permanece a chave efetiva do pipeline e não é
-ressignificada.
+respeitam o escopo global e as configurações por jogo do frontend. A F2 passou a
+consumir `window_adaptation_filter` na composição por tela/olho e removeu o
+checkbox legado da interface Qt. `filter_mode` continua sendo lida e migrada,
+mas não é mais ressignificada nem consumida pelo pipeline.
 
 `filter_mode` é uma `SwitchableSetting`, portanto respeita o escopo global e
 as configurações por jogo do frontend. A migração para
@@ -210,17 +212,22 @@ o `render_3d_mode` do layout.
 
 `DrawTopScreen` e `DrawBottomScreen` escolhem a tela ou o olho correto para
 cada modo estéreo. O desenho final de cada retângulo acontece em
-`DrawSingleScreen` e `DrawSingleScreenStereo`. Essas funções selecionam o
-sampler de apresentação:
+`DrawSingleScreen` e `DrawSingleScreenStereo`. Essas funções resolvem o filtro
+com `VideoCore::GetWindowAdaptationSampler` e selecionam o sampler de
+apresentação:
 
 ```cpp
-const GLuint sampler = samplers[Settings::values.filter_mode.GetValue()].handle;
+const auto adaptation_sampler = VideoCore::GetWindowAdaptationSampler(
+    Settings::values.window_adaptation_filter.GetValue(),
+    VideoCore::WindowAdaptationCapabilities{});
+const GLuint sampler = samplers[static_cast<std::size_t>(adaptation_sampler)].handle;
 ```
 
-O índice `0` é nearest e o índice `1` é linear. O sampler é associado à unidade
-de textura e aplicado por `OpenGLState::Apply()`. Esse é o ponto atual da
-adaptação de janela no OpenGL: o filtro é aplicado por tela/olho durante a
-composição.
+O índice `0` é nearest e o índice `1` é linear, na mesma ordem de
+`WindowAdaptationSampler`. Filtros cujo passe ainda não está disponível no
+backend resolvem para Bilinear. O sampler é associado à unidade de textura e
+aplicado por `OpenGLState::Apply()`. Esse é o ponto da adaptação de janela no
+OpenGL: o filtro é aplicado por tela/olho durante a composição.
 
 `ReloadShader` monta o programa de apresentação. Para o modo anáglifo, usa
 `anaglyph_shader_name`; para os demais modos, usa `pp_shader_name`. O shader de
@@ -252,11 +259,10 @@ glBlitFramebuffer(0, 0, frame->width, frame->height,
 ```
 
 Em seguida cria `present_fence` e executa `glFlush`. Esse blit usa `GL_LINEAR`
-de forma independente de `filter_mode`. Quando as dimensões do frame e da
-janela diferem, ele escala a composição já pronta; essa é uma segunda
-filtragem no transporte final. A implementação futura deve remover essa
-segunda aplicação do filtro de adaptação, deixando o transporte apenas copiar
-ou apresentar a composição final.
+como política fixa de transporte, independente do filtro escolhido pelo
+usuário. Quando as dimensões do frame e da janela diferem, ele apenas escala a
+composição já pronta, que já passou pela adaptação de janela; o transporte não
+consulta nem reaplica o filtro de adaptação.
 
 ### 6.6 Captura e video dumping
 
@@ -274,8 +280,9 @@ todos os frames, diferentemente do mailbox de apresentação.
 
 ### 6.7 Pontos de integração
 
-- Substituir a seleção `samplers[filter_mode]` em `DrawSingleScreen` e
-  `DrawSingleScreenStereo` pela seleção do futuro `WindowAdaptationFilter`.
+- A seleção por `WindowAdaptationFilter` já está ativa em `DrawSingleScreen` e
+  `DrawSingleScreenStereo`; Bicubic, Lanczos e Fsr1 ainda resolvem para
+  Bilinear.
 - Manter a aplicação do filtro por tela/olho antes da composição final.
 - Reutilizar programas, samplers e destinos intermediários; não compilar
   shaders nem alocar recursos por frame.
@@ -319,16 +326,17 @@ tratado por `FillScreen`.
 
 ### 7.3 Adaptação de janela e composição
 
-`CompileShaders` cria dois samplers de apresentação:
+`CompileShaders` cria dois samplers de apresentação, na mesma ordem de
+`WindowAdaptationSampler`:
 
-- Índice `0`: linear.
-- Índice `1`: nearest.
+- Índice `0`: nearest.
+- Índice `1`: linear.
 
-`PrepareDraw` seleciona o sampler com
-`present_samplers[!Settings::values.filter_mode.GetValue()]`. Assim,
-`filter_mode=true` usa o sampler linear e `filter_mode=false` usa o nearest.
-O descriptor set associa as três image views de tela a esse sampler, e o
-render pass da janela é iniciado com o pipeline de apresentação corrente.
+`PrepareDraw` resolve o filtro com `VideoCore::GetWindowAdaptationSampler` e
+indexa `present_samplers` pelo sampler resultante. Filtros cujo passe ainda não
+está disponível no backend resolvem para Bilinear. O descriptor set associa as
+três image views de tela a esse sampler, e o render pass da janela é iniciado
+com o pipeline de apresentação corrente.
 
 `DrawScreens` atualiza a cor de fundo, recarrega o pipeline quando solicitado,
 chama `PrepareDraw`, define a matriz ortográfica e desenha as telas de topo,
@@ -373,18 +381,17 @@ Quando o blit é suportado, a cópia para a swapchain usa:
 cmdbuf.blitImage(frame->image, vk::ImageLayout::eTransferSrcOptimal,
                  swapchain_image, vk::ImageLayout::eTransferDstOptimal,
                  MakeImageBlit(frame->width, frame->height, extent.width, extent.height),
-                 Settings::values.filter_mode.GetValue() ? vk::Filter::eLinear
-                                                         : vk::Filter::eNearest);
+                 vk::Filter::eLinear);
 ```
 
 Quando o blit não é suportado, `copyImage` é usado. O submit espera os
 semáforos `image_acquired` e `render_ready`, sinaliza `present_ready` e chama
 `swapchain.Present()`.
 
-O uso de `filter_mode` no `blitImage` é a segunda aplicação do filtro de
-adaptação no Vulkan, depois da composição em `PrepareDraw`. A implementação
-futura deve remover essa segunda aplicação e deixar o transporte final apenas
-copiar ou apresentar a composição já filtrada.
+O `blitImage` usa `vk::Filter::eLinear` como política fixa de transporte,
+independente do filtro escolhido pelo usuário. A composição já passou pela
+adaptação de janela em `PrepareDraw`; o transporte final apenas copia ou
+apresenta a composição, sem consultar nem reaplicar o filtro de adaptação.
 
 ### 7.6 Screenshot
 
@@ -409,8 +416,8 @@ apresentação são embutidos e selecionados por `ReloadPipeline`; as opções
 
 ### 7.8 Pontos de integração
 
-- Substituir `present_samplers[!filter_mode]` pela seleção do futuro
-  `WindowAdaptationFilter` em `PrepareDraw`.
+- A seleção por `WindowAdaptationFilter` já está ativa em `PrepareDraw`;
+  Bicubic, Lanczos e Fsr1 ainda resolvem para Bilinear.
 - Para FSR 1, criar imagens intermediárias e passes EASU/RCAS integrados ao
   `Scheduler` e aos frames em voo, com layouts e barreiras corretos.
 - Evitar feedback loop entre a imagem amostrada e a mesma imagem usada como

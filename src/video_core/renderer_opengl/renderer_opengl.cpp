@@ -15,6 +15,7 @@
 #include "video_core/renderer_opengl/post_processing_opengl.h"
 #include "video_core/renderer_opengl/renderer_opengl.h"
 #include "video_core/shader/generator/glsl_shader_gen.h"
+#include "video_core/window_adaptation_filter.h"
 
 #include "video_core/host_shaders/opengl_present_anaglyph_frag.h"
 #include "video_core/host_shaders/opengl_present_frag.h"
@@ -584,7 +585,10 @@ void RendererOpenGL::DrawSingleScreen(const ScreenInfo& screen_info, float x, fl
     }
 
     const u32 scale_factor = GetResolutionScaleFactor();
-    const GLuint sampler = samplers[Settings::values.filter_mode.GetValue()].handle;
+    const auto adaptation_sampler =
+        VideoCore::GetWindowAdaptationSampler(Settings::values.window_adaptation_filter.GetValue(),
+                                              VideoCore::WindowAdaptationCapabilities{});
+    const GLuint sampler = samplers[static_cast<std::size_t>(adaptation_sampler)].handle;
     glUniform4f(uniform_i_resolution, static_cast<float>(screen_info.texture.width * scale_factor),
                 static_cast<float>(screen_info.texture.height * scale_factor),
                 1.0f / static_cast<float>(screen_info.texture.width * scale_factor),
@@ -654,7 +658,10 @@ void RendererOpenGL::DrawSingleScreenStereo(const ScreenInfo& screen_info_l,
     }
 
     const u32 scale_factor = GetResolutionScaleFactor();
-    const GLuint sampler = samplers[Settings::values.filter_mode.GetValue()].handle;
+    const auto adaptation_sampler =
+        VideoCore::GetWindowAdaptationSampler(Settings::values.window_adaptation_filter.GetValue(),
+                                              VideoCore::WindowAdaptationCapabilities{});
+    const GLuint sampler = samplers[static_cast<std::size_t>(adaptation_sampler)].handle;
     glUniform4f(uniform_i_resolution,
                 static_cast<float>(screen_info_l.texture.width * scale_factor),
                 static_cast<float>(screen_info_l.texture.height * scale_factor),
