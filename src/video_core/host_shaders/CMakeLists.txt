@@ -28,6 +28,10 @@ set(SHADER_FILES
     vulkan_blit_depth_stencil.frag
     vulkan_cursor.frag
     vulkan_cursor.vert
+    window_adaptation/opengl_bicubic.frag
+    window_adaptation/opengl_lanczos.frag
+    window_adaptation/vulkan_bicubic.frag
+    window_adaptation/vulkan_lanczos.frag
 )
 
 set(SHADER_INCLUDE ${CMAKE_CURRENT_BINARY_DIR}/include)

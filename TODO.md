@@ -106,7 +106,7 @@ sem dupla aplicação no transporte final.
   - Retirar o blit de transporte da consulta a `filter_mode`.
   - Remover o checkbox legado sem remover a migração da chave.
 
-- [ ] **F2.A3 — Implementar shaders Bicubic e Lanczos**
+- [x] **F2.A3 — Implementar shaders Bicubic e Lanczos**
   - Adicionar shaders de adaptação para OpenGL/GLES e Vulkan.
   - Registrar os shaders em `host_shaders/CMakeLists.txt`.
   - Definir coordenadas, bordas e normalização dos pesos.

@@ -2,8 +2,11 @@
 // Licensed under GPLv3 or any later version
 // Refer to the LICENSE.txt file included.
 
+#include <cmath>
+#include <cstddef>
 #include <catch2/catch_test_macros.hpp>
 #include "video_core/window_adaptation_filter.h"
+#include "video_core/window_adaptation_kernel.h"
 
 using Settings::WindowAdaptationFilter;
 using VideoCore::WindowAdaptationCapabilities;
@@ -101,4 +104,75 @@ TEST_CASE("Window adaptation selects the sampler for executable filters",
         REQUIRE(VideoCore::GetWindowAdaptationSampler(filter, shader_pass_only) ==
                 WindowAdaptationSampler::Nearest);
     }
+}
+
+TEST_CASE("Window adaptation kernels expose the expected support",
+          "[video_core][window_adaptation]") {
+    using VideoCore::GetWindowAdaptationKernelRadius;
+    using VideoCore::GetWindowAdaptationKernelTaps;
+    using VideoCore::WindowAdaptationKernel;
+    using VideoCore::WindowAdaptationKernelWeight;
+
+    REQUIRE(GetWindowAdaptationKernelRadius(WindowAdaptationKernel::Bicubic) == 2);
+    REQUIRE(GetWindowAdaptationKernelRadius(WindowAdaptationKernel::Lanczos3) == 3);
+    REQUIRE(GetWindowAdaptationKernelTaps(WindowAdaptationKernel::Bicubic) == 4);
+    REQUIRE(GetWindowAdaptationKernelTaps(WindowAdaptationKernel::Lanczos3) == 6);
+
+    for (const auto kernel : {WindowAdaptationKernel::Bicubic, WindowAdaptationKernel::Lanczos3}) {
+        REQUIRE(WindowAdaptationKernelWeight(kernel, 0.0f) == 1.0f);
+    }
+
+    REQUIRE(WindowAdaptationKernelWeight(WindowAdaptationKernel::Bicubic, 1.0f) == 0.0f);
+    REQUIRE(WindowAdaptationKernelWeight(WindowAdaptationKernel::Bicubic, 2.0f) == 0.0f);
+    REQUIRE(WindowAdaptationKernelWeight(WindowAdaptationKernel::Bicubic, 2.5f) == 0.0f);
+    REQUIRE(WindowAdaptationKernelWeight(WindowAdaptationKernel::Lanczos3, 3.0f) == 0.0f);
+    REQUIRE(WindowAdaptationKernelWeight(WindowAdaptationKernel::Lanczos3, 4.0f) == 0.0f);
+}
+
+TEST_CASE("Window adaptation kernels produce normalized symmetric weights",
+          "[video_core][window_adaptation]") {
+    using VideoCore::ComputeWindowAdaptationWeights;
+    using VideoCore::WindowAdaptationKernel;
+
+    for (const float fraction : {0.0f, 0.25f, 0.5f, 0.75f, 0.999f}) {
+        const auto bicubic =
+            ComputeWindowAdaptationWeights<4>(WindowAdaptationKernel::Bicubic, fraction);
+        float bicubic_total = 0.0f;
+        for (const float weight : bicubic) {
+            bicubic_total += weight;
+        }
+        REQUIRE(std::abs(bicubic_total - 1.0f) < 1e-5f);
+
+        const auto lanczos =
+            ComputeWindowAdaptationWeights<6>(WindowAdaptationKernel::Lanczos3, fraction);
+        float lanczos_total = 0.0f;
+        for (const float weight : lanczos) {
+            lanczos_total += weight;
+        }
+        REQUIRE(std::abs(lanczos_total - 1.0f) < 1e-5f);
+
+        const auto bicubic_mirror =
+            ComputeWindowAdaptationWeights<4>(WindowAdaptationKernel::Bicubic, 1.0f - fraction);
+        const auto lanczos_mirror =
+            ComputeWindowAdaptationWeights<6>(WindowAdaptationKernel::Lanczos3, 1.0f - fraction);
+        for (std::size_t i = 0; i < bicubic.size(); ++i) {
+            REQUIRE(std::abs(bicubic[i] - bicubic_mirror[bicubic.size() - 1 - i]) < 1e-5f);
+        }
+        for (std::size_t i = 0; i < lanczos.size(); ++i) {
+            REQUIRE(std::abs(lanczos[i] - lanczos_mirror[lanczos.size() - 1 - i]) < 1e-5f);
+        }
+    }
+}
+
+TEST_CASE("Window adaptation taps clamp at texture edges", "[video_core][window_adaptation]") {
+    using VideoCore::ClampWindowAdaptationTap;
+
+    REQUIRE(ClampWindowAdaptationTap(-2, 4) == 0);
+    REQUIRE(ClampWindowAdaptationTap(-1, 4) == 0);
+    REQUIRE(ClampWindowAdaptationTap(0, 4) == 0);
+    REQUIRE(ClampWindowAdaptationTap(3, 4) == 3);
+    REQUIRE(ClampWindowAdaptationTap(4, 4) == 3);
+    REQUIRE(ClampWindowAdaptationTap(5, 4) == 3);
+    REQUIRE(ClampWindowAdaptationTap(0, 1) == 0);
+    REQUIRE(ClampWindowAdaptationTap(7, 1) == 0);
 }

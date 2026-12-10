@@ -7,24 +7,22 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F2 — Abstração de filtros e pipeline de composição
-- Ação: F2.A2 — Ativar Nearest/Bilinear e retirar o controle legado
-  (concluída)
-- Microação: F2.A2.M1 — Ativar a nova seleção e remover o controle legado
-  (concluída)
+- Ação: F2.A3 — Implementar shaders Bicubic e Lanczos (concluída)
+- Microação: F2.A3.M1 — Adicionar shaders e kernel de referência (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: F2.A1 e F2.A2 concluídas localmente; próximas ações de shaders e
-  integração de passe pendentes
+- Situação: F2.A1 a F2.A3 concluídas localmente; integrações OpenGL e Vulkan
+  pendentes
 
 ## Progresso
 
-- Última microação concluída: F2.A2.M1
+- Última microação concluída: F2.A3.M1
 - Última ação concluída: F1.R — Corrigir validação, migração e integração
   per-game
 - Última fase concluída e enviada: F0 — Governança, baseline e identidade
   documental
 - Ação ativa: nenhuma
-- Próxima ação: F2.A3 — Implementar shaders Bicubic e Lanczos
+- Próxima ação: F2.A4 — Integrar filtros convencionais na composição OpenGL
 
 ## Estado técnico
 
@@ -601,7 +599,7 @@ Após a confirmação do desenvolvedor:
 
 | Microação | Resultado | Commit |
 |---|---|---|
-| F2.A2.M1 | Nova seleção ativa e controle legado removido | pendente no registro |
+| F2.A2.M1 | Nova seleção ativa e controle legado removido | `18bd4e72b` |
 
 ### Validação da F2.A2.M1
 
@@ -623,3 +621,24 @@ Após a confirmação do desenvolvedor:
 - `git diff --check` sem erros.
 - A inspeção visual interativa dos filtros não foi executada neste ambiente;
   fica para a validação da F2.A6.
+
+
+## Histórico da ação F2.A3
+
+| Microação | Resultado | Commit |
+|---|---|---|
+| F2.A3.M1 | Shaders Bicubic/Lanczos e kernel de referência | pendente no registro |
+
+### Validação da F2.A3.M1
+
+- Quatro shaders adicionados e registrados: OpenGL/GLES e Vulkan para Bicubic e
+  Lanczos3.
+- `window_adaptation_kernel.h` implementa Catmull-Rom (raio 2) e Lanczos3
+  (raio 3), normalização dos pesos e clamp de borda.
+- Testes novos cobrem suporte, taps, normalização, simetria e clamp.
+- Build de `tests` e `host_shaders` concluído; testes `[window_adaptation]`
+  aprovados.
+- Shaders validados com glslang compilado em `/tmp/opencode`: GLSL 430,
+  GLES 320 e Vulkan SPIR-V, sem erros.
+- Integração no caminho de composição fica para F2.A4 (OpenGL) e F2.A5
+  (Vulkan); até lá Bicubic/Lanczos resolvem para Bilinear.

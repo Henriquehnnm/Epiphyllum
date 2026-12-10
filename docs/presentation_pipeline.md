@@ -92,6 +92,36 @@ A etapa deve ser aplicada uma única vez por tela/olho, antes da composição
 final. O transporte para mailbox ou swapchain não deve reaplicar a escolha do
 usuário.
 
+#### 3.2.1 Shaders Bicubic e Lanczos
+
+Os filtros convencionais de passe usam resampling separável por eixo e leem
+texels exatos com `texelFetch`, portanto a composição final que amostra o
+destino intermediário deve usar o sampler nearest.
+
+- Bicubic: convolução cúbica Catmull-Rom (`a = -0.5`), raio 2 e 4 taps por eixo.
+- Lanczos3: sinc com janela Lanczos de raio 3 e 6 taps por eixo.
+- Os pesos são normalizados pela soma antes da composição; o kernel é simétrico.
+- Taps fora da textura são limitados à borda com `ClampWindowAdaptationTap`.
+
+Os shaders ficam em `src/video_core/host_shaders/window_adaptation/`:
+
+| Arquivo | Backend | Interface |
+|---|---|---|
+| `opengl_bicubic.frag` | OpenGL/GLES | `color_texture`, `i_resolution`, `frag_tex_coord` |
+| `opengl_lanczos.frag` | OpenGL/GLES | `color_texture`, `i_resolution`, `frag_tex_coord` |
+| `vulkan_bicubic.frag` | Vulkan | sampler em `set=0,binding=0` e push constants compatíveis com `vulkan_present.vert` |
+| `vulkan_lanczos.frag` | Vulkan | sampler em `set=0,binding=0` e push constants compatíveis com `vulkan_present.vert` |
+
+`i_resolution.xy` contém as dimensões da textura de origem em texels. O
+fragment shader converte `frag_tex_coord` em coordenada contínua, separa parte
+inteira e fração, avalia os pesos e normaliza o resultado.
+
+A implementação de referência dos pesos e do clamp fica em
+`src/video_core/window_adaptation_kernel.h`, com testes CPU em
+`src/tests/video_core/window_adaptation.cpp`. Os shaders ainda não estão
+integrados ao caminho de composição; a integração ocorre nas ações OpenGL e
+Vulkan da F2, e até lá esses filtros resolvem para Bilinear.
+
 ### 3.3 Pós-processamento
 
 `Settings::values.pp_shader_name` seleciona um shader de pós-processamento, e
