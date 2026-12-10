@@ -62,8 +62,10 @@ struct PresentUniformData {
     int screen_id_r = 0;
     int layer = 0;
     int reverse_interlaced = 0;
+    // RCAS sharpness in stops; unused by the non-FSR shaders.
+    f32 fsr_sharpness = 0.0f;
 };
-static_assert(sizeof(PresentUniformData) == 112,
+static_assert(sizeof(PresentUniformData) == 116,
               "PresentUniformData does not structure in shader!");
 
 /// Offscreen color target used by the window adaptation shader pass.
@@ -79,8 +81,8 @@ struct AdaptationImage {
 
 class RendererVulkan : public VideoCore::RendererBase {
     static constexpr std::size_t PRESENT_PIPELINES = 3;
-    static constexpr std::size_t ADAPTATION_PIPELINES = 2;
-    static constexpr std::size_t ADAPTATION_IMAGES = 6;
+    static constexpr std::size_t ADAPTATION_PIPELINES = 5;
+    static constexpr std::size_t ADAPTATION_IMAGES = 12;
 
 public:
     explicit RendererVulkan(Core::System& system, Pica::PicaCore& pica, Frontend::EmuWindow& window,
@@ -106,6 +108,11 @@ private:
     void ReleaseAdaptationImage(AdaptationImage& image);
     void ReleaseAdaptationImages(bool wait = true);
     AdaptationImage& AcquireAdaptationImage(u32 width, u32 height);
+    AdaptationImage& RenderAdaptationPass(vk::ImageView source_view,
+                                          const Common::Rectangle<f32>& texcoords, u32 source_width,
+                                          u32 source_height, u32 target_width, u32 target_height,
+                                          Layout::DisplayOrientation orientation,
+                                          u32 pipeline_index, vk::Sampler sampler, f32 sharpness);
     void RenderAdaptationImage(const ScreenInfo& screen_info, float w, float h,
                                Layout::DisplayOrientation orientation,
                                Settings::WindowAdaptationFilter filter);

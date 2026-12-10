@@ -24,6 +24,9 @@
 #include "video_core/host_shaders/vulkan_present_interlaced_frag.h"
 #include "video_core/host_shaders/vulkan_present_vert.h"
 #include "video_core/host_shaders/window_adaptation/vulkan_bicubic_frag.h"
+#include "video_core/host_shaders/window_adaptation/vulkan_fsr_easu_frag.h"
+#include "video_core/host_shaders/window_adaptation/vulkan_fsr_fallback_frag.h"
+#include "video_core/host_shaders/window_adaptation/vulkan_fsr_rcas_frag.h"
 #include "video_core/host_shaders/window_adaptation/vulkan_lanczos_frag.h"
 
 #include "video_core/host_shaders/vulkan_cursor_frag.h"
@@ -123,7 +126,7 @@ namespace {
 VideoCore::WindowAdaptationCapabilities GetVulkanCapabilities() {
     return {
         .shader_pass = true,
-        .fsr1 = false,
+        .fsr1 = true,
     };
 }
 
@@ -383,29 +386,24 @@ AdaptationImage& RendererVulkan::AcquireAdaptationImage(u32 width, u32 height) {
     return image;
 }
 
-void RendererVulkan::RenderAdaptationImage(const ScreenInfo& screen_info, float w, float h,
-                                           Layout::DisplayOrientation orientation,
-                                           Settings::WindowAdaptationFilter filter) {
-    const u32 target_width = std::max(1u, static_cast<u32>(std::lround(w)));
-    const u32 target_height = std::max(1u, static_cast<u32>(std::lround(h)));
+AdaptationImage& RendererVulkan::RenderAdaptationPass(
+    vk::ImageView source_view, const Common::Rectangle<f32>& texcoords, u32 source_width,
+    u32 source_height, u32 target_width, u32 target_height, Layout::DisplayOrientation orientation,
+    u32 pipeline_index, vk::Sampler sampler, f32 sharpness) {
+    source_width = std::max(source_width, 1u);
+    source_height = std::max(source_height, 1u);
     auto& image = AcquireAdaptationImage(target_width, target_height);
 
-    const auto vertices = BuildScreenRectVertices(0.0f, 0.0f, static_cast<float>(image.width),
-                                                  static_cast<float>(image.height), orientation,
-                                                  screen_info.texcoords);
+    const auto vertices =
+        BuildScreenRectVertices(0.0f, 0.0f, static_cast<float>(image.width),
+                                static_cast<float>(image.height), orientation, texcoords);
     const u64 size = sizeof(ScreenRectVertex) * vertices.size();
     auto [data, offset, invalidate] = vertex_buffer.Map(size, 16);
     std::memcpy(data, vertices.data(), size);
     vertex_buffer.Commit(size);
 
     const auto adaptation_set = adaptation_heap.Commit();
-    update_queue.AddImageSampler(
-        adaptation_set, 0, 0, screen_info.image_view,
-        present_samplers[static_cast<std::size_t>(VideoCore::WindowAdaptationSampler::Nearest)]);
-
-    const u32 scale_factor = GetResolutionScaleFactor();
-    const u32 source_width = std::max(1u, screen_info.texture.width * scale_factor);
-    const u32 source_height = std::max(1u, screen_info.texture.height * scale_factor);
+    update_queue.AddImageSampler(adaptation_set, 0, 0, source_view, sampler);
 
     PresentUniformData info{};
     info.modelview = MakeOrthographicMatrix(image.width, image.height);
@@ -415,8 +413,8 @@ void RendererVulkan::RenderAdaptationImage(const ScreenInfo& screen_info, float 
     info.o_resolution = Common::MakeVec(
         static_cast<f32>(image.width), static_cast<f32>(image.height),
         1.0f / static_cast<f32>(image.width), 1.0f / static_cast<f32>(image.height));
+    info.fsr_sharpness = sharpness;
 
-    const u32 pipeline_index = filter == Settings::WindowAdaptationFilter::Lanczos ? 1 : 0;
     renderpass_cache.EndRendering();
     scheduler.Record([this, framebuffer = image.framebuffer, image_handle = image.image,
                       width = image.width, height = image.height, adaptation_set, offset = offset,
@@ -477,8 +475,55 @@ void RendererVulkan::RenderAdaptationImage(const ScreenInfo& screen_info, float 
                                vk::DependencyFlagBits::eByRegion, {}, {}, barrier);
     });
 
-    ASSERT_MSG(adapted_view_count < adapted_views.size(), "Adaptation view pool exhausted");
-    adapted_views[adapted_view_count++] = image.image_view;
+    return image;
+}
+
+void RendererVulkan::RenderAdaptationImage(const ScreenInfo& screen_info, float w, float h,
+                                           Layout::DisplayOrientation orientation,
+                                           Settings::WindowAdaptationFilter filter) {
+    const u32 target_width = std::max(1u, static_cast<u32>(std::lround(w)));
+    const u32 target_height = std::max(1u, static_cast<u32>(std::lround(h)));
+    const u32 scale_factor = GetResolutionScaleFactor();
+    const u32 source_width = std::max(1u, screen_info.texture.width * scale_factor);
+    const u32 source_height = std::max(1u, screen_info.texture.height * scale_factor);
+
+    const vk::Sampler nearest =
+        present_samplers[static_cast<std::size_t>(VideoCore::WindowAdaptationSampler::Nearest)];
+    const vk::Sampler linear =
+        present_samplers[static_cast<std::size_t>(VideoCore::WindowAdaptationSampler::Linear)];
+
+    const auto store_view = [this](const AdaptationImage& image) {
+        ASSERT_MSG(adapted_view_count < adapted_views.size(), "Adaptation view pool exhausted");
+        adapted_views[adapted_view_count++] = image.image_view;
+    };
+
+    if (filter != Settings::WindowAdaptationFilter::Fsr1) {
+        const u32 pipeline_index = filter == Settings::WindowAdaptationFilter::Lanczos ? 1 : 0;
+        auto& image = RenderAdaptationPass(screen_info.image_view, screen_info.texcoords,
+                                           source_width, source_height, target_width, target_height,
+                                           orientation, pipeline_index, nearest, 0.0f);
+        store_view(image);
+        return;
+    }
+
+    const f32 sharpness = static_cast<f32>(Settings::values.fsr_sharpness.GetValue()) / 100.0f;
+    if (!VideoCore::IsWindowAdaptationFsrApplicable(source_width, source_height, target_width,
+                                                    target_height)) {
+        auto& image = RenderAdaptationPass(screen_info.image_view, screen_info.texcoords,
+                                           source_width, source_height, target_width, target_height,
+                                           orientation, 4, linear, sharpness);
+        store_view(image);
+        return;
+    }
+
+    auto& easu_image = RenderAdaptationPass(screen_info.image_view, screen_info.texcoords,
+                                            source_width, source_height, target_width,
+                                            target_height, orientation, 2, linear, sharpness);
+    const Common::Rectangle<f32> full_texcoords{0.0f, 0.0f, 1.0f, 1.0f};
+    auto& rcas_image = RenderAdaptationPass(easu_image.image_view, full_texcoords, easu_image.width,
+                                            easu_image.height, target_width, target_height,
+                                            orientation, 3, nearest, sharpness);
+    store_view(rcas_image);
 }
 
 void RendererVulkan::PrepareRendertarget() {
@@ -632,6 +677,12 @@ void RendererVulkan::CompileShaders() {
         Compile(HostShaders::VULKAN_BICUBIC_FRAG, vk::ShaderStageFlagBits::eFragment, device);
     adaptation_shaders[1] =
         Compile(HostShaders::VULKAN_LANCZOS_FRAG, vk::ShaderStageFlagBits::eFragment, device);
+    adaptation_shaders[2] =
+        Compile(HostShaders::VULKAN_FSR_EASU_FRAG, vk::ShaderStageFlagBits::eFragment, device);
+    adaptation_shaders[3] =
+        Compile(HostShaders::VULKAN_FSR_RCAS_FRAG, vk::ShaderStageFlagBits::eFragment, device);
+    adaptation_shaders[4] =
+        Compile(HostShaders::VULKAN_FSR_FALLBACK_FRAG, vk::ShaderStageFlagBits::eFragment, device);
 
     cursor_vertex_shader =
         Compile(HostShaders::VULKAN_CURSOR_VERT, vk::ShaderStageFlagBits::eVertex, device);

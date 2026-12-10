@@ -7,13 +7,13 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F3 — Integração AMD FSR 1
-- Ação: F3.A2 — Implementar EASU e RCAS no backend OpenGL (concluída)
-- Microação: F3.A2.M4 — Validar build completo, testes e ausência de regressão
-  (concluída)
+- Ação: F3.A3 — Implementar EASU e RCAS no backend Vulkan (em execução)
+- Microação: F3.A3.M1 — Integrar EASU/RCAS ao pipeline Vulkan com fallback
+  (em execução)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: F3.A1 e F3.A2 concluídas; integração OpenGL validada em build e
-  testes; documentação do pipeline ainda descreve Fsr1 como pendente
+- Situação: F3.A1 e F3.A2 concluídas; integração Vulkan de EASU/RCAS
+  implementada, validação em andamento
 
 ## Progresso
 
@@ -21,7 +21,7 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 - Última ação concluída: F3.A2 — Implementar EASU e RCAS no backend OpenGL
 - Última fase concluída e enviada: F2 — Abstração de filtros e pipeline de
   composição
-- Ação ativa: nenhuma
+- Ação ativa: F3.A3 — Implementar EASU e RCAS no backend Vulkan
 
 ## Estado técnico
 
@@ -451,7 +451,7 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
 
 ## Próximo passo
 
-1. Implementar F3.A3 (EASU e RCAS no backend Vulkan) e validar.
+1. Concluir a validação da integração Vulkan em F3.A3.
 2. Prosseguir automaticamente por F3.A4 a F3.A6.
 
 ## Fechamento da fase F2
@@ -839,3 +839,11 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
   `WindowAdaptationCapabilities::fsr1` passa a ser reportado pelos backends.
 - `IsWindowAdaptationFsrApplicable` cobre zero, 1:1, downscale e escala acima
   de 4x por eixo; nove casos novos em `src/tests/video_core/window_adaptation.cpp`.
+
+
+## Histórico da ação F3.A3
+
+| Microação | Resultado | Commit |
+|---|---|---|
+| F3.A3.M1 | Integração EASU/RCAS no pipeline Vulkan | pendente no registro |
+| F3.A3.M2 | Validação de build, testes e SPIR-V | pendente no registro |
