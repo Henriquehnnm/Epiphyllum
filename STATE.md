@@ -7,8 +7,9 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F3 — Integração AMD FSR 1
-- Ação: F3.A5 — Expor nitidez FSR e integrar à configuração (concluída)
-- Microação: F3.A5.M2 — Validação completa e conclusão da ação (concluída)
+- Ação: F3.A6 — Validar qualidade e performance do FSR (em andamento)
+- Microação: F3.A6.M1 — Verificação estática de performance e layers
+  (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
 - Situação: F3.A1 a F3.A5 concluídas; FSR 1 integrado em OpenGL e Vulkan com
@@ -16,7 +17,7 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 ## Progresso
 
-- Última microação concluída: F3.A5.M2
+- Última microação concluída: F3.A6.M1
 - Última ação concluída: F3.A5 — Expor nitidez FSR e integrar à configuração
 - Última fase concluída e enviada: F2 — Abstração de filtros e pipeline de
   composição
@@ -940,3 +941,33 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
   conversão) na seção 3.2.2 e na seção de configurações.
 - `git diff --check` sem erros; worktree contém apenas a exclusão
   preexistente de `AI-POLICY.md`, isolada dos commits.
+
+## Histórico da ação F3.A6
+
+| Microação | Resultado | Commit |
+|---|---|---|
+| F3.A6.M1 | Auditoria estática de performance e layers | deste registro |
+
+### Validação da F3.A6.M1
+
+- Esperas ociosas: nenhum `glFinish` no projeto; `device.waitIdle()` ocorre
+  apenas no destrutor do `RendererVulkan` e `graphics_queue.waitIdle()` apenas
+  na recriação da swapchain (caminho `[[unlikely]]` de resize/vsync), ambos
+  preexistentes e fora da apresentação normal. `glReadPixels` aparece somente
+  nos caminhos de screenshot e frame dumping.
+- Alocações por frame: os passes de adaptação usam `std::array` de vértices
+  na pilha, `glBufferSubData` sobre VBO reutilizado, mapeamento do
+  `vertex_buffer` Vulkan e descriptor heap pré-alocado; caches LRU OpenGL e
+  pool Vulkan reutilizam destinos por dimensão. Pipelines e programas são
+  criados uma única vez na inicialização.
+- Dupla aplicação: o filtro escolhido atua somente na adaptação por tela/olho
+  (sampler direto ou passes EASU/RCAS/Bicubic/Lanczos); a composição amostra o
+  intermediário 1:1 com nearest; o transporte final usa `GL_LINEAR`
+  (`glBlitFramebuffer`) e `vk::Filter::eLinear` (`CopyToSwapchain`) fixos.
+- Validation layers: `/usr/share/vulkan/explicit_layer.d` contém apenas
+  `VkLayer_FROG_gamescope_wsi`, `VkLayer_MESA_anti_lag` e
+  `VkLayer_MESA_device_select`; `VK_LAYER_KHRONOS_validation` não está
+  disponível neste ambiente.
+- A validação visual interativa (layouts único, duplo e estereoscópico) não
+  foi executada por ausência de GPU/ROM/display; o roteiro reproduzível da
+  F2.A6 permanece válido e deve incluir a opção Fsr1 com nitidez 0, 25 e 200.
