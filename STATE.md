@@ -8,7 +8,7 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 - Fase: F2 — Abstração de filtros e pipeline de composição
 - Ação: F2.R — Corrigir as invariantes do pré-passe de adaptação (em execução)
-- Microação: F2.R.M2 — Corrigir flip e blending do pré-passe OpenGL (concluída)
+- Microação: F2.R.M3 — Revalidar, documentar e fechar a correção (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
 - Situação: F2 enviada, com correção local F2.R em execução; F3 autorizada na
@@ -16,12 +16,13 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 ## Progresso
 
-- Última microação concluída: F2.R.M2
-- Última ação concluída: F2.A6 — Validar filtros convencionais
+- Última microação concluída: F2.R.M3
+- Última ação concluída: F2.R — Corrigir as invariantes do pré-passe de
+  adaptação
 - Última fase concluída e enviada: F2 — Abstração de filtros e pipeline de
   composição
 - Ação ativa: nenhuma
-- Próxima ação: F2.R.M3 — Revalidar, documentar e fechar a correção
+- Próxima ação: F3.A1 — Vendorizar o FidelityFX FSR 1
 
 ## Estado técnico
 
@@ -767,7 +768,7 @@ começa após a conclusão da F2.R.
 | Microação | Resultado | Commit |
 |---|---|---|
 | F2.R.M1 | Opacidade removida do pré-passe Vulkan | `c37b97cd2` |
-| F2.R.M2 | Flip e blending corrigidos no pré-passe OpenGL | pendente no registro |
+| F2.R.M2 | Flip e blending corrigidos no pré-passe OpenGL | `5a7be6a37` |
 | F2.R.M3 | Revalidação e documentação da correção | pendente no registro |
 
 ### Validação da F2.R.M1
@@ -785,3 +786,21 @@ começa após a conclusão da F2.R.
 - O blending é desabilitado durante o passe intermediário e restaurado antes
   do draw final, evitando opacidade dupla e leitura de dados não inicializados.
 - `video_core` compilou com as duas correções; `git diff --check` limpo.
+
+### Validação da F2.R.M3
+
+- `cmake --build /home/henrique/epiphyllum-build -j3` concluído, incluindo
+  `citra_qt` e `bin/Release/azahar`.
+- `ctest --test-dir /home/henrique/epiphyllum-build --output-on-failure`: 85
+  entradas, 80 aprovadas, 5 puladas e 0 falhas (12,74 s).
+- `git diff --check` sem erros.
+- A documentação registra as invariantes de orientação, blending e opacidade do
+  pré-passe.
+- A validação em GPU com video dumping, opacidade personalizada e validation
+  layers continua dependente de hardware/display e segue como limitação.
+
+## Conclusão da ação F2.R
+
+- Os três defeitos identificados na auditoria pós-F2 foram corrigidos.
+- A ação está concluída localmente; o push permanece reservado ao fechamento da
+  fase F3.

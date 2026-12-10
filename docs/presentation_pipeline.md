@@ -267,10 +267,14 @@ executam um passe intermediário antes da composição:
    por tamanho de destino. O cache mantém até dois tamanhos por alvo, com
    evicção LRU, para não realocar em resize alternado.
 2. O passe desenha a tela/olho no FBO intermediário com o shader de adaptação e
-   o mesmo mapeamento de orientação usado pela composição direta.
-3. `RestoreWindowState` restaura viewport, matriz ortográfica e o programa de
+   o mapeamento de orientação da origem. O intermediário não aplica
+   `layout_flipped`; o flip ocorre uma única vez na composição final.
+3. O blending é desabilitado apenas durante o passe intermediário e restaurado
+   antes do draw final, para não combinar o resultado com dados não
+   inicializados nem aplicar a opacidade duas vezes.
+4. `RestoreWindowState` restaura viewport, matriz ortográfica e o programa de
    apresentação.
-4. A composição desenha o intermediário 1:1 com o sampler nearest, aplicando o
+5. A composição desenha o intermediário 1:1 com o sampler nearest, aplicando o
    shader de pós-processamento normalmente.
 
 No modo estéreo de tela única, dois alvos intermediários são mantidos para os
@@ -388,7 +392,9 @@ três image views de tela a esse sampler, e o render pass da janela é iniciado
 com o pipeline de apresentação corrente.
 
 Para Bicubic e Lanczos, `DrawScreens` executa um pre-passe antes de
-`PrepareDraw`, fora do render pass principal:
+`PrepareDraw`, fora do render pass principal. O pre-passe não registra
+`vkCmdSetBlendConstants`: a opacidade é aplicada somente depois, dentro do
+render pass da janela.
 
 1. `DrawScreenLayout` é chamado com `adaptation_mode` ativo e enumera as mesmas
    telas/olhos do caminho normal.
