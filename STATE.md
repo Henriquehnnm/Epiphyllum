@@ -6,19 +6,19 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 ## Posição atual
 
-- Fase: F3 — Integração AMD FSR 1
-- Ação: F3.A6 — Validar qualidade e performance do FSR (em andamento)
-- Microação: F3.A6.M1 — Verificação estática de performance e layers
-  (concluída)
+- Fase: F3 — Integração AMD FSR 1 (concluída localmente)
+- Ação: F3.A6 — Validar qualidade e performance do FSR (concluída)
+- Microação: F3.A6.M2 — Validação final da fase e fechamento (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: F3.A1 a F3.A5 concluídas; FSR 1 integrado em OpenGL e Vulkan com
-  fallback seguro e nitidez configurável em todos os frontends
+- Situação: F3.A1 a F3.A6 concluídas; FSR 1 integrado em OpenGL e Vulkan com
+  fallback seguro, nitidez configurável e validações estáticas e de build
+  aprovadas; push de fechamento da fase é o próximo passo
 
 ## Progresso
 
-- Última microação concluída: F3.A6.M1
-- Última ação concluída: F3.A5 — Expor nitidez FSR e integrar à configuração
+- Última microação concluída: F3.A6.M2
+- Última ação concluída: F3.A6 — Validar qualidade e performance do FSR
 - Última fase concluída e enviada: F2 — Abstração de filtros e pipeline de
   composição
 - Ação ativa: nenhuma
@@ -451,9 +451,9 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
 
 ## Próximo passo
 
-1. F3.A6: validação final do FSR (build, testes, verificação estática de
-   stalls/alocações/dupla aplicação e registro das limitações de GPU).
-2. Fechamento da fase F3 e parada para confirmação antes do push.
+1. Fechamento da fase F3: verificar worktree e remotes, executar o push sem
+   `--force` e registrar o resultado.
+2. Parar para confirmação do desenvolvedor antes de iniciar a fase F4.
 
 ## Fechamento da fase F2
 
@@ -946,7 +946,8 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
 
 | Microação | Resultado | Commit |
 |---|---|---|
-| F3.A6.M1 | Auditoria estática de performance e layers | deste registro |
+| F3.A6.M1 | Auditoria estática de performance e layers | `e8c1274ef` |
+| F3.A6.M2 | Validação final da fase e fechamento | deste registro |
 
 ### Validação da F3.A6.M1
 
@@ -971,3 +972,28 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
 - A validação visual interativa (layouts único, duplo e estereoscópico) não
   foi executada por ausência de GPU/ROM/display; o roteiro reproduzível da
   F2.A6 permanece válido e deve incluir a opção Fsr1 com nitidez 0, 25 e 200.
+
+### Validação da F3.A6.M2
+
+- `cmake --build /home/henrique/epiphyllum-build -j3` concluído, incluindo
+  `citra_qt` e `bin/Release/azahar`.
+- `ctest --test-dir /home/henrique/epiphyllum-build --output-on-failure`:
+  86 entradas, 81 aprovadas, 5 puladas e 0 falhas (17,34 s).
+- Os seis shaders FSR gerados foram revalidados com
+  `/tmp/opencode/glslang-build/StandAlone/glslang`:
+  - GL430 e SPIR-V (`-V`): EASU, RCAS e fallback aprovados.
+  - GLES 320: aprovados com `#version 320 es` como primeira linha, pois o
+    perfil ES exige a diretiva antes dos comentários; o `//? #version 430
+    core` dos wrappers é ativado em runtime pelo carregador de shaders.
+- Nenhuma alteração de código nesta microação; o checkout compilado equivale
+  ao commitado, exceto pela exclusão preexistente de `AI-POLICY.md`.
+
+### Limitações da validação da F3
+
+- Sem GPU, ROM e display interativo, a validação visual dos layouts não foi
+  executada; roteiro reproduzível na F2.A6, incluindo Fsr1 e nitidez 0/25/200.
+- Sem `VK_LAYER_KHRONOS_validation` no ambiente, os pipelines Vulkan não foram
+  validados em runtime por layers.
+- Sem NDK/SDK Android, o backend GLES Android não foi compilado; a
+  compatibilidade foi validada estaticamente e via glslang ES320.
+- `ENABLE_FFMPEG=OFF`: video dumping permanece fora da validação.

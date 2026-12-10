@@ -164,7 +164,7 @@ aplicáveis.
   - Validar limites, default e persistência da nitidez.
   - Atualizar a UI Qt e os defaults de Android/libretro quando aplicável.
 
-- [ ] **F3.A6 — Validar qualidade e performance do FSR**
+- [x] **F3.A6 — Validar qualidade e performance do FSR**
   - Validar visualmente em layouts de tela única, dupla e estereoscópica.
   - Verificar ausência de stalls, alocações por frame e dupla aplicação.
   - Executar validation layers Vulkan quando disponíveis.
