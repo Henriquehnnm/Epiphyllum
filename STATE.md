@@ -1137,3 +1137,6 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
   GLES 320; os constantes de blur foram pré-calculados devido a restrição de
   inicializador não constante no perfil ES.
 - `clang-format` aplicado nos arquivos C++; `git diff --check` sem erros.
+- Correção de escopo: os `CMakeLists.txt` alterados por `clang-format` de forma
+  indevida foram restaurados ao formato anterior, mantendo apenas as entradas
+  novas da ambient pipeline.
