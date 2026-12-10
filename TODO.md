@@ -144,7 +144,7 @@ aplicáveis.
   - Incluir licença, proveniência e versão de referência.
   - Registrar a integração de build sem dependência dinâmica.
 
-- [ ] **F3.A2 — Implementar EASU e RCAS no backend OpenGL**
+- [x] **F3.A2 — Implementar EASU e RCAS no backend OpenGL**
   - Compilar os passes uma única vez por configuração.
   - Tratar upscale, escala 1:1 e entradas inválidas com fallback Bilinear.
   - Reutilizar destinos intermediários por dimensões.

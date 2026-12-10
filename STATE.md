@@ -7,21 +7,21 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F3 — Integração AMD FSR 1
-- Ação: F3.A2 — Implementar EASU e RCAS no backend OpenGL (em execução)
-- Microação: F3.A2.M3 — Integrar os passes OpenGL, fallback e caches por
-  dimensões (em execução)
+- Ação: F3.A2 — Implementar EASU e RCAS no backend OpenGL (concluída)
+- Microação: F3.A2.M4 — Validar build completo, testes e ausência de regressão
+  (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: F3.A1 concluída; F3.A2.M1 e F3.A2.M2 concluídas; integração
-  OpenGL de EASU/RCAS implementada, validação em andamento
+- Situação: F3.A1 e F3.A2 concluídas; integração OpenGL validada em build e
+  testes; documentação do pipeline ainda descreve Fsr1 como pendente
 
 ## Progresso
 
-- Última microação concluída: F3.A2.M2
-- Última ação concluída: F3.A1 — Vendorizar o FidelityFX FSR 1
+- Última microação concluída: F3.A2.M4
+- Última ação concluída: F3.A2 — Implementar EASU e RCAS no backend OpenGL
 - Última fase concluída e enviada: F2 — Abstração de filtros e pipeline de
   composição
-- Ação ativa: F3.A2 — Implementar EASU e RCAS no backend OpenGL
+- Ação ativa: nenhuma
 
 ## Estado técnico
 
@@ -451,8 +451,8 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
 
 ## Próximo passo
 
-1. Concluir a validação e o fechamento de F3.A2.
-2. Prosseguir automaticamente por F3.A3 a F3.A6.
+1. Implementar F3.A3 (EASU e RCAS no backend Vulkan) e validar.
+2. Prosseguir automaticamente por F3.A4 a F3.A6.
 
 ## Fechamento da fase F2
 
