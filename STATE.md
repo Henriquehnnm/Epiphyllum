@@ -6,23 +6,22 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 ## Posição atual
 
-- Fase: F3 — Integração AMD FSR 1 (correção F3.R concluída localmente)
-- Ação: F3.R — Corrigir a orientação dos passes de adaptação (concluída)
-- Microação: F3.R.M3 — Documentação, validação final e registro das
-  limitações (concluída)
+- Fase: F4 — Apresentação, captura e dumping
+- Ação: F4.A0 — Adicionar ambient blur nas áreas vazias
+- Microação: F4.A0.M1 — Adicionar chaves, valores persistentes, defaults e
+  testes (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: o desenvolvedor relatou imagem de cabeça para baixo em Bicubic,
-  Lanczos e Fsr1 e pediu para não enviar; a correção F3.R está em andamento e
-  o push segue bloqueado até a validação visual
+- Situação: F3 concluída e enviada; F4 iniciada pelo desenvolvedor com a ação
+  F4.A0
 
 ## Progresso
 
-- Última microação concluída: F3.R.M3
+- Última microação concluída: F4.A0.M1
 - Última ação concluída: F3.R — Corrigir a orientação dos passes de adaptação
 - Última fase concluída e enviada: F2 — Abstração de filtros e pipeline de
   composição
-- Ação ativa: nenhuma
+- Ação ativa: F4.A0 — Adicionar ambient blur nas áreas vazias
 
 ## Estado técnico
 
@@ -1103,3 +1102,21 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
 - Nenhum push realizado; `origin/master` segue sem os commits locais da F3.
 - Limitações: a validação visual depende do desenvolvedor (GPU/ROM/display);
   `VK_LAYER_KHRONOS_validation` e NDK/SDK Android ausentes no ambiente.
+
+## Histórico da ação F4.A0
+
+| Microação | Resultado | Commit |
+|---|---|---|
+| F4.A0.M1 | Chaves, valores persistentes, defaults e testes | deste registro |
+
+### Validação da F4.A0.M1
+
+- `ambient_blur` adicionada com default `false`.
+- `ambient_blur_dim` adicionada com default 45 e faixa 35–55.
+- `ambient_blur_temporal` adicionada com default 90 e faixa 0–100.
+- `cmake --build /home/henrique/epiphyllum-build --target tests -j3`
+  concluído.
+- `ctest --test-dir /home/henrique/epiphyllum-build --output-on-failure`:
+  89 entradas, 84 aprovadas, 5 puladas e 0 falhas.
+- `git diff --check` sem erros; a exclusão preexistente de `AI-POLICY.md`
+  permanece fora do commit.

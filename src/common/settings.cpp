@@ -131,6 +131,9 @@ void LogSettings() {
     log_setting("Renderer_WindowAdaptationFilter",
                 GetWindowAdaptationFilterName(values.window_adaptation_filter.GetValue()));
     log_setting("Renderer_FsrSharpness", values.fsr_sharpness.GetValue());
+    log_setting("Renderer_AmbientBlur", values.ambient_blur.GetValue());
+    log_setting("Renderer_AmbientBlurDim", values.ambient_blur_dim.GetValue());
+    log_setting("Renderer_AmbientBlurTemporal", values.ambient_blur_temporal.GetValue());
     log_setting("Renderer_TextureFilter", GetTextureFilterName(values.texture_filter.GetValue()));
     log_setting("Renderer_TextureSampling",
                 GetTextureSamplingName(values.texture_sampling.GetValue()));
@@ -275,6 +278,9 @@ void RestoreGlobalState(bool is_powered_on) {
     values.filter_mode.SetGlobal(true);
     values.window_adaptation_filter.SetGlobal(true);
     values.fsr_sharpness.SetGlobal(true);
+    values.ambient_blur.SetGlobal(true);
+    values.ambient_blur_dim.SetGlobal(true);
+    values.ambient_blur_temporal.SetGlobal(true);
     values.pp_shader_name.SetGlobal(true);
     values.anaglyph_shader_name.SetGlobal(true);
     values.dump_textures.SetGlobal(true);

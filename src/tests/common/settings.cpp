@@ -59,6 +59,34 @@ TEST_CASE("fsr_sharpness clamps values to its declared range", "[common][setting
     REQUIRE(sharpness.GetValue() == 0);
 }
 
+TEST_CASE("Ambient blur settings expose the expected defaults", "[common][settings]") {
+    REQUIRE(Settings::values.ambient_blur.GetLabel() == "ambient_blur");
+    REQUIRE_FALSE(Settings::values.ambient_blur.GetDefault());
+
+    REQUIRE(Settings::values.ambient_blur_dim.GetLabel() == "ambient_blur_dim");
+    REQUIRE(Settings::values.ambient_blur_dim.GetDefault() == 45);
+
+    REQUIRE(Settings::values.ambient_blur_temporal.GetLabel() == "ambient_blur_temporal");
+    REQUIRE(Settings::values.ambient_blur_temporal.GetDefault() == 90);
+}
+
+TEST_CASE("Ambient blur numeric settings clamp to their declared range",
+          "[common][settings]") {
+    Settings::SwitchableSetting<u32, true> dim{45, 35, 55, "ambient_blur_dim_test"};
+    Settings::SwitchableSetting<u32, true> temporal{90, 0, 100,
+                                                    "ambient_blur_temporal_test"};
+
+    dim.SetValue(0);
+    REQUIRE(dim.GetValue() == 35);
+    dim.SetValue(100);
+    REQUIRE(dim.GetValue() == 55);
+
+    temporal.SetValue(255);
+    REQUIRE(temporal.GetValue() == 100);
+    temporal.SetValue(0);
+    REQUIRE(temporal.GetValue() == 0);
+}
+
 TEST_CASE("MigrateFilterMode maps legacy modes", "[common][settings]") {
     using Settings::WindowAdaptationFilter;
 

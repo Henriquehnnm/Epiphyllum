@@ -718,6 +718,10 @@ struct Values {
     SwitchableSetting<WindowAdaptationFilter> window_adaptation_filter{
         WindowAdaptationFilter::Bilinear, Keys::window_adaptation_filter};
     SwitchableSetting<u32, true> fsr_sharpness{25, 0, 200, Keys::fsr_sharpness};
+    SwitchableSetting<bool> ambient_blur{false, Keys::ambient_blur};
+    SwitchableSetting<u32, true> ambient_blur_dim{45, 35, 55, Keys::ambient_blur_dim};
+    SwitchableSetting<u32, true> ambient_blur_temporal{90, 0, 100,
+                                                       Keys::ambient_blur_temporal};
     SwitchableSetting<std::string> pp_shader_name{"None (builtin)", Keys::pp_shader_name};
     SwitchableSetting<std::string> anaglyph_shader_name{"Dubois (builtin)",
                                                         Keys::anaglyph_shader_name};
