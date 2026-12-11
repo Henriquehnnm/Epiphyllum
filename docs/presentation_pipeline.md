@@ -662,6 +662,14 @@ dimensões do screenshot vêm do fator de resolução selecionado, não do taman
 atual da janela. O filtro de adaptação continua sendo aplicado por tela/olho
 nessa composição.
 
+O `RendererBase::RequestScreenshot` recebe `is_secondary`, para que o backend
+componha a captura com o estado da janela capturada. Em OpenGL isso escolhe a
+instância de `AmbientBlur` correspondente: `main_ambient` para a janela
+principal e `secondary_ambient` para a secundária, preservando históricos
+temporais independentes. Sem esse parâmetro, a captura da janela secundária
+usaria o histórico da janela principal e o fundo da captura divergiria do fundo
+exibido. A seleção anterior é restaurada ao fim da captura.
+
 O backend software não consome `RendererSettings::screenshot_requested`;
 portanto, a captura via renderer não é concluída nesse backend.
 

@@ -7,21 +7,22 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F4 — Apresentação, captura e dumping
-- Ação: nenhuma ativa; F4.A1 concluída localmente
-- Microação: F4.A1.M3 — Validação ponta a ponta (concluída)
+- Ação: F4.A2 — Garantir composição filtrada em screenshots
+- Microação: F4.A2.M1 — Corrigir a divergência de ambiente na captura da
+  janela secundária (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: F4.A1 concluída; F5.A0 (renomeação completa da identidade)
-  adicionada ao roadmap pelo desenvolvedor; próxima ação F4.A2 (composição
-  filtrada em screenshots) aguarda confirmação do desenvolvedor
+- Situação: F4.A2 (composição filtrada em screenshots) iniciada por autorização
+  do desenvolvedor; F5.A0 permanece no roadmap pós-Beta 1
 
 ## Progresso
 
-- Última microação concluída: F4.A1.M3
+- Última microação concluída: F4.A2.M1 — Captura da janela secundária usa a
+  instância de ambiente correta
 - Última ação concluída: F4.A1 — Garantir a persistência das novas configurações
 - Última fase concluída e enviada: F2 — Abstração de filtros e pipeline de
   composição
-- Ação ativa: nenhuma
+- Ação ativa: F4.A2 — Garantir composição filtrada em screenshots
 
 ## Estado técnico
 
@@ -1255,6 +1256,40 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
 - Observação de governança: o registro da validação da M3 ficou no mesmo commit
   do teste da M2 (`75f32ef83`); o histórico não foi reescrito.
 - Nenhum push foi feito; o push continua reservado ao fechamento da fase.
+
+## Histórico da ação F4.A2
+
+| Microação | Resultado | Commit |
+|---|---|---|
+| F4.A2.M1 | Captura da janela secundária usa a instância de ambiente correta | deste registro |
+| F4.A2.M2 | Guarda estrutural de composição da captura | deste registro |
+| F4.A2.M3 | Build completo, testes e limitações registradas | deste registro |
+
+### Auditoria e correção da F4.A2.M1
+
+- Caminho OpenGL: `RendererOpenGL::RenderScreenshot` compõe em um framebuffer
+  dedicado chamando o mesmo `DrawScreens(layout, false)` da apresentação, que
+  aplica a adaptação por tela/olho e o fundo ambiente antes das telas.
+- Caminho Vulkan: `RendererVulkan::RenderScreenshot` despacha para
+  `TryRenderScreenshotWithHostMemory` ou `RenderScreenshotWithStagingCopy`;
+  ambos recriam um frame e chamam `DrawScreens(&frame, layout, false)`, o mesmo
+  caminho de composição da apresentação.
+- Divergência encontrada: `RendererOpenGL` mantém duas instâncias de
+  `AmbientBlur`, `main_ambient` e `secondary_ambient`, com históricos temporais
+  independentes. A captura usava sempre `active_ambient`, que pode apontar para
+  a janela principal mesmo quando a captura vem da janela secundária. Nesse
+  caso a imagem capturada divergia do fundo exibido.
+- Correção: `RendererBase::RequestScreenshot` passou a receber `is_secondary`;
+  `GRenderWindow::CaptureScreenshot` repassa `isSecondary()`; o backend OpenGL
+  seleciona `secondary_ambient` ou `main_ambient` durante a captura e restaura
+  a seleção anterior ao final. O Vulkan não mantém estado por janela nesse
+  ponto e usa o mesmo frame recriado.
+- A opção tem default `false`, preservando chamadas existentes e o
+  comportamento quando o ambient blur está desativado.
+- `docs/presentation_pipeline.md` (seção 9.1) documenta o parâmetro e a
+  seleção de instância.
+- Validação: `tests` e `citra_meta` compilados; `clang-format --dry-run
+  --Werror` limpo em `renderer_base.{h,cpp}`, `bootmanager.cpp` e no teste.
 
 ## Inventário de renomeação (F5.A0)
 

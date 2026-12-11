@@ -30,6 +30,9 @@ struct RendererSettings {
     void* screenshot_bits{};
     std::function<void(bool)> screenshot_complete_callback;
     Layout::FramebufferLayout screenshot_framebuffer_layout;
+    /// Whether the screenshot belongs to the secondary window, so backends can
+    /// reuse the composition state that is specific to that window.
+    bool screenshot_is_secondary{false};
     // Renderer
     std::atomic_bool bg_color_update_requested{false};
     std::atomic_bool shader_update_requested{false};
@@ -103,9 +106,13 @@ public:
     /// Returns true if a screenshot is being processed
     [[nodiscard]] bool IsScreenshotPending() const;
 
-    /// Request a screenshot of the next frame
+    /**
+     * Request a screenshot of the next frame
+     * @param is_secondary Whether the screenshot is for the secondary window, so
+     *                     backends compose it with that window's own state
+     */
     void RequestScreenshot(void* data, std::function<void(bool)> callback,
-                           const Layout::FramebufferLayout& layout);
+                           const Layout::FramebufferLayout& layout, bool is_secondary = false);
 
 protected:
     /// Waits until the GPU is at most one game frame behind the emulation.

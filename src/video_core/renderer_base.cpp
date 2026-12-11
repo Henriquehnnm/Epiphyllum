@@ -91,7 +91,7 @@ bool RendererBase::IsScreenshotPending() const {
 }
 
 void RendererBase::RequestScreenshot(void* data, std::function<void(bool)> callback,
-                                     const Layout::FramebufferLayout& layout) {
+                                     const Layout::FramebufferLayout& layout, bool is_secondary) {
     if (settings.screenshot_requested) {
         LOG_ERROR(Render, "A screenshot is already requested or in progress, ignoring the request");
         return;
@@ -99,6 +99,7 @@ void RendererBase::RequestScreenshot(void* data, std::function<void(bool)> callb
     settings.screenshot_bits = data;
     settings.screenshot_complete_callback = callback;
     settings.screenshot_framebuffer_layout = layout;
+    settings.screenshot_is_secondary = is_secondary;
     settings.screenshot_requested = true;
 }
 } // namespace VideoCore

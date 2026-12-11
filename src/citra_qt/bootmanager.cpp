@@ -783,7 +783,7 @@ void GRenderWindow::CaptureScreenshot(u32 res_scale, const QString& screenshot_p
                 LOG_ERROR(Frontend, "Failed to save screenshot to \"{}\"", std_screenshot_path);
             }
         },
-        layout);
+        layout, isSecondary());
 }
 
 void GRenderWindow::OnMinimalClientAreaChangeRequest(std::pair<u32, u32> minimal_size) {

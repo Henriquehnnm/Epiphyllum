@@ -184,6 +184,11 @@ void RendererOpenGL::RenderScreenshot() {
         state.draw.read_framebuffer = state.draw.draw_framebuffer = screenshot_framebuffer.handle;
         state.Apply();
 
+        // Compose with the ambient instance that belongs to the captured window, so the
+        // screenshot matches the composition that window is presenting.
+        AmbientBlur* old_ambient = active_ambient;
+        active_ambient = settings.screenshot_is_secondary ? &secondary_ambient : &main_ambient;
+
         const Layout::FramebufferLayout layout{settings.screenshot_framebuffer_layout};
 
         GLuint renderbuffer;
@@ -203,6 +208,7 @@ void RendererOpenGL::RenderScreenshot() {
         state.draw.draw_framebuffer = old_draw_fb;
         state.Apply();
         glDeleteRenderbuffers(1, &renderbuffer);
+        active_ambient = old_ambient;
 
         settings.screenshot_complete_callback(true);
     }
