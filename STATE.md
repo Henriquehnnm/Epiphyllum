@@ -257,8 +257,9 @@ de testes existente e registrar limitações e comandos reproduzíveis.
   `qt6-qtmultimedia-devel`, `qt6-qttools-devel`). O Qt 6.10.3 baixado via
   `aqtinstall` foi descartado porque exige ICU 73 e o Fedora fornece ICU 78;
   no Linux o projeto força `USE_SYSTEM_QT`.
-- O build fica em `/home/henrique/epiphyllum-build`, fora do worktree,
-  porque o `+` de `C++` no caminho quebra a regex do CMake do OpenAL Soft.
+- O build fica em `/home/henrique/Projetos/build/epiphyllum`, fora do
+  worktree, porque o `+` de `C++` no caminho quebra a regex do CMake do OpenAL
+  Soft.
 - `ENABLE_FFMPEG=OFF` evita a exigência de FFmpeg 7.x; video dumping por
   FFmpeg fica fora do baseline.
 - `ENABLE_LTO=OFF` reduz memória e tempo de build sem alterar a semântica.
@@ -304,14 +305,15 @@ de testes existente e registrar limitações e comandos reproduzíveis.
 - Qt 6.11.2 do sistema com `qt6-qtbase-devel`, `qt6-qtbase-private-devel`,
   `qt6-qtmultimedia-devel` e `qt6-qttools-devel`.
 - GCC 16.2.1, CMake 4.3.0 e Ninja 1.13.2.
-- Build fora do worktree, em `/home/henrique/epiphyllum-build`, porque o
-  `+` do caminho do repositório quebra a regex do CMake do OpenAL Soft.
+- Build fora do worktree, em `/home/henrique/Projetos/build/epiphyllum`,
+  porque o `+` do caminho do repositório quebra a regex do CMake do OpenAL
+  Soft.
 
 **Configuração**
 
 ```bash
 cmake -S /home/henrique/Projetos/C++/Epiphyllum \
-  -B /home/henrique/epiphyllum-build -G Ninja \
+  -B /home/henrique/Projetos/build/epiphyllum -G Ninja \
   -DCMAKE_BUILD_TYPE=Release \
   -DENABLE_FFMPEG=OFF \
   -DENABLE_LTO=OFF \
@@ -322,17 +324,17 @@ Ao trocar de um prefixo Qt anterior, limpar as entradas antigas do cache:
 
 ```bash
 cmake -S /home/henrique/Projetos/C++/Epiphyllum \
-  -B /home/henrique/epiphyllum-build \
+  -B /home/henrique/Projetos/build/epiphyllum \
   -DCMAKE_PREFIX_PATH= -U 'Qt6*'
 ```
 
 **Compilação e testes**
 
 ```bash
-cmake --build /home/henrique/epiphyllum-build --target tests -j3
-cmake --build /home/henrique/epiphyllum-build --target citra_qt -j3
-cmake --build /home/henrique/epiphyllum-build --target citra_meta -j3
-ctest --test-dir /home/henrique/epiphyllum-build -C Release \
+cmake --build /home/henrique/Projetos/build/epiphyllum --target tests -j3
+cmake --build /home/henrique/Projetos/build/epiphyllum --target citra_qt -j3
+cmake --build /home/henrique/Projetos/build/epiphyllum --target citra_meta -j3
+ctest --test-dir /home/henrique/Projetos/build/epiphyllum -C Release \
   --output-on-failure
 ```
 
