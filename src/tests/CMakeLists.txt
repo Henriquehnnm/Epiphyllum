@@ -3,6 +3,7 @@ add_executable(tests
     common/file_util.cpp
     common/param_package.cpp
     common/settings.cpp
+    common/settings_persistence.cpp
     common/slot_vector.cpp
     core/core_timing.cpp
     core/file_sys/path_parser.cpp
@@ -34,6 +35,10 @@ endif()
 
 target_link_libraries(tests PRIVATE citra_common citra_core video_core audio_core)
 target_link_libraries(tests PRIVATE ${PLATFORM_LIBRARIES} catch2 nihstro-headers Threads::Threads)
+
+# The settings persistence guard reads the real source tree to check that every
+# Epiphyllum setting is registered in QtConfig for reading and writing.
+target_compile_definitions(tests PRIVATE EPIPHYLLUM_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
 
 if (ENABLE_LIBRETRO)
     target_link_libraries(tests PRIVATE $<TARGET_OBJECTS:citra_libretro_common>)
