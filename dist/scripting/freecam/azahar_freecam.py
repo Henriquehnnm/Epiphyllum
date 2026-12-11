@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Free camera client for Azahar.
+Free camera client for Epiphyllum.
 
-Reads a controller, moves a camera and sends the resulting matrix to Azahar's RPC
+Reads a controller, moves a camera and sends the resulting matrix to Epiphyllum's RPC
 server, which multiplies the position of every vertex by it. The matrix is
 
     M = P * C^-1 * P^-1
@@ -18,7 +18,7 @@ import struct
 import sys
 import time
 
-# Azahar's RPC server
+# Epiphyllum's RPC server
 HOST = "127.0.0.1"
 PORT = 45987
 

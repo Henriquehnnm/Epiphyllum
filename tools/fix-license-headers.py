@@ -150,7 +150,7 @@ def repo_root():
     try:
         return git("rev-parse", "--show-toplevel").strip()
     except (RuntimeError, FileNotFoundError):
-        sys.exit("error: this script must be run from inside the Azahar git repository")
+        sys.exit("error: this script must be run from inside the Epiphyllum git repository")
 
 
 def resolve_base(root, base):

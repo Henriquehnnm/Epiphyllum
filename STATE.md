@@ -1694,3 +1694,49 @@ Registradas antes da execução; a ação permanece pendente.
 Ressalva: Android é build praticamente sem validação local (sem NDK/SDK neste
 ambiente), e a validação visual depende do desenvolvedor. Ambos os pontos devem
 ser revalidados no início da execução da F5.A0.
+
+## Histórico da ação F5.A0
+
+Ação iniciada com autorização do desenvolvedor. Escopo: renomeação visual
+completa e identificadores de distribuição aprovados. Android e identificador
+de bundle macOS foram **adiados** nesta execução por decisão do desenvolvedor,
+pois não há NDK/SDK nem toolchain macOS neste ambiente; ficam registrados como
+pendência de microação futura.
+
+### F5.A0.M1 — Inventário final e regra
+
+Concluída. O inventário e as decisões estão registrados nas seções anteriores.
+O `AGENTS.md` (seções 1 e 11) já reflete o escopo aprovado e continua proibindo
+a renomeação de código interno, alvos CMake, chaves persistidas e
+identificadores de compatibilidade.
+
+Próxima microação: F5.A0.M2 — identidade apresentada na interface e tooling.
+
+### F5.A0.M2 — Identidade apresentada na interface e tooling
+
+Concluída.
+
+- Qt: About, títulos de janela, menús, diálogos, mensagens de erro, prompt de
+  migração, rótulos de atalho e nomes de dispositivo de áudio passaram a usar
+  "Epiphyllum". O About também atualizou o aviso de não afiliação à Nintendo.
+- Libretro: `library_name`, mensagens de erro e opções de armazenamento usam
+  "Epiphyllum". O nome do alvo e da biblioteca permanecem `citra_libretro` /
+  `azahar_libretro` até a microação de empacotamento.
+- Sala (`citra_room`), mensagens do Artic e metadados de arquivos
+  (`file_derived`, `tar_file`) e cabeçalho de log foram atualizados.
+- Vulkan: `pApplicationName`/`pEngineName` deixaram de expor "Citra" e passaram
+  a usar "Epiphyllum"/"Epiphyllum Vulkan".
+- Scripts/tooling: `AzaharRPC` virou `EpiphyllumRPC`; freecam e
+  `basic-mxe-config.sh` usam a nova marca.
+- Compatibilidade de atalhos: o atalho "Exit Epiphyllum" lê a configuração
+  legada do grupo "Exit Azahar" quando a nova chave ainda não existe, evitando
+  perder personalizações existentes.
+- Preservados intencionalmente: copyrights "Citra/Azahar Emulator Project",
+  URLs `azahar-emu.org` e `github.com/azahar-emu`, o nome da ferramenta externa
+  "Azahar Artic Setup Tool", `EmulatorIDs::AZAHAR_EMULATOR`, diretórios
+  `LEGACY_*_DATA_DIR` e o bloco macOS (adiado).
+- Validação: `cmake --build ... --target citra_qt` concluído. O alvo libretro
+  não está habilitado nesta configuração de build, então suas alterações não
+  foram compiladas localmente.
+
+Próxima microação: F5.A0.M3 — executáveis e empacotamento Linux.

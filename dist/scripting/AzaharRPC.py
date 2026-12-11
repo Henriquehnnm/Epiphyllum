@@ -52,7 +52,7 @@ CIRCLE_PAD_MAX = 0x9A
 
 CITRA_PORT = 45987
 
-class AzaharRPC:
+class EpiphyllumRPC:
     def __init__(self, address="127.0.0.1", port=CITRA_PORT, timeout=None, retries=3):
         """
         UDP may drop packets, and a lost request or reply would block forever.
@@ -325,4 +325,4 @@ class AzaharRPC:
 
 if "__main__" == __name__:
     import doctest
-    doctest.testmod(extraglobs={'c': AzaharRPC()})
+    doctest.testmod(extraglobs={'c': EpiphyllumRPC()})
