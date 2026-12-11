@@ -18,8 +18,8 @@
     <name>AboutDialog</name>
     <message>
         <location filename="../../src/citra_qt/aboutdialog.ui" line="14"/>
-        <source>About Azahar</source>
-        <translation>Over Azahar</translation>
+        <source>About Epiphyllum</source>
+        <translation>Over Epiphyllum</translation>
     </message>
     <message>
         <location filename="../../src/citra_qt/aboutdialog.ui" line="118"/>
@@ -750,8 +750,8 @@ Wilt u de fout negeren en doorgaan?</translation>
     </message>
     <message>
         <location filename="../../src/citra_qt/configuration/configure_debug.ui" line="130"/>
-        <source>&lt;html&gt;&lt;body&gt;Immediately commits the debug log to file. Use this if Azahar crashes and the log output is being cut.&lt;br&gt;Enabling this feature will decrease performance, only use it for debugging purposes.&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;body&gt;Slaat het debuglogboek onmiddellijk op in een bestand. Gebruik deze optie als Azahar crasht en de logboekuitvoer wordt afgebroken.&lt;br&gt;Het inschakelen van deze functie leidt tot verminderde prestaties; gebruik deze functie daarom alleen voor foutopsporingsdoeleinden.&lt;/body&gt;&lt;/html&gt;</translation>
+        <source>&lt;html&gt;&lt;body&gt;Immediately commits the debug log to file. Use this if Epiphyllum crashes and the log output is being cut.&lt;br&gt;Enabling this feature will decrease performance, only use it for debugging purposes.&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;body&gt;Slaat het debuglogboek onmiddellijk op in een bestand. Gebruik deze optie als Epiphyllum crasht en de logboekuitvoer wordt afgebroken.&lt;br&gt;Het inschakelen van deze functie leidt tot verminderde prestaties; gebruik deze functie daarom alleen voor foutopsporingsdoeleinden.&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../../src/citra_qt/configuration/configure_debug.ui" line="140"/>
@@ -900,16 +900,16 @@ Wilt u de fout negeren en doorgaan?</translation>
     </message>
     <message>
         <location filename="../../src/citra_qt/configuration/configure_debug.cpp" line="87"/>
-        <source>Please relaunch Azahar for this setting to take effect.</source>
-        <translation>Start Azahar opnieuw op om deze instelling te activeren.</translation>
+        <source>Please relaunch Epiphyllum for this setting to take effect.</source>
+        <translation>Start Epiphyllum opnieuw op om deze instelling te activeren.</translation>
     </message>
 </context>
 <context>
     <name>ConfigureDialog</name>
     <message>
         <location filename="../../src/citra_qt/configuration/configure.ui" line="6"/>
-        <source>Azahar Configuration</source>
-        <translation>Azahar-configuratie</translation>
+        <source>Epiphyllum Configuration</source>
+        <translation>Epiphyllum-configuratie</translation>
     </message>
     <message>
         <location filename="../../src/citra_qt/configuration/configure_dialog.cpp" line="50"/>
@@ -1401,8 +1401,8 @@ Wilt u de fout negeren en doorgaan?</translation>
     </message>
     <message>
         <location filename="../../src/citra_qt/configuration/configure_general.cpp" line="156"/>
-        <source>Are you sure you want to &lt;b&gt;reset your settings&lt;/b&gt; and close Azahar?</source>
-        <translation>Weet je zeker dat je &lt;b&gt;je instellingen&lt;/b&gt; wilt &lt;b&gt;resetten&lt;/b&gt; en Azahar wilt afsluiten?</translation>
+        <source>Are you sure you want to &lt;b&gt;reset your settings&lt;/b&gt; and close Epiphyllum?</source>
+        <translation>Weet je zeker dat je &lt;b&gt;je instellingen&lt;/b&gt; wilt &lt;b&gt;resetten&lt;/b&gt; en Epiphyllum wilt afsluiten?</translation>
     </message>
 </context>
 <context>
@@ -3177,8 +3177,8 @@ de geïnstalleerde applicaties.</translation>
     </message>
     <message>
         <location filename="../../src/citra_qt/configuration/configure_system.ui" line="670"/>
-        <source>Your real console is linked to Azahar.</source>
-        <translation>Je echte console is gekoppeld aan Azahar.</translation>
+        <source>Your real console is linked to Epiphyllum.</source>
+        <translation>Je echte console is gekoppeld aan Epiphyllum.</translation>
     </message>
     <message>
         <location filename="../../src/citra_qt/configuration/configure_system.ui" line="686"/>
@@ -3932,8 +3932,8 @@ de geïnstalleerde applicaties.</translation>
     </message>
     <message>
         <location filename="../../src/citra_qt/configuration/configure_system.cpp" line="633"/>
-        <source>This action will unlink your real console from Azahar, with the following consequences:&lt;br&gt;&lt;ul&gt;&lt;li&gt;Your OTP, SecureInfo and LocalFriendCodeSeed will be removed from Azahar.&lt;/li&gt;&lt;li&gt;Your friend list will reset and you will be logged out of your NNID/PNID account.&lt;/li&gt;&lt;li&gt;System files and eshop titles obtained through Azahar will become inaccessible until the same console is linked again (save data will not be lost).&lt;/li&gt;&lt;/ul&gt;&lt;br&gt;Continue?</source>
-        <translation>Door deze handeling wordt de koppeling tussen je echte console en Azahar verbroken, met de volgende gevolgen:&lt;br&gt;&lt;ul&gt;&lt;li&gt;Je OTP, SecureInfo en LocalFriendCodeSeed worden uit Azahar verwijderd.&lt;/li&gt;&lt;li&gt;Je vriendenlijst wordt gereset en je wordt uitgelogd uit je NNID/PNID-account.&lt;/li&gt;&lt;li&gt;Systeembestanden en eShop-titels die via Azahar zijn verkregen, zijn niet meer toegankelijk totdat dezelfde console opnieuw is gekoppeld (opgeslagen gegevens gaan niet verloren).&lt;/li&gt;&lt;/ul&gt;&lt;br&gt;Doorgaan?</translation>
+        <source>This action will unlink your real console from Epiphyllum, with the following consequences:&lt;br&gt;&lt;ul&gt;&lt;li&gt;Your OTP, SecureInfo and LocalFriendCodeSeed will be removed from Epiphyllum.&lt;/li&gt;&lt;li&gt;Your friend list will reset and you will be logged out of your NNID/PNID account.&lt;/li&gt;&lt;li&gt;System files and eshop titles obtained through Epiphyllum will become inaccessible until the same console is linked again (save data will not be lost).&lt;/li&gt;&lt;/ul&gt;&lt;br&gt;Continue?</source>
+        <translation>Door deze handeling wordt de koppeling tussen je echte console en Epiphyllum verbroken, met de volgende gevolgen:&lt;br&gt;&lt;ul&gt;&lt;li&gt;Je OTP, SecureInfo en LocalFriendCodeSeed worden uit Epiphyllum verwijderd.&lt;/li&gt;&lt;li&gt;Je vriendenlijst wordt gereset en je wordt uitgelogd uit je NNID/PNID-account.&lt;/li&gt;&lt;li&gt;Systeembestanden en eShop-titels die via Epiphyllum zijn verkregen, zijn niet meer toegankelijk totdat dezelfde console opnieuw is gekoppeld (opgeslagen gegevens gaan niet verloren).&lt;/li&gt;&lt;/ul&gt;&lt;br&gt;Doorgaan?</translation>
     </message>
     <message>
         <location filename="../../src/citra_qt/configuration/configure_system.cpp" line="661"/>
@@ -4437,9 +4437,9 @@ Het wordt aanbevolen om Azahar in plaats daarvan uit te voeren met het `open`-co
     </message>
     <message>
         <location filename="../../src/citra_qt/citra_qt.cpp" line="1420"/>
-        <source>Azahar is running an application</source>
+        <source>Epiphyllum is running an application</source>
         <extracomment>TRANSLATORS: This string is shown to the user to explain why Citra needs to prevent the computer from sleeping</extracomment>
-        <translation>Azahar heeft een toepassing draaien</translation>
+        <translation>Epiphyllum heeft een toepassing draaien</translation>
     </message>
     <message>
         <location filename="../../src/citra_qt/citra_qt.cpp" line="1492"/>
@@ -4468,8 +4468,8 @@ Het wordt aanbevolen om Azahar in plaats daarvan uit te voeren met het `open`-co
     </message>
     <message>
         <location filename="../../src/citra_qt/citra_qt.cpp" line="1526"/>
-        <source>GBA Virtual Console is not supported by Azahar.</source>
-        <translation>De GBA Virtual Console wordt niet ondersteund door Azahar.</translation>
+        <source>GBA Virtual Console is not supported by Epiphyllum.</source>
+        <translation>De GBA Virtual Console wordt niet ondersteund door Epiphyllum.</translation>
     </message>
     <message>
         <location filename="../../src/citra_qt/citra_qt.cpp" line="1531"/>
@@ -4691,8 +4691,8 @@ Raadpleeg het log voor meer informatie.</translation>
     </message>
     <message>
         <location filename="../../src/citra_qt/citra_qt.cpp" line="2438"/>
-        <source>&lt;p&gt;Azahar needs console unique data and firmware files from a real console to be able to use some of its features.&lt;br&gt;Such files and data can be set up with the &lt;a href=https://github.com/azahar-emu/ArticSetupTool&gt;Azahar Artic Setup Tool&lt;/a&gt;&lt;br&gt;Notes:&lt;ul&gt;&lt;li&gt;&lt;b&gt;This operation will install console unique data to Azahar, do not share your user or nand folders&lt;br&gt;after performing the setup process!&lt;/b&gt;&lt;/li&gt;&lt;li&gt;While doing the setup process, Azahar will link to the console running the setup tool. You can unlink the&lt;br&gt;console later from the System tab in the emulator configuration menu.&lt;/li&gt;&lt;li&gt;Do not go online with both Azahar and your 3DS console at the same time after setting up system files,&lt;br&gt;as it could cause issues.&lt;/li&gt;&lt;li&gt;Old 3DS setup is needed for the New 3DS setup to work (doing both setup modes is recommended).&lt;/li&gt;&lt;li&gt;Both setup modes will work regardless of the model of the console running the setup tool.&lt;/li&gt;&lt;/ul&gt;&lt;hr&gt;&lt;/p&gt;</source>
-        <translation>&lt;p&gt;Azahar heeft unieke consolegegevens en firmwarebestanden van een echte console nodig om bepaalde functies te kunnen gebruiken.&lt;br&gt;Dergelijke bestanden en gegevens kunnen worden ingesteld met de &lt;a href=https://github.com/azahar-emu/ArticSetupTool&gt;Azahar Artic Setup Tool&lt;/a&gt;&lt;br&gt;Opmerkingen:&lt;ul&gt;&lt;li&gt;&lt;b&gt;Deze handeling installeert console-specifieke gegevens op Azahar. Deel je user- of nand-mappen&lt;br&gt;niet meer nadat je het installatieproces hebt voltooid!&lt;/b&gt;&lt;/li&gt;&lt;li&gt;Tijdens het installatieproces maakt Azahar een koppeling met de console waarop de installatietool draait. Je kunt de&lt;br&gt;later loskoppelen via het tabblad ‘Systeem’ in het configuratiemenu van de emulator.&lt;/li&gt;&lt;li&gt;Ga na het instellen van de systeembestanden niet tegelijkertijd online met zowel Azahar als je 3DS-console,&lt;br&gt;aangezien dit problemen kan veroorzaken.&lt;/li&gt;&lt;li&gt;De installatie van de oude 3DS is nodig om de installatie van de New 3DS te laten werken (het wordt aanbevolen om beide installatiemodi uit te voeren).&lt;/li&gt;&lt;li&gt;Beide installatiemodi werken ongeacht het model van de console waarop de installatietool draait.&lt;/li&gt;&lt;/ul&gt;&lt;hr&gt;&lt;/p&gt;</translation>
+        <source>&lt;p&gt;Epiphyllum needs console unique data and firmware files from a real console to be able to use some of its features.&lt;br&gt;Such files and data can be set up with the &lt;a href=https://github.com/azahar-emu/ArticSetupTool&gt;Azahar Artic Setup Tool&lt;/a&gt;&lt;br&gt;Notes:&lt;ul&gt;&lt;li&gt;&lt;b&gt;This operation will install console unique data to Epiphyllum, do not share your user or nand folders&lt;br&gt;after performing the setup process!&lt;/b&gt;&lt;/li&gt;&lt;li&gt;While doing the setup process, Epiphyllum will link to the console running the setup tool. You can unlink the&lt;br&gt;console later from the System tab in the emulator configuration menu.&lt;/li&gt;&lt;li&gt;Do not go online with both Epiphyllum and your 3DS console at the same time after setting up system files,&lt;br&gt;as it could cause issues.&lt;/li&gt;&lt;li&gt;Old 3DS setup is needed for the New 3DS setup to work (doing both setup modes is recommended).&lt;/li&gt;&lt;li&gt;Both setup modes will work regardless of the model of the console running the setup tool.&lt;/li&gt;&lt;/ul&gt;&lt;hr&gt;&lt;/p&gt;</source>
+        <translation>&lt;p&gt;Epiphyllum heeft unieke consolegegevens en firmwarebestanden van een echte console nodig om bepaalde functies te kunnen gebruiken.&lt;br&gt;Dergelijke bestanden en gegevens kunnen worden ingesteld met de &lt;a href=https://github.com/azahar-emu/ArticSetupTool&gt;Azahar Artic Setup Tool&lt;/a&gt;&lt;br&gt;Opmerkingen:&lt;ul&gt;&lt;li&gt;&lt;b&gt;Deze handeling installeert console-specifieke gegevens op Epiphyllum. Deel je user- of nand-mappen&lt;br&gt;niet meer nadat je het installatieproces hebt voltooid!&lt;/b&gt;&lt;/li&gt;&lt;li&gt;Tijdens het installatieproces maakt Epiphyllum een koppeling met de console waarop de installatietool draait. Je kunt de&lt;br&gt;later loskoppelen via het tabblad ‘Systeem’ in het configuratiemenu van de emulator.&lt;/li&gt;&lt;li&gt;Ga na het instellen van de systeembestanden niet tegelijkertijd online met zowel Epiphyllum als je 3DS-console,&lt;br&gt;aangezien dit problemen kan veroorzaken.&lt;/li&gt;&lt;li&gt;De installatie van de oude 3DS is nodig om de installatie van de New 3DS te laten werken (het wordt aanbevolen om beide installatiemodi uit te voeren).&lt;/li&gt;&lt;li&gt;Beide installatiemodi werken ongeacht het model van de console waarop de installatietool draait.&lt;/li&gt;&lt;/ul&gt;&lt;hr&gt;&lt;/p&gt;</translation>
     </message>
     <message>
         <location filename="../../src/citra_qt/citra_qt.cpp" line="2457"/>
@@ -5241,8 +5241,8 @@ Gebruik op eigen risico!</translation>
     </message>
     <message>
         <location filename="../../src/citra_qt/citra_qt.cpp" line="4220"/>
-        <source>Azahar closed unexpectedly the last time it built the Vulkan shader cache of the current title. The graphics driver may have crashed on one of the cached shaders, and continuing may crash it again.&lt;br/&gt;&lt;br/&gt;To reset the shader cache, right-click the application in the game list and select &lt;b&gt;Disk Shader Cache &amp;gt; Delete Vulkan Shader Cache&lt;/b&gt;.</source>
-        <translation>Azahar is de vorige keer onverwacht afgesloten toen de Vulkan-shadercache voor de huidige titel werd opgebouwd. Het is mogelijk dat het grafische stuurprogramma is vastgelopen bij een van de in de cache opgeslagen shaders, en als je doorgaat, kan het opnieuw vastlopen.&lt;br/&gt;&lt;br/&gt;Om de shadercache te resetten, klik je met de rechtermuisknop op de applicatie in de gamelijst en selecteer je &lt;b&gt;‘Disk Shader Cache’ &amp;gt; ‘Delete Vulkan Shader Cache&lt;/b&gt;’.</translation>
+        <source>Epiphyllum closed unexpectedly the last time it built the Vulkan shader cache of the current title. The graphics driver may have crashed on one of the cached shaders, and continuing may crash it again.&lt;br/&gt;&lt;br/&gt;To reset the shader cache, right-click the application in the game list and select &lt;b&gt;Disk Shader Cache &amp;gt; Delete Vulkan Shader Cache&lt;/b&gt;.</source>
+        <translation>Epiphyllum is de vorige keer onverwacht afgesloten toen de Vulkan-shadercache voor de huidige titel werd opgebouwd. Het is mogelijk dat het grafische stuurprogramma is vastgelopen bij een van de in de cache opgeslagen shaders, en als je doorgaat, kan het opnieuw vastlopen.&lt;br/&gt;&lt;br/&gt;Om de shadercache te resetten, klik je met de rechtermuisknop op de applicatie in de gamelijst en selecteer je &lt;b&gt;‘Disk Shader Cache’ &amp;gt; ‘Delete Vulkan Shader Cache&lt;/b&gt;’.</translation>
     </message>
     <message>
         <location filename="../../src/citra_qt/citra_qt.cpp" line="4225"/>
@@ -5256,8 +5256,8 @@ Gebruik op eigen risico!</translation>
     </message>
     <message>
         <location filename="../../src/citra_qt/citra_qt.cpp" line="4229"/>
-        <source>Could not load savestate because it was created on a different Azahar version:&lt;br/&gt;&lt;b&gt;Azahar %1&lt;/b&gt;.&lt;br/&gt;&lt;br/&gt;Please read our blog entry &lt;a href=&apos;https://azahar-emu.org/blog/understanding-save-states/&apos;&gt;understanding savestates&lt;/a&gt; for more information.&lt;br/&gt;&lt;br/&gt;To recover your progress, downgrade to &lt;b&gt;Azahar %1&lt;/b&gt;, load this savestate and use the application&apos;s built-in save functionality.</source>
-        <translation>De savestate kon niet worden geladen omdat deze is aangemaakt in een andere versie van Azahar:&lt;br/&gt;&lt;b&gt;Azahar %1&lt;/b&gt;.&lt;br/&gt;&lt;br/&gt;Lees voor meer informatie ons blogbericht &lt;a href=&apos;https://azahar-emu.org/blog/understanding-save-states/&apos;&gt;‘Inzicht in savestates&lt;/a&gt; ’.&lt;br/&gt;&lt;br/&gt;Om je voortgang te herstellen, moet je downgraden naar &lt;b&gt;Azahar %1&lt;/b&gt;, deze savestate laden en de ingebouwde opslagfunctie van de applicatie gebruiken.</translation>
+        <source>Could not load savestate because it was created on a different Epiphyllum version:&lt;br/&gt;&lt;b&gt;Epiphyllum %1&lt;/b&gt;.&lt;br/&gt;&lt;br/&gt;Please read our blog entry &lt;a href=&apos;https://azahar-emu.org/blog/understanding-save-states/&apos;&gt;understanding savestates&lt;/a&gt; for more information.&lt;br/&gt;&lt;br/&gt;To recover your progress, downgrade to &lt;b&gt;Epiphyllum %1&lt;/b&gt;, load this savestate and use the application&apos;s built-in save functionality.</source>
+        <translation>De savestate kon niet worden geladen omdat deze is aangemaakt in een andere versie van Epiphyllum:&lt;br/&gt;&lt;b&gt;Epiphyllum %1&lt;/b&gt;.&lt;br/&gt;&lt;br/&gt;Lees voor meer informatie ons blogbericht &lt;a href=&apos;https://azahar-emu.org/blog/understanding-save-states/&apos;&gt;‘Inzicht in savestates&lt;/a&gt; ’.&lt;br/&gt;&lt;br/&gt;Om je voortgang te herstellen, moet je downgraden naar &lt;b&gt;Epiphyllum %1&lt;/b&gt;, deze savestate laden en de ingebouwde opslagfunctie van de applicatie gebruiken.</translation>
     </message>
     <message>
         <location filename="../../src/citra_qt/citra_qt.cpp" line="4239"/>
@@ -5311,9 +5311,9 @@ Gebruik op eigen risico!</translation>
     </message>
     <message>
         <location filename="../../src/citra_qt/citra_qt.cpp" line="4590"/>
-        <source>Update %1 for Azahar is available.
+        <source>Update %1 for Epiphyllum is available.
 Would you like to download it?</source>
-        <translation>Er is een update %1 f voor Azahar beschikbaar.
+        <translation>Er is een update %1 f voor Epiphyllum beschikbaar.
 Wilt u deze downloaden?</translation>
     </message>
     <message>
@@ -6499,8 +6499,8 @@ Foutmelding: </translation>
     </message>
     <message>
         <location filename="../../src/citra_qt/main.ui" line="81"/>
-        <source>Open Azahar Folder</source>
-        <translation>Open de map Azahar</translation>
+        <source>Open Epiphyllum Folder</source>
+        <translation>Open de map Epiphyllum</translation>
     </message>
     <message>
         <location filename="../../src/citra_qt/main.ui" line="104"/>
@@ -6614,8 +6614,8 @@ Foutmelding: </translation>
     </message>
     <message>
         <location filename="../../src/citra_qt/main.ui" line="356"/>
-        <source>About Azahar</source>
-        <translation>Over Azahar</translation>
+        <source>About Epiphyllum</source>
+        <translation>Over Epiphyllum</translation>
     </message>
     <message>
         <location filename="../../src/citra_qt/main.ui" line="367"/>
@@ -6789,8 +6789,8 @@ Foutmelding: </translation>
     </message>
     <message>
         <location filename="../../src/citra_qt/main.ui" line="598"/>
-        <source>Opens the Azahar Log folder</source>
-        <translation>Opent de map ‘Azahar Log’</translation>
+        <source>Opens the Epiphyllum Log folder</source>
+        <translation>Opent de map ‘Epiphyllum Log’</translation>
     </message>
     <message>
         <location filename="../../src/citra_qt/main.ui" line="606"/>
@@ -7218,8 +7218,8 @@ Foutmelding: </translation>
     </message>
     <message>
         <location filename="../../src/citra_qt/multiplayer/message.cpp" line="34"/>
-        <source>Creating a room failed. Please retry. Restarting Azahar might be necessary.</source>
-        <translation>Het aanmaken van een kamer is mislukt. Probeer het nog eens. Het kan nodig zijn om Azahar opnieuw op te starten.</translation>
+        <source>Creating a room failed. Please retry. Restarting Epiphyllum might be necessary.</source>
+        <translation>Het aanmaken van een kamer is mislukt. Probeer het nog eens. Het kan nodig zijn om Epiphyllum opnieuw op te starten.</translation>
     </message>
     <message>
         <location filename="../../src/citra_qt/multiplayer/message.cpp" line="36"/>
@@ -7228,8 +7228,8 @@ Foutmelding: </translation>
     </message>
     <message>
         <location filename="../../src/citra_qt/multiplayer/message.cpp" line="39"/>
-        <source>Version mismatch! Please update to the latest version of Azahar. If the problem persists, contact the room host and ask them to update the server.</source>
-        <translation>Versie komt niet overeen! Werk Azahar bij naar de nieuwste versie. Als het probleem zich blijft voordoen, neem dan contact op met de beheerder van de chatroom en vraag hem of haar om de server bij te werken.</translation>
+        <source>Version mismatch! Please update to the latest version of Epiphyllum. If the problem persists, contact the room host and ask them to update the server.</source>
+        <translation>Versie komt niet overeen! Werk Epiphyllum bij naar de nieuwste versie. Als het probleem zich blijft voordoen, neem dan contact op met de beheerder van de chatroom en vraag hem of haar om de server bij te werken.</translation>
     </message>
     <message>
         <location filename="../../src/citra_qt/multiplayer/message.cpp" line="41"/>
@@ -7713,9 +7713,9 @@ Misschien hebben ze de kamer verlaten.</translation>
     <name>UserDataMigrator</name>
     <message>
         <location filename="../../src/citra_qt/user_data_migration.cpp" line="31"/>
-        <source>Would you like to migrate your data for use in Azahar?
+        <source>Would you like to migrate your data for use in Epiphyllum?
 (This may take a while; The old data will not be deleted)</source>
-        <translation>Wilt u uw gegevens migreren om ze in Azahar te gebruiken?
+        <translation>Wilt u uw gegevens migreren om ze in Epiphyllum te gebruiken?
 (Dit kan even duren; de oude gegevens worden niet verwijderd)</translation>
     </message>
     <message>
@@ -7729,10 +7729,10 @@ Misschien hebben ze de kamer verlaten.</translation>
     </message>
     <message>
         <location filename="../../src/citra_qt/user_data_migration.cpp" line="42"/>
-        <source>Azahar has detected user data for Citra and Lime3DS.
+        <source>Epiphyllum has detected user data for Citra and Lime3DS.
 
 </source>
-        <translation>Azahar heeft gebruikersgegevens voor Citra en Lime3DS gedetecteerd.
+        <translation>Epiphyllum heeft gebruikersgegevens voor Citra en Lime3DS gedetecteerd.
 
 </translation>
     </message>
@@ -7748,19 +7748,19 @@ Misschien hebben ze de kamer verlaten.</translation>
     </message>
     <message>
         <location filename="../../src/citra_qt/user_data_migration.cpp" line="67"/>
-        <source>Azahar has detected user data for Citra.
+        <source>Epiphyllum has detected user data for Citra.
 
 </source>
-        <translation>Azahar heeft gebruikersgegevens voor Citra gedetecteerd.
+        <translation>Epiphyllum heeft gebruikersgegevens voor Citra gedetecteerd.
 
 </translation>
     </message>
     <message>
         <location filename="../../src/citra_qt/user_data_migration.cpp" line="78"/>
-        <source>Azahar has detected user data for Lime3DS.
+        <source>Epiphyllum has detected user data for Lime3DS.
 
 </source>
-        <translation>Azahar heeft gebruikersgegevens voor Lime3DS gedetecteerd.
+        <translation>Epiphyllum heeft gebruikersgegevens voor Lime3DS gedetecteerd.
 
 </translation>
     </message>

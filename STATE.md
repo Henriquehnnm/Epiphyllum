@@ -1827,3 +1827,29 @@ Concluída.
   upstream e será tratado junto com a microação Android.
 
 Próxima microação: F5.A0.M6 — traduções e i18n.
+
+### F5.A0.M6 — Traduções e i18n
+
+Concluída.
+
+- As 27 fontes `.ts` (`dist/languages/*.ts`) tiveram a marca apresentada
+  atualizada: 917 linhas alteradas, 1189 ocorrências de `Azahar` renomeadas
+  para `Epiphyllum` em `<source>` e `<translation>`, preservando a estrutura
+  XML e as traduções existentes.
+- Preservados intencionalmente: blocos da mensagem do bundle macOS
+  (`Azahar.app`, adiado junto com o macOS), o nome da ferramenta externa
+  `Azahar Artic Setup Tool`, URLs `azahar-emu.org`/`github.com/azahar-emu`,
+  `%CITRA_USER_*%`, `EmulatorIDs` e copyrights.
+- Limitação registrada: as traduções continuam defasadas em relação a
+  strings novas de funcionalidades (filtros de adaptação, FSR, DSP LLE etc.),
+  que já estavam ausentes antes desta ação. O `lupdate` de verificação apontou
+  essas strings como pendentes; não foram traduzidas nesta microação. Strings
+  do prompt de migração (M4) também mudaram de forma além da marca e caem no
+  fallback em inglês até nova tradução.
+- O README de `dist/languages` continua referenciando o Transifex/Citra como
+  proveniência; a política de sincronização não foi alterada.
+- Validação: `citra_qt` compilou com `ENABLE_QT_TRANSLATION` (todas as fontes
+  passaram pelo `lrelease`); `lrelease` de `en_GB.ts` gerou 1491 traduções
+  finalizadas e 0 inacabadas.
+
+Próxima microação: F5.A0.M7 — validação final da ação e inventário residual.
