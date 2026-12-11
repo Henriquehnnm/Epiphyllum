@@ -8,7 +8,7 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 - Fase: F4 — Apresentação, captura e dumping
 - Ação: F4.A5 — Executar testes de regressão e performance
-- Microação: F4.A5.M2 — Regressão repetida e auditoria de performance
+- Microação: F4.A5.M3 — Validação da ação e preparação do fechamento
   (em execução)
 - Branch: `master`
 - Upstream: `origin/master`
@@ -17,8 +17,8 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 ## Progresso
 
-- Última microação concluída: F4.A5.M1 — Guarda de cache e fallback em resize
-  alternado
+- Última microação concluída: F4.A5.M2 — Regressão repetida e auditoria de
+  performance
 - Última ação concluída: F4.A4 — Validar o transporte final sem filtragem
   adicional
 - Ação ativa: F4.A5 — Executar testes de regressão e performance
@@ -1522,7 +1522,7 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
 | Microação | Resultado | Commit |
 |---|---|---|
 | F4.A5.M1 | Guarda de cache e fallback em resize alternado | deste registro |
-| F4.A5.M2 | Regressão repetida e auditoria de performance | pendente |
+| F4.A5.M2 | Regressão repetida e auditoria de performance | deste registro |
 | F4.A5.M3 | Validação da ação e preparação do fechamento | pendente |
 
 ### Validação da F4.A5.M1
@@ -1544,6 +1544,42 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
   ativos ao mesmo tempo há três tamanhos distintos. O cache de dois alvos
   evicta um deles, podendo realocar intermediates naquele cenário específico.
   O caso é registrado na M2.
+
+### Validação da F4.A5.M2
+
+- Regressão repetida: `ctest` completo executado três vezes, com 96 entradas,
+  91 aprovadas, 5 puladas e 0 falhas em todas as rodadas. Tempos de parede:
+  12,78 s, 12,71 s e 13,14 s.
+- `tests "[video_core]"` executado cinco vezes: 1024 asserts em 64 casos
+  aprovados em todas as rodadas, sem flakiness.
+- Hardware/tooling disponível: Intel Iris Xe Graphics (TGL GT2), Mesa 26.2.8,
+  OpenGL 4.6 core e GLES 3.2 via `glxinfo`; Vulkan 1.4.354 via `vulkaninfo`;
+  `/dev/dri/card1` e `renderD128`; `DISPLAY=:0`. `VK_LAYER_KHRONOS_validation`
+  continua indisponível; apenas layers Mesa/Gamescope estão instaladas.
+- Auditar esperas: `glFinish` não existe no projeto. `device.waitIdle`,
+  `graphics_queue.waitIdle` e `scheduler.Finish` aparecem somente em
+  destrutor/teardown, recriação de swapchain/frame, liberação de imagens de
+  adaptação e caminhos de captura, não no loop normal de apresentação.
+- Auditar alocações: o acerto de `AdaptationTargetCache::Get` não chama
+  `EnsureSize`; `AmbientBlur::Configure` é no-op com o mesmo tamanho;
+  `dump_ambient` isola o dumping. Nenhuma alocação por frame foi introduzida
+  nas ações F4.
+- Limitação de medição: não há ROM/jogo nem cenário automatizado para medir o
+  custo de GPU de cada filtro/FSR neste ambiente. O binário inicia
+  (`azahar --version` → `Azahar 1d65d84`), mas a medição interativa de frame
+  time depende do desenvolvedor.
+- Passos reproduzíveis para a medição com GPU/ROM:
+  1. Iniciar um jogo e abrir as configurações gráficas.
+  2. Para cada filtro (Nearest, Bilinear, Bicubic, Lanczos, Fsr1), medir frame
+     time por pelo menos 30 s com `MangoHud`, `perf stat` ou timer query,
+     mantendo resolução, cena e vsync constantes.
+  3. Repetir com ambient blur desligado e ligado, e com FSR sharpness default.
+  4. Redimensionar a janela alternando entre dois tamanhos e conferir que o
+     cache não realloca a cada frame (contadores de alocação/RenderDoc).
+  5. Repetir no Vulkan com validation layers quando disponíveis.
+  6. Registrar FPS/frame time, GPU %, VRAM e limitações no `STATE.md`.
+- Limitação conhecida mantida: o cenário com janela principal, secundária e
+  dumping simultâneos pode ter três tamanhos vivos para dois alvos de cache.
 
 ## Inventário de renomeação (F5.A0)
 
