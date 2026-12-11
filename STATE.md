@@ -1740,3 +1740,36 @@ Concluída.
   foram compiladas localmente.
 
 Próxima microação: F5.A0.M3 — executáveis e empacotamento Linux.
+
+### F5.A0.M3 — Executáveis e empacotamento Linux
+
+Concluída (Linux validado; Windows editado sem validação; macOS adiado).
+
+- Executáveis renomeados via `OUTPUT_NAME`: `azahar` → `epiphyllum`,
+  `azahar-room` → `epiphyllum-room`, `azahar_libretro` →
+  `epiphyllum_libretro`. O alvo CMake `citra_libretro` e o alvo customizado
+  foram renomeados para `epiphyllum_libretro`; `.ci` e workflows libretro
+  acompanham o novo nome.
+- Empacotamento Linux: `dist/epiphyllum.desktop`,
+  `dist/epiphyllum-room.desktop`, `dist/org.epiphyllum.Epiphyllum.xml`,
+  ícones `epiphyllum.png`/`epiphyllum.svg` e IDs
+  `org.epiphyllum.Epiphyllum` em `CMakeLists.txt`, AppImage e Qt
+  (`setDesktopFileName`).
+- Recursos Qt: aliases e caminhos do tema passaram a `epiphyllum.png`; About,
+  janela principal e `citra_qt.cpp` usam o novo recurso.
+- Windows: `epiphyllum.ico`, `epiphyllum.manifest`, `.rc` e instalador NSIS
+  (`PRODUCT_NAME` Epiphyllum, `epiphyllum.exe`, `epiphyllum-room.exe`)
+  atualizados. Não compilado neste ambiente.
+- Docker/CI: `docker/epiphyllum-room`, imagem/tag e nomes de artefatos
+  `epiphyllum-*` em `pack.sh`, `source.sh` e `libretro-pack.sh`.
+- **Adiado:** bloco macOS de `src/citra_meta/CMakeLists.txt`
+  (`Azahar.icns`, `MACOSX_BUNDLE_*`, identificador de bundle),
+  `dist/apple/azahar.icns` e `.ci/macos*.sh`. Como o `OUTPUT_NAME` mudou, esses
+  scripts ainda esperam `azahar.app` e precisam ser atualizados na microação
+  futura de macOS. Android permanece adiado.
+- Validação: build de `citra_meta` e `citra_room_standalone`; instalação com
+  `DESTDIR` gerou `bin/epiphyllum`, `bin/epiphyllum-room`, desktop entry,
+  ícones e XML de MIME com IDs novos; `desktop-file-validate` e `xmllint`
+  passaram; `epiphyllum --version` respondeu `Epiphyllum 73c82bd`.
+
+Próxima microação: F5.A0.M4 — migração de `EMU_DATA_DIR`.

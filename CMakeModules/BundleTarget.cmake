@@ -118,7 +118,7 @@ if (BUNDLE_TARGET_EXECUTE)
         endif()
 
         # Set up app icon
-        file(COPY_FILE "${source_path}/dist/azahar.svg" "${CMAKE_BINARY_DIR}/dist/org.azahar_emu.Azahar.svg")
+        file(COPY_FILE "${source_path}/dist/epiphyllum.svg" "${CMAKE_BINARY_DIR}/dist/org.epiphyllum.Epiphyllum.svg")
 
         message(STATUS "Creating AppDir for executable ${executable_path}")
         execute_process(COMMAND ${CMAKE_COMMAND} -E env
@@ -127,7 +127,7 @@ if (BUNDLE_TARGET_EXECUTE)
             ${extra_linuxdeploy_args}
             --plugin checkrt
             --executable "${executable_path}"
-            --icon-file "${CMAKE_BINARY_DIR}/dist/org.azahar_emu.Azahar.svg"
+            --icon-file "${CMAKE_BINARY_DIR}/dist/org.epiphyllum.Epiphyllum.svg"
             --desktop-file "${source_path}/dist/${executable_name}.desktop"
             --appdir "${appdir_path}"
             RESULT_VARIABLE linuxdeploy_appdir_result
@@ -137,7 +137,7 @@ if (BUNDLE_TARGET_EXECUTE)
         endif()
 
         # appimagetool recommends a PNG/XPM .DirIcon (SVG is discouraged).
-        file(COPY_FILE "${source_path}/dist/azahar.png" "${appdir_path}/org.azahar_emu.Azahar.png")
+        file(COPY_FILE "${source_path}/dist/epiphyllum.png" "${appdir_path}/org.epiphyllum.Epiphyllum.png")
 
         message(STATUS "Creating AppImage for executable ${executable_path}")
         execute_process(COMMAND ${CMAKE_COMMAND} -E env

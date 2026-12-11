@@ -23,8 +23,8 @@
 
 ManifestDPIAware true
 
-!define PRODUCT_NAME "Azahar"
-!define PRODUCT_PUBLISHER "Azahar Emulator Developers"
+!define PRODUCT_NAME "Epiphyllum"
+!define PRODUCT_PUBLISHER "Epiphyllum Emulator Developers"
 !define PRODUCT_WEB_SITE "https://azahar-emu.org/"
 !define PRODUCT_DIR_REGKEY "Software\Microsoft\Windows\CurrentVersion\App Paths\${PRODUCT_NAME}.exe"
 !define PRODUCT_UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${PRODUCT_NAME}"
@@ -32,7 +32,7 @@ ManifestDPIAware true
 !define BINARY_SOURCE_DIR "..\..\build\bundle"
 
 Name "${PRODUCT_NAME}"
-OutFile "azahar-windows-${PRODUCT_VARIANT}-${PRODUCT_VERSION}-installer.exe"
+OutFile "epiphyllum-windows-${PRODUCT_VARIANT}-${PRODUCT_VERSION}-installer.exe"
 SetCompressor /SOLID lzma
 ShowInstDetails show
 ShowUnInstDetails show
@@ -52,7 +52,7 @@ ShowUnInstDetails show
 !include "nsDialogs.nsh"
 
 ; MUI Settings
-!define MUI_ICON "../../dist/azahar.ico"
+!define MUI_ICON "../../dist/epiphyllum.ico"
 !define MUI_UNICON "${NSISDIR}\Contrib\Graphics\Icons\modern-uninstall.ico"
 
 ; License page
@@ -66,7 +66,7 @@ Page custom desktopShortcutPageCreate desktopShortcutPageLeave
 ; Instfiles page
 !insertmacro MUI_PAGE_INSTFILES
 ; Finish page
-!define MUI_FINISHPAGE_RUN "$INSTDIR\azahar.exe"
+!define MUI_FINISHPAGE_RUN "$INSTDIR\epiphyllum.exe"
 !insertmacro MUI_PAGE_FINISH
 
 ; Uninstaller pages
@@ -167,9 +167,9 @@ Section "Base"
   !insertmacro UPDATE_DISPLAYNAME
 
   ; Create start menu and desktop shortcuts
-  CreateShortCut "$SMPROGRAMS\$DisplayName.lnk" "$INSTDIR\azahar.exe"
+  CreateShortCut "$SMPROGRAMS\$DisplayName.lnk" "$INSTDIR\epiphyllum.exe"
   ${If} $DesktopShortcut == 1
-    CreateShortCut "$DESKTOP\$DisplayName.lnk" "$INSTDIR\azahar.exe"
+    CreateShortCut "$DESKTOP\$DisplayName.lnk" "$INSTDIR\epiphyllum.exe"
   ${EndIf}
 SectionEnd
 
@@ -178,12 +178,12 @@ SectionEnd
 Section -Post
   WriteUninstaller "$INSTDIR\uninst.exe"
 
-  WriteRegStr SHCTX "${PRODUCT_DIR_REGKEY}" "" "$INSTDIR\azahar.exe"
+  WriteRegStr SHCTX "${PRODUCT_DIR_REGKEY}" "" "$INSTDIR\epiphyllum.exe"
 
   ; Write metadata for add/remove programs applet
   WriteRegStr SHCTX "${PRODUCT_UNINST_KEY}" "DisplayName" "$DisplayName"
   WriteRegStr SHCTX "${PRODUCT_UNINST_KEY}" "UninstallString" "$INSTDIR\uninst.exe /$MultiUser.InstallMode"
-  WriteRegStr SHCTX "${PRODUCT_UNINST_KEY}" "DisplayIcon" "$INSTDIR\azahar.exe"
+  WriteRegStr SHCTX "${PRODUCT_UNINST_KEY}" "DisplayIcon" "$INSTDIR\epiphyllum.exe"
   WriteRegStr SHCTX "${PRODUCT_UNINST_KEY}" "DisplayVersion" "${PRODUCT_VERSION}"
   WriteRegStr SHCTX "${PRODUCT_UNINST_KEY}" "URLInfoAbout" "${PRODUCT_WEB_SITE}"
   WriteRegStr SHCTX "${PRODUCT_UNINST_KEY}" "Publisher" "${PRODUCT_PUBLISHER}"
@@ -202,8 +202,8 @@ Section Uninstall
 
   ; Be a bit careful to not delete files a user may have put into the install directory.
   Delete "$INSTDIR\*.dll"
-  Delete "$INSTDIR\azahar.exe"
-  Delete "$INSTDIR\azahar-room.exe"
+  Delete "$INSTDIR\epiphyllum.exe"
+  Delete "$INSTDIR\epiphyllum-room.exe"
   Delete "$INSTDIR\qt.conf"
   Delete "$INSTDIR\uninst.exe"
   RMDir /r "$INSTDIR\plugins"

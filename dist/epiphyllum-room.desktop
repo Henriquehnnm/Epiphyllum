@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Epiphyllum Room
+Comment=Multiplayer room host for Epiphyllum
+Icon=org.epiphyllum.Epiphyllum
+TryExec=epiphyllum-room
+Exec=epiphyllum-room %f
+Categories=Game;Emulator;
+Keywords=3DS;Nintendo

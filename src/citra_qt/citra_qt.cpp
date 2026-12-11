@@ -502,7 +502,7 @@ GMainWindow::GMainWindow(Core::System& system_)
     LOG_INFO(Frontend, "Host Swap: {:.2f} GiB", mem_info.total_swap_memory / f64{1_GiB});
     UpdateWindowTitle();
 
-    QIcon azahar_icon = QIcon(QString::fromStdString(":/icons/default/256x256/azahar.png"));
+    QIcon azahar_icon = QIcon(QString::fromStdString(":/icons/default/256x256/epiphyllum.png"));
     render_window->setWindowIcon(azahar_icon);
     secondary_window->setWindowIcon(azahar_icon);
 
@@ -4872,7 +4872,7 @@ int LaunchQtFrontend(int argc, char* argv[]) {
     QCoreApplication::setOrganizationName(QStringLiteral("Epiphyllum Developers"));
     QCoreApplication::setOrganizationDomain(QStringLiteral("azahar_emu.org"));
     QCoreApplication::setApplicationName(QStringLiteral("Epiphyllum"));
-    QGuiApplication::setDesktopFileName(QStringLiteral("org.azahar_emu.Azahar"));
+    QGuiApplication::setDesktopFileName(QStringLiteral("org.epiphyllum.Epiphyllum"));
 
     auto rounding_policy = GetHighDpiRoundingPolicy();
     QApplication::setHighDpiScaleFactorRoundingPolicy(rounding_policy);

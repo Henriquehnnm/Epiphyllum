@@ -1,12 +1,12 @@
 # Free camera
 
-`azahar_freecam.py` allows moving the camera of a running application with a controller.
+`epiphyllum_freecam.py` allows moving the camera of a running application with a controller.
 
 ## Setup
 
 1. Use an Epiphyllum Emulator build with the free camera (2127 or later, enabled on the desktop builds).
 2. Turn on Emulation > Configure > Debug > Enable RPC server, then start the game.
-3. Install pygame (`pip install pygame`), connect a controller and run `python azahar_freecam.py`.
+3. Install pygame (`pip install pygame`), connect a controller and run `python epiphyllum_freecam.py`.
 
 Settings such as speeds, field of view and button numbers are constants at the top of the script
 that can be adjusted in real time or before running the script. Values may need tuning per scene.
