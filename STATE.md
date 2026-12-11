@@ -7,20 +7,20 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F4 — Apresentação, captura e dumping
-- Ação: F4.A3 — Garantir composição filtrada em video dumping
-- Microação: F4.A3.M2 — Guarda estrutural de composição e formato do dumping
-  (em execução)
+- Ação: nenhuma ativa; F4.A3 concluída localmente
+- Microação: F4.A3.M3 — Build completo, testes e limitações registradas
+  (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: F4.A3 iniciada por autorização do desenvolvedor; F5.A6 foi
-  concluída antecipadamente; F5.A0 permanece no roadmap pós-Beta 1
+- Situação: F4.A3 concluída aguardando confirmação do desenvolvedor; F4.A4 é a
+  próxima ação da fase; F5.A6 foi concluída antecipadamente; F5.A0 permanece no
+  roadmap pós-Beta 1
 
 ## Progresso
 
-- Última microação concluída: F4.A3.M2 — Guarda estrutural de composição e
-  formato do dumping
-- Última ação concluída: F5.A6 — Documentar a sincronização com o upstream
-  Azahar
+- Última microação concluída: F4.A3.M3 — Build completo, testes e limitações
+  registradas
+- Última ação concluída: F4.A3 — Garantir composição filtrada em video dumping
 - Ação ativa: F4.A3 — Garantir composição filtrada em video dumping
 - Última fase concluída e enviada: F2 — Abstração de filtros e pipeline de
   composição
@@ -1366,7 +1366,7 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
 |---|---|---|
 | F4.A3.M1 | Estado de ambiente próprio para o frame dumper | `e42b536c2` |
 | F4.A3.M2 | Guarda estrutural de composição e formato do dumping | deste registro |
-| F4.A3.M3 | Build completo, testes e limitações registradas | pendente |
+| F4.A3.M3 | Build completo, testes e limitações registradas | deste registro |
 
 ### Auditoria e correção da F4.A3.M1
 
@@ -1411,6 +1411,36 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
   ou se o formato de saída mudar.
 - `tests` compilado e `[video_core][video_dumping]`: 22 asserts aprovados.
 - `clang-format --dry-run --Werror` limpo no teste novo.
+
+### Validação da F4.A3.M3
+
+- `cmake --build /home/henrique/epiphyllum-build -j3` concluído, incluindo
+  `citra_qt`, `citra_room`, `tests` e `bin/Release/azahar`.
+- `ctest --test-dir /home/henrique/epiphyllum-build --output-on-failure`:
+  93 entradas, 88 aprovadas, 5 puladas e 0 falhas (15,40 s). Os pulos são os
+  testes de áudio sem `dspaudio.cdc` e `DSP LLE` sem dados de teste.
+- `git diff --check` sem erros; `clang-format --dry-run --Werror` limpo nos
+  arquivos alterados.
+- Limitações: o build local usa `ENABLE_FFMPEG=OFF` e as bibliotecas de
+  desenvolvimento do FFmpeg não estão instaladas (`libavcodec`, `libavformat`,
+  `libavutil` e `libswresample` ausentes no `pkg-config`). Portanto o bloco de
+  entrega ao `VideoDumper` foi validado por auditoria e guarda estrutural, mas
+  não compilado nem executado neste ambiente. A validação visual de um vídeo
+  gerado depende do desenvolvedor com FFmpeg habilitado e GPU/ROM.
+- Vulkan e software continuam sem implementar video dumping; a ação cobre o
+  backend OpenGL, único suportado, e registra essa limitação.
+
+## Conclusão da ação F4.A3
+
+- O frame dumper passou a usar `dump_ambient`, separado da janela principal e
+  da secundária, evitando avanço duplo do histórico temporal e realocação de
+  texturas quando o layout do vídeo difere do tamanho da janela.
+- O dumping continua compondo por `DrawScreens` e lendo o frame composto
+  diretamente, sem segunda escala, com formato BGRA e stride de 4 bytes.
+- Guarda automatizada cobre o caminho de composição, a instância de ambiente,
+  a ausência de blit adicional e o formato de saída.
+- Vulkan/software e a execução com FFmpeg ficam registrados como limitações.
+- Nenhum push foi feito; o push continua reservado ao fechamento da fase.
 
 ## Inventário de renomeação (F5.A0)
 

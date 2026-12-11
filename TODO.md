@@ -203,7 +203,7 @@ sem reaplicar o filtro no transporte final.
   - Cobrir todos os filtros e layouts suportados.
   - Adicionar teste de regressão quando testável sem GPU.
 
-- [ ] **F4.A3 — Garantir composição filtrada em video dumping**
+- [x] **F4.A3 — Garantir composição filtrada em video dumping**
   - Usar o mesmo caminho de composição da apresentação.
   - Evitar segunda filtragem ou divergência de dimensões.
   - Validar quadros e formato de saída.
