@@ -223,13 +223,14 @@ sem reaplicar o filtro no transporte final.
 **Objetivo:** consolidar a documentação do Beta 1, revisar licenças e
 proveniência, executar a validação final e preparar o fechamento da fase.
 
-- [ ] **F5.A0 — Renomeação completa da identidade para Epiphyllum**
+- [x] **F5.A0 — Renomeação completa da identidade para Epiphyllum**
   - Renomear a identidade apresentada ao usuário: textos da interface, About,
     mensagens de log visíveis, empacotamento e ícones em `dist/`, scripts de
     usuário e tooling do projeto.
   - Renomear os identificadores de distribuição aprovados: executáveis,
-    `EMU_DATA_DIR` com migração e legado, `applicationId` Android,
-    IDs de pacote Linux/macOS e identificador de bundle macOS.
+    `EMU_DATA_DIR` com migração e legado, IDs de pacote Linux. O
+    `applicationId` Android e o identificador de bundle macOS foram adiados
+    por decisão do desenvolvedor e estão em F5.A7.
   - Preservar atribuições, avisos de copyright, licenças e proveniência
     Citra/Azahar, além de URLs upstream válidas.
   - Preservar código interno: namespaces, classes, funções, diretórios, alvos
@@ -272,6 +273,15 @@ proveniência, executar a validação final e preparar o fechamento da fase.
   - Definir versionamento `epi-vX.Y.Z`, mapeamento de base e rollback.
   - Documento: `docs/azahar_sync.md`.
   - Executada antecipadamente por decisão do desenvolvedor durante a F4.
+
+- [ ] **F5.A7 — Concluir a renomeação de distribuição no Android e macOS**
+  - Adiada na F5.A0 por ausência de NDK/SDK e de toolchain macOS no ambiente.
+  - Android: `applicationId`, `app_name`, recursos de marca e `LOG_FILE`
+    (`azahar_log.txt`) com migração dos dados existentes.
+  - macOS: identificador de bundle, `Azahar.app`/`azahar.icns`, scripts
+    `.ci/macos*.sh` e mensagem de execução direta do bundle.
+  - Preservar código interno, `EmulatorIDs`, `LEGACY_*_DATA_DIR`, copyrights,
+    licenças e URLs upstream válidas.
 
 ## F6 — Qualidade visual avançada — início do Beta 2
 

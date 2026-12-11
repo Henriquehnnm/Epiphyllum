@@ -1853,3 +1853,44 @@ Concluída.
   finalizadas e 0 inacabadas.
 
 Próxima microação: F5.A0.M7 — validação final da ação e inventário residual.
+
+### F5.A0.M7 — Validação final e inventário residual
+
+Concluída. A ação F5.A0 foi encerrada no escopo aprovado.
+
+- Build completo: `cmake --build /home/henrique/epiphyllum-build -j3`
+  concluiu `citra_meta`, `citra_qt`, `citra_room`, `citra_cli`, `tests`,
+  `bin/Release/epiphyllum`, `bin/Release/epiphyllum-room` e
+  `bin/Release/tests`.
+- Testes: `ctest --output-on-failure -j3` passou 97/97 entradas; 5 puladas por
+  indisponibilidade de DSP/áudio, 0 falhas.
+- Executável: `epiphyllum --version` respondeu `Epiphyllum 904bf58` (hash do
+  HEAD no momento do build). Três execuções consecutivas retornaram 0. Uma
+  execução isolada anterior terminou com 139 após imprimir a versão; não se
+  reproduziu e não há evidência de relação com as alterações desta ação.
+- Inventário residual classificado:
+  - **Renomeado:** identidade apresentada no Qt/libretro/room/Vulkan/scripts,
+    executáveis, IDs de pacote Linux (`org.epiphyllum.Epiphyllum`),
+    `EMU_DATA_DIR`/migração, update checker desativado e marca nas 27 fontes
+    `.ts`.
+  - **Preservado intencionalmente:** copyrights e atribuições Citra/Azahar,
+    URLs `azahar-emu.org` e `github.com/azahar-emu`, ferramenta externa
+    `Azahar Artic Setup Tool`, `EmulatorIDs::AZAHAR_EMULATOR`,
+    `LEGACY_AZAHAR_*`/`LEGACY_CITRA_*`/`LEGACY_LIME3DS_*`,
+    `DEFAULT_USERNAME "AZAHAR"`, placeholders `%CITRA_USER_*%`, chaves
+    persistidas de configuração, grupo legado de hotkey `Exit Azahar`,
+    mapeamento Transifex em `dist/languages/.tx/config` e identificadores
+    internos (`LegacyEmu::Azahar`, `AzaharPatch`, `azahar_icon`, comentários
+    de código).
+  - **Adiado para F5.A7:** Android (`applicationId`, `app_name`, recursos de
+    marca, `LOG_FILE azahar_log.txt`) e macOS (`Azahar.app`,
+    `dist/apple/azahar.icns`, identificador de bundle, `MACOSX_BUNDLE_*`,
+    `.ci/macos*.sh` e a mensagem do bundle no Qt). As fontes `.ts` mantêm os
+    blocos dessa mensagem para não perder o vínculo com o texto atual.
+- Limitações registradas: sem ROM/validação visual; Windows não compilado;
+  Android/macOS sem toolchain; a árvore de verificação do update checker
+  falhou em `externals/teakra` por `CHAR_BIT` sem `<climits>` (preexistente).
+- Worktree: apenas ` D AI-POLICY.md` preexistente, fora dos commits. Nenhum
+  push foi feito; o fechamento da fase F5 permanece pendente.
+- Próxima ação: F5.A1 — atualizar a documentação de usuário, após confirmação
+  do desenvolvedor.
