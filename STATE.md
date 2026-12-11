@@ -7,19 +7,20 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F4 — Apresentação, captura e dumping
-- Ação: F4.A4 — Validar o transporte final sem filtragem adicional
-- Microação: F4.A4.M2 — Guarda estrutural do transporte sem segunda filtragem
-  (em execução)
+- Ação: nenhuma ativa; F4.A4 concluída localmente
+- Microação: F4.A4.M3 — Build completo, testes e limitações registradas
+  (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: F4.A4 iniciada por autorização do desenvolvedor; F4.A3 e F5.A6
-  concluídas; F5.A0 permanece no roadmap pós-Beta 1
+- Situação: F4.A4 concluída aguardando confirmação do desenvolvedor; F4.A5 é a
+  última ação da fase; F5.A0 permanece no roadmap pós-Beta 1
 
 ## Progresso
 
-- Última microação concluída: F4.A4.M2 — Guarda estrutural do transporte sem
-  segunda filtragem
-- Última ação concluída: F4.A3 — Garantir composição filtrada em video dumping
+- Última microação concluída: F4.A4.M3 — Build completo, testes e limitações
+  registradas
+- Última ação concluída: F4.A4 — Validar o transporte final sem filtragem
+  adicional
 - Ação ativa: F4.A4 — Validar o transporte final sem filtragem adicional
 - Ação ativa: F4.A3 — Garantir composição filtrada em video dumping
 - Última fase concluída e enviada: F2 — Abstração de filtros e pipeline de
@@ -1448,7 +1449,7 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
 |---|---|---|
 | F4.A4.M1 | Auditoria do mailbox OpenGL e da swapchain Vulkan | `deaf086f6` |
 | F4.A4.M2 | Guarda estrutural do transporte sem segunda filtragem | deste registro |
-| F4.A4.M3 | Build completo, testes e limitações registradas | pendente |
+| F4.A4.M3 | Build completo, testes e limitações registradas | deste registro |
 
 ### Auditoria da F4.A4.M1
 
@@ -1490,6 +1491,30 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
   compor novamente a imagem ou a divergir do tamanho do frame.
 - `tests` compilado e `[video_core][transport]`: 21 asserts aprovados.
 - `clang-format --dry-run --Werror` limpo no teste novo.
+
+### Validação da F4.A4.M3
+
+- `cmake --build /home/henrique/epiphyllum-build -j3` concluído, incluindo
+  `citra_qt`, `citra_room`, `tests` e `bin/Release/azahar`.
+- `ctest --test-dir /home/henrique/epiphyllum-build --output-on-failure`:
+  94 entradas, 89 aprovadas, 5 puladas e 0 falhas (15,87 s). Os pulos são os
+  testes de áudio sem `dspaudio.cdc` e `DSP LLE` sem dados de teste.
+- `git diff --check` sem erros; `clang-format --dry-run --Werror` limpo no
+  teste novo.
+- Limitação: os caminhos de transporte não foram exercitados com GPU/display
+  neste ambiente; a confirmação é estática e estrutural. A validação visual de
+  resize e da apresentação final permanece com o desenvolvedor.
+
+## Conclusão da ação F4.A4
+
+- Auditoria confirmou que OpenGL e Vulkan transportam apenas a composição
+  pronta, com política linear fixa para escalonamentos transitórios.
+- Nenhuma reaplicação de `window_adaptation_filter`, composição paralela ou
+  segundo passe de adaptação foi encontrada.
+- Guarda automatizada cobre os dois transportes e a recriação da swapchain no
+  tamanho do frame.
+- Limitação de validação com GPU/display registrada.
+- Nenhum push foi feito; o push continua reservado ao fechamento da fase.
 
 ## Inventário de renomeação (F5.A0)
 

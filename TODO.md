@@ -208,7 +208,7 @@ sem reaplicar o filtro no transporte final.
   - Evitar segunda filtragem ou divergência de dimensões.
   - Validar quadros e formato de saída.
 
-- [ ] **F4.A4 — Validar o transporte final sem filtragem adicional**
+- [x] **F4.A4 — Validar o transporte final sem filtragem adicional**
   - Auditar mailbox OpenGL e swapchain Vulkan.
   - Confirmar que apenas a composição final é transportada.
   - Registrar evidências em `STATE.md`.
