@@ -7,19 +7,19 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F4 — Apresentação, captura e dumping
-- Ação: nenhuma ativa; F4.A2 concluída localmente
-- Microação: F4.A2.M3 — Build completo, testes e limitações registradas
-  (concluída)
+- Ação: F5.A6 — Documentar a sincronização com o upstream Azahar
+  (concluída antecipadamente)
+- Microação: F5.A6.M1 — Publicar o plano de sincronização (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: F4.A2 concluída aguardando confirmação do desenvolvedor antes do
-  push; F4.A3 é a próxima ação da fase; F5.A0 permanece no roadmap pós-Beta 1
+- Situação: F5.A6 executada antecipadamente por decisão do desenvolvedor;
+  F4.A3 é a próxima ação da fase; F5.A0 permanece no roadmap pós-Beta 1
 
 ## Progresso
 
-- Última microação concluída: F4.A2.M3 — Build completo, testes e limitações
-  registradas
-- Última ação concluída: F4.A2 — Garantir composição filtrada em screenshots
+- Última microação concluída: F5.A6.M1 — Publicar o plano de sincronização
+- Última ação concluída: F5.A6 — Documentar a sincronização com o upstream
+  Azahar
 - Última fase concluída e enviada: F2 — Abstração de filtros e pipeline de
   composição
 - Ação ativa: F4.A2 — Garantir composição filtrada em screenshots
@@ -1335,6 +1335,28 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
   e a seleção de ambiente no OpenGL.
 - `docs/presentation_pipeline.md` registra o comportamento.
 - Nenhum push foi feito; o push continua reservado ao fechamento da fase.
+
+## Histórico da ação F5.A6 (antecipada)
+
+| Microação | Resultado | Commit |
+|---|---|---|
+| F5.A6.M1 | Plano de sincronização, divergências, versionamento e rollback | deste registro |
+
+### Validação da F5.A6.M1
+
+- `docs/azahar_sync.md` define: princípios de fork e proveniência; modelo de
+  branches/remotes (`master`, `upstream`, `origin`, `vendor/azahar`,
+  `sync/azahar-AAAA-MM`); cadência semanal, por tag estável, por release e de
+  emergência; procedimento de merge com `--no-ff`, `git rerere` e validação.
+- O registro de divergências cobre identidade Epiphyllum, filtros/FSR, ambient
+  blur, captura da janela secundária e governança, com status no upstream.
+- Versionamento: SemVer e tags `epi-vX.Y.Z`, preservação das tags Azahar e
+  mapeamento da base upstream por release.
+- Conflitos, segurança de dados, validação e rollback estão documentados.
+- A ação pertence à F5, mas foi executada antecipadamente por decisão explícita
+  do desenvolvedor; F5.A0–A5 permanecem pendentes.
+- Nenhum código foi alterado; validação restrita à revisão do documento e ao
+  `git diff --check`.
 
 ## Inventário de renomeação (F5.A0)
 

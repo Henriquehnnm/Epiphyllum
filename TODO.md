@@ -266,6 +266,13 @@ proveniência, executar a validação final e preparar o fechamento da fase.
   - Conferir o worktree e o upstream configurado.
   - Fazer push do branch atual sem `--force` e registrar em `STATE.md`.
 
+- [x] **F5.A6 — Documentar a sincronização com o upstream Azahar**
+  - Definir modelo de branches, remotes, cadência e procedimento de merge.
+  - Registrar o ledger de divergências e a política de conflitos.
+  - Definir versionamento `epi-vX.Y.Z`, mapeamento de base e rollback.
+  - Documento: `docs/azahar_sync.md`.
+  - Executada antecipadamente por decisão do desenvolvedor durante a F4.
+
 ## F6 — Qualidade visual avançada — início do Beta 2
 
 **Objetivo:** elevar a qualidade visual de assets estáticos no backend
