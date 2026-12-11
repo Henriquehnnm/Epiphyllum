@@ -192,7 +192,7 @@ sem reaplicar o filtro no transporte final.
   - Implementar OpenGL como prioridade e Vulkan com barreiras, layouts e
     caches sem alocação por frame.
 
-- [ ] **F4.A1 — Garantir a persistência das novas configurações**
+- [x] **F4.A1 — Garantir a persistência das novas configurações**
   - Registrar em `QtConfig` leitura e escrita de toda chave introduzida pelo
     fork, evitando perda de valor ao fechar e reabrir o emulador.
   - Cobrir o escopo global e o comportamento por jogo.

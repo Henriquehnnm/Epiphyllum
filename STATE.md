@@ -7,21 +7,20 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F4 — Apresentação, captura e dumping
-- Ação: F4.A1 — Garantir a persistência das novas configurações
-- Microação: F4.A1.M1 — Diagnosticar a causa raiz e corrigir o registro das
-  chaves ambiente em `QtConfig` (concluída)
+- Ação: nenhuma ativa; F4.A1 concluída localmente
+- Microação: F4.A1.M3 — Validação ponta a ponta (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: bug de persistência relatado pelo desenvolvedor antes da nova ação
-  de screenshots; ação F4.A1 iniciada para corrigi-lo
+- Situação: F4.A1 concluída; próxima ação F4.A2 (composição filtrada em
+  screenshots) aguarda confirmação do desenvolvedor
 
 ## Progresso
 
-- Última microação concluída: F4.A1.M1
-- Última ação concluída: F4.A0 — Adicionar ambient blur nas áreas vazias
+- Última microação concluída: F4.A1.M3
+- Última ação concluída: F4.A1 — Garantir a persistência das novas configurações
 - Última fase concluída e enviada: F2 — Abstração de filtros e pipeline de
   composição
-- Ação ativa: F4.A1 — Garantir a persistência das novas configurações
+- Ação ativa: nenhuma
 
 ## Estado técnico
 
@@ -1244,3 +1243,14 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
 - Limitação: a validação de tela não foi exercitada; sem display, o teste usou
   a plataforma Qt offscreen, que não renderiza, e a confirmação visual final
   permanece com o desenvolvedor.
+
+## Conclusão da ação F4.A1
+
+- Causa raiz corrigida: as chaves do fork passaram a ser lidas em
+  `QtConfig::ReadLayoutValues` e escritas em `QtConfig::SaveLayoutValues`.
+- Guarda automatizada impede que uma chave nova do fork esqueca o registro.
+- Validação ponta a ponta com binário real confirma leitura e escrita no
+  `qt-config.ini`.
+- Observação de governança: o registro da validação da M3 ficou no mesmo commit
+  do teste da M2 (`75f32ef83`); o histórico não foi reescrito.
+- Nenhum push foi feito; o push continua reservado ao fechamento da fase.
