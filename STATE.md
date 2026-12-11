@@ -11,8 +11,9 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 - Microação: F4.A1.M3 — Validação ponta a ponta (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: F4.A1 concluída; próxima ação F4.A2 (composição filtrada em
-  screenshots) aguarda confirmação do desenvolvedor
+- Situação: F4.A1 concluída; F5.A0 (renomeação completa da identidade)
+  adicionada ao roadmap pelo desenvolvedor; próxima ação F4.A2 (composição
+  filtrada em screenshots) aguarda confirmação do desenvolvedor
 
 ## Progresso
 
@@ -1254,3 +1255,39 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
 - Observação de governança: o registro da validação da M3 ficou no mesmo commit
   do teste da M2 (`75f32ef83`); o histórico não foi reescrito.
 - Nenhum push foi feito; o push continua reservado ao fechamento da fase.
+
+## Inventário de renomeação (F5.A0)
+
+Levantamento feito para dimensionar a futura F5.A0, sem executar renomeação:
+
+- **Identidade apresentada (renomeável):** `dist/*` (`azahar.desktop`,
+  `azahar.icns`, `azahar.ico`, `azahar.manifest`, `azahar.png`, `azahar.svg`,
+  `org.azahar_emu.Azahar.xml`, `dist/scripting/AzaharRPC.py`,
+  `azahar_freecam.py`, `docker/azahar-room`, `tools/verify-release.sh`,
+  `tools/README.md`, `tools/fix-license-headers.py`,
+  `tools/basic-mxe-config.sh`), textos de interface e About em
+  `src/citra_qt/citra_qt.cpp` e `src/citra_qt/aboutdialog.cpp`,
+  `pApplicationName`/`pEngineName` em `renderer_vulkan/vk_platform.cpp`
+  ("Citra") e `app_name` em `src/android/app/src/main/res/values/strings.xml`.
+- **Atribuição e proveniência (proibido alterar):** headers de copyright
+  "Citra Emulator Project / Azahar Emulator Project" (~430 arquivos),
+  comentários que citam Citra por compatibilidade (por exemplo
+  `src/core/movie.cpp`), licenças mantidas em `externals/fidelityfx-fsr1`.
+- **Identificadores de compatibilidade (preservar):** `EmulatorIDs::
+  AZAHAR_EMULATOR` em `src/core/hle/kernel/svc.cpp`, `LEGACY_CITRA_DATA_DIR`,
+  `LEGACY_LIME3DS_DATA_DIR`, `DEFAULT_USERNAME` "AZAHAR", chaves de
+  configuração já persistidas em `qt-config.ini`.
+- **Estrutura de build (preservar):** `project(citra ...)`, alvos
+  `citra_meta`, `citra_qt`, `citra_libretro`, `citra_room`, `citra_cli`,
+  `citra_room_standalone`, diretórios `src/citra_*` e namespaces — a
+  renomeação aqui é vetada pelo `AGENTS.md`.
+- **Fronteiras que exigem decisão explícita do desenvolvedor:**
+  `OUTPUT_NAME "azahar"` (`src/citra_meta/CMakeLists.txt`), `EMU_DATA_DIR
+  "azahar-emu"` (`src/common/common_paths.h`, hoje usado por `qt-config.ini`,
+  nand e saves), `applicationId "org.azahar_emu.azahar"`
+  (`src/android/app/build.gradle.kts`),
+  `MACOSX_BUNDLE_GUI_IDENTIFIER "org.azahar-emu.azahar"`, IDs de pacote
+  instalados em `CMakeLists.txt` (`org.azahar_emu.Azahar.desktop`) e o
+  `update_checker`, que hoje aponta para `azahar-emu/azahar`.
+- **Integração externa (preservar):** `dist/compatibility_list`
+  (`azahar-emu/compatibility-list`) e demais links upstream.

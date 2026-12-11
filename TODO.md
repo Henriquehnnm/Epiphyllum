@@ -223,6 +223,20 @@ sem reaplicar o filtro no transporte final.
 **Objetivo:** consolidar a documentação do Beta 1, revisar licenças e
 proveniência, executar a validação final e preparar o fechamento da fase.
 
+- [ ] **F5.A0 — Renomeação completa da identidade para Epiphyllum**
+  - Renomear a identidade apresentada ao usuário: textos da interface, About,
+    mensagens de log visíveis, empacotamento e ícones em `dist/`, scripts de
+    usuário e tooling do projeto.
+  - Preservar atribuições, avisos de copyright, licenças e proveniência
+    Citra/Azahar, além de URLs upstream válidas.
+  - Preservar identificadores de compatibilidade: `EmulatorIDs`, diretórios
+    `LEGACY_*_DATA_DIR`, chaves de configuração existentes, alvos CMake,
+    namespaces e nomes de pacotes Android.
+  - Decidir com migração documentada as fronteiras que exigem escolha
+    explícita: nome do executável, `EMU_DATA_DIR`, `applicationId` Android e
+    identificadores de pacote Linux/macOS.
+  - Registrar em `STATE.md` o que foi renomeado, o que permaneceu e o motivo.
+
 - [ ] **F5.A1 — Atualizar a documentação de usuário**
   - Documentar filtros, FSR, nitidez, defaults e fallbacks.
   - Explicar a diferença entre filtro de textura, adaptação de janela e
