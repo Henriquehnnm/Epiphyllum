@@ -21,6 +21,7 @@ add_executable(tests
     video_core/screenshot_composition.cpp
     video_core/video_dumping_composition.cpp
     video_core/final_transport.cpp
+    video_core/adaptation_cache.cpp
     video_core/window_adaptation.cpp
     audio_core/merryhime_3ds_audio/merry_audio/merry_audio.cpp
     audio_core/merryhime_3ds_audio/merry_audio/merry_audio.h

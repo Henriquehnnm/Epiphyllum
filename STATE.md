@@ -7,20 +7,21 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F4 — Apresentação, captura e dumping
-- Ação: nenhuma ativa; F4.A4 concluída localmente
-- Microação: F4.A4.M3 — Build completo, testes e limitações registradas
-  (concluída)
+- Ação: F4.A5 — Executar testes de regressão e performance
+- Microação: F4.A5.M2 — Regressão repetida e auditoria de performance
+  (em execução)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: F4.A4 concluída aguardando confirmação do desenvolvedor; F4.A5 é a
-  última ação da fase; F5.A0 permanece no roadmap pós-Beta 1
+- Situação: F4.A5 iniciada por autorização do desenvolvedor; última ação da
+  fase; F5.A0 permanece no roadmap pós-Beta 1
 
 ## Progresso
 
-- Última microação concluída: F4.A4.M3 — Build completo, testes e limitações
-  registradas
+- Última microação concluída: F4.A5.M1 — Guarda de cache e fallback em resize
+  alternado
 - Última ação concluída: F4.A4 — Validar o transporte final sem filtragem
   adicional
+- Ação ativa: F4.A5 — Executar testes de regressão e performance
 - Ação ativa: F4.A4 — Validar o transporte final sem filtragem adicional
 - Ação ativa: F4.A3 — Garantir composição filtrada em video dumping
 - Última fase concluída e enviada: F2 — Abstração de filtros e pipeline de
@@ -1515,6 +1516,34 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
   tamanho do frame.
 - Limitação de validação com GPU/display registrada.
 - Nenhum push foi feito; o push continua reservado ao fechamento da fase.
+
+## Histórico da ação F4.A5
+
+| Microação | Resultado | Commit |
+|---|---|---|
+| F4.A5.M1 | Guarda de cache e fallback em resize alternado | deste registro |
+| F4.A5.M2 | Regressão repetida e auditoria de performance | pendente |
+| F4.A5.M3 | Validação da ação e preparação do fechamento | pendente |
+
+### Validação da F4.A5.M1
+
+- `src/tests/video_core/adaptation_cache.cpp` valida, a partir da árvore fonte:
+  - `MAX_TARGETS = 2` cobre a janela principal e o alvo de video dumping no
+    caso normal, sem realocação quando os dois tamanhos alternam;
+  - `AdaptationTargetCache::Get` devolve o alvo que casa as duas dimensões e
+    apenas atualiza o carimbo LRU; `EnsureSize` só é alcançado em miss;
+  - `AdaptationTarget::EnsureSize` retorna sem liberar a textura quando as
+    dimensões não mudaram;
+  - `AmbientBlur::Configure` também é no-op quando o tamanho é o mesmo,
+    preservando texturas e histórico.
+- O fallback de filtros indisponíveis e a faixa do FSR 1 já são cobertos pelos
+  testes existentes de `window_adaptation`, mantidos na suíte.
+- `tests` compilado; filtros `[video_core][window_adaptation]` e
+  `[video_core][ambient_blur]`: 161 asserts aprovados em 12 casos.
+- Limitação conhecida: com janela principal, janela secundária e video dumping
+  ativos ao mesmo tempo há três tamanhos distintos. O cache de dois alvos
+  evicta um deles, podendo realocar intermediates naquele cenário específico.
+  O caso é registrado na M2.
 
 ## Inventário de renomeação (F5.A0)
 
