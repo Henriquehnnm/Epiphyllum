@@ -1909,8 +1909,11 @@ desenvolvedor. Nenhuma correção aplicada.
 - Binário local `/home/henrique/Projetos/build/epiphyllum/bin/Release/epiphyllum`
   (`Epiphyllum cce450c`).
 - Atalho local `~/.local/share/applications/epiphyllum.desktop`, com
-  `Icon=/home/henrique/.icons/epiphyllum.png`.
+  `Icon=/home/henrique/.icons/epiphyllum.png`. O atalho foi criado depois:
+  o crash já ocorria antes dele.
 - Execução observada: `./epiphyllum --verbose`.
+- Fluxo mais provável: `GMainWindow::OnMenuLoadFile` em
+  `src/citra_qt/citra_qt.cpp`, que chama `QFileDialog::getOpenFileName`.
 
 **Passos para reproduzir:**
 1. Abrir o Epiphyllum.
@@ -1930,21 +1933,23 @@ Falha de segmentação (imagem do núcleo gravada)
 **Workaround:** arrastar e soltar o arquivo na janela do emulador funciona
 normalmente; o problema é específico do caminho do file picker.
 
-**Causa provável (a confirmar):** o Qt registra o ID de aplicação
-`org.epiphyllum.Epiphyllum` (definido por
-`QGuiApplication::setDesktopFileName`), mas o atalho local foi criado como
-`~/.local/share/applications/epiphyllum.desktop`. O portal procura
-`org.epiphyllum.Epiphyllum.desktop` e não encontra os metadados do app,
-falhando antes de abrir o diálogo. O crash pode ser o desfecho desse caminho
-de falha do diálogo nativo/portal; precisa de confirmação com backtrace.
+**Causa provável (corrigida):** o desenvolvedor confirmou que o crash já
+acontecia **antes** da criação do atalho local. Portanto, o nome
+`epiphyllum.desktop` não é a causa e o erro do portal não deve ser tratado
+como gatilho do segfault. A falha do portal indica apenas que o app ID
+`org.epiphyllum.Epiphyllum` não tem metadados instalados no ambiente; ela pode
+ocorrer em paralelo, mas não explica sozinha o encerramento anormal. A causa
+permanece desconhecida até a captura de backtrace.
 
 **Próximos passos sugeridos:**
-- Renomear o atalho local para
-  `~/.local/share/applications/org.epiphyllum.Epiphyllum.desktop` e repetir o
-  teste (hipótese principal, ainda não aplicada).
-- Se o crash persistir, testar o fallback de diálogo não nativo do Qt e
-  capturar backtrace com `gdb`/`coredumpctl`.
-- Verificar se o problema ocorre apenas via portal ou também com
-  `QT_QPA_PLATFORMTHEME` padrão e em sessão X11/Wayland.
-- Registrar a correção definitiva em microação própria, com teste de
-  regressão quando possível.
+- Reproduzir sob `gdb --args ./epiphyllum --verbose`, abrir o seletor e
+  capturar `bt full`; alternativa: `coredumpctl list` e `coredumpctl info`.
+- Confirmar qual chamada de `QFileDialog` dispara o crash
+  (`OnMenuLoadFile` é a principal candidata) e testar o diálogo não nativo do
+  Qt para separar o portal do código do emulador.
+- Testar em X11 e Wayland (`QT_QPA_PLATFORM=xcb` / `wayland`) e verificar se
+  outros apps Qt conseguem abrir o file picker no mesmo ambiente.
+- Se o problema estiver no portal/Qt, registrar a combinação de versões e
+  considerar um fallback de diálogo não nativo.
+- Manter o drag-and-drop como workaround e registrar a correção definitiva em
+  microação própria, com teste de regressão quando possível.
