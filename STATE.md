@@ -7,21 +7,19 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F4 — Apresentação, captura e dumping
-- Ação: F4.A5 — Executar testes de regressão e performance
+- Ação: nenhuma ativa; F4.A5 concluída localmente
 - Microação: F4.A5.M3 — Validação da ação e preparação do fechamento
-  (em execução)
+  (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: F4.A5 iniciada por autorização do desenvolvedor; última ação da
-  fase; F5.A0 permanece no roadmap pós-Beta 1
+- Situação: todas as ações da F4 concluídas; fechamento validado e push
+  aguardando confirmação do desenvolvedor
 
 ## Progresso
 
-- Última microação concluída: F4.A5.M2 — Regressão repetida e auditoria de
-  performance
-- Última ação concluída: F4.A4 — Validar o transporte final sem filtragem
-  adicional
-- Ação ativa: F4.A5 — Executar testes de regressão e performance
+- Última microação concluída: F4.A5.M3 — Validação da ação e preparação do
+  fechamento
+- Última ação concluída: F4.A5 — Executar testes de regressão e performance
 - Ação ativa: F4.A4 — Validar o transporte final sem filtragem adicional
 - Ação ativa: F4.A3 — Garantir composição filtrada em video dumping
 - Última fase concluída e enviada: F2 — Abstração de filtros e pipeline de
@@ -1523,7 +1521,7 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
 |---|---|---|
 | F4.A5.M1 | Guarda de cache e fallback em resize alternado | deste registro |
 | F4.A5.M2 | Regressão repetida e auditoria de performance | deste registro |
-| F4.A5.M3 | Validação da ação e preparação do fechamento | pendente |
+| F4.A5.M3 | Validação da ação e preparação do fechamento | deste registro |
 
 ### Validação da F4.A5.M1
 
@@ -1580,6 +1578,46 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
   6. Registrar FPS/frame time, GPU %, VRAM e limitações no `STATE.md`.
 - Limitação conhecida mantida: o cenário com janela principal, secundária e
   dumping simultâneos pode ter três tamanhos vivos para dois alvos de cache.
+
+### Validação da F4.A5.M3
+
+- `cmake --build /home/henrique/epiphyllum-build -j3` concluído, incluindo
+  `citra_qt`, `citra_room`, `tests` e `bin/Release/azahar`.
+- `ctest --test-dir /home/henrique/epiphyllum-build --output-on-failure`:
+  96 entradas, 91 aprovadas, 5 puladas e 0 falhas (15,70 s).
+- `git diff --check` sem erros; `clang-format --dry-run --Werror` limpo nos
+  testes novos.
+- Worktree contém apenas a exclusão preexistente de `AI-POLICY.md`, fora dos
+  commits.
+
+## Conclusão da ação F4.A5
+
+- Guarda de cache cobre reutilização por dimensões, limite de dois alvos,
+  ausência de realocação em acerto e no-op do ambient com tamanho estável.
+- Regressão completa estável em três execuções e `[video_core]` estável em
+  cinco execuções.
+- Baseline temporal, hardware disponível, auditoria de esperas/alocações,
+  limitações e passos reproduzíveis para medição com GPU/ROM registrados.
+- Nenhum push foi feito nesta ação.
+
+## Fechamento da fase F4
+
+- **Ações concluídas:** F4.A0, F4.A1, F4.A2, F4.A3, F4.A4 e F4.A5, todas
+  marcadas no `TODO.md`.
+- **Validação de fechamento:** build completo e `ctest` com 96 entradas,
+  91 aprovadas, 5 puladas e 0 falhas.
+- **Worktree:** apenas ` D AI-POLICY.md`, exclusão preexistente do usuário e
+  não incluída nos commits.
+- **Branch/remote:** `master`; `origin` aponta para
+  `https://github.com/Henriquehnnm/Epiphyllum.git`; upstream Azahar
+  configurado como `upstream`.
+- **Divergência:** 25 commits à frente de `origin/master` e 0 atrás, push
+  fast-forward sem `--force`.
+- **Push:** ainda não executado; aguarda confirmação do desenvolvedor.
+- **Limitações remanescentes:** validação visual interativa com ROM e medição
+  de frame time por filtro/FSR dependem do desenvolvedor; build local sem
+  FFmpeg; `VK_LAYER_KHRONOS_validation` indisponível; cenário de três tamanhos
+  simultâneos no cache de adaptação.
 
 ## Inventário de renomeação (F5.A0)
 

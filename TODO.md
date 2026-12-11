@@ -213,7 +213,7 @@ sem reaplicar o filtro no transporte final.
   - Confirmar que apenas a composição final é transportada.
   - Registrar evidências em `STATE.md`.
 
-- [ ] **F4.A5 — Executar testes de regressão e performance**
+- [x] **F4.A5 — Executar testes de regressão e performance**
   - Medir custo dos filtros e do FSR nos backends disponíveis.
   - Verificar resize alternado sem realocações excessivas.
   - Registrar limitações de hardware e passos reproduzíveis.
