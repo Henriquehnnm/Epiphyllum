@@ -1773,3 +1773,33 @@ Concluída (Linux validado; Windows editado sem validação; macOS adiado).
   passaram; `epiphyllum --version` respondeu `Epiphyllum 73c82bd`.
 
 Próxima microação: F5.A0.M4 — migração de `EMU_DATA_DIR`.
+
+### F5.A0.M4 — Migração de `EMU_DATA_DIR`
+
+Concluída.
+
+- `EMU_DATA_DIR` passou a `epiphyllum-emu` no Linux/XDG, `Epiphyllum` no
+  Windows/AppData e `Epiphyllum` em `Documents`/`Application Support` no
+  macOS. Foram adicionados `LEGACY_AZAHAR_DATA_DIR` e
+  `LEGACY_AZAHAR_APPLE_DATA_DIR` apontando para `azahar-emu`/`Azahar`.
+- `FileUtil::UserPath` recebeu `LegacyAzaharUserDir`, `LegacyAzaharConfigDir`
+  e `LegacyAzaharCacheDir`; `SetUserPath` preenche os caminhos legados em
+  Windows, Linux/XDG e macOS, sem alterar os caminhos novos.
+- `UserDataMigrator` foi generalizado: detecta Azahar, Citra e Lime3DS,
+  monta um único prompt com os conjuntos encontrados e oferece um botão
+  "Migrate from ..." por origem. A migração de Azahar copia config, cache e
+  dados do usuário (incluindo nand e saves) para o diretório novo.
+- Libretro: o subdiretório padrão passou a `Epiphyllum/`; quando ele não
+  existe e `Azahar/` existe no mesmo local, o diretório antigo é renomeado
+  para preservar saves antes de criar o novo.
+- Preservados: `DEFAULT_USERNAME "AZAHAR"`, `EmulatorIDs::AZAHAR_EMULATOR`,
+  `LEGACY_CITRA_*`/`LEGACY_LIME3DS_*`, placeholders `%CITRA_USER_*%` e as
+  chaves persistidas de configuração.
+- `LOG_FILE` permanece `azahar_log.txt` porque o Android (adiado) referencia
+  esse nome; a renomeação do log fica para a microação futura do Android.
+- Teste adicionado: `Emulator data directory migration names` valida os nomes
+  novo/legado por plataforma. `tests "[common]"` passou (99 asserts, 17 casos)
+  e a suíte completa `ctest` passou com 97/97 entradas (5 puladas por
+  indisponibilidade de áudio/DSP).
+
+Próxima microação: F5.A0.M5 — desativar o `update_checker`.

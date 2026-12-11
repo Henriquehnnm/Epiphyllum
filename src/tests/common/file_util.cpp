@@ -7,8 +7,24 @@
 
 #include <catch2/catch_test_macros.hpp>
 
+#include "common/common_paths.h"
 #include "common/file_util.h"
 #include "common/string_util.h"
+
+TEST_CASE("Emulator data directory migration names", "[common]") {
+#if defined(USER_DIR)
+    SUCCEED("USER_DIR overrides the emulator data directory");
+#elif defined(_WIN32)
+    REQUIRE(std::string(EMU_DATA_DIR) == "Epiphyllum");
+    REQUIRE(std::string(LEGACY_AZAHAR_DATA_DIR) == "Azahar");
+#elif defined(__APPLE__)
+    REQUIRE(std::string(EMU_APPLE_DATA_DIR).find("Epiphyllum") != std::string::npos);
+    REQUIRE(std::string(LEGACY_AZAHAR_APPLE_DATA_DIR).find("Azahar") != std::string::npos);
+#else
+    REQUIRE(std::string(EMU_DATA_DIR) == "epiphyllum-emu");
+    REQUIRE(std::string(LEGACY_AZAHAR_DATA_DIR) == "azahar-emu");
+#endif
+}
 
 TEST_CASE("SplitFilename83 Sanity", "[common]") {
     std::string filename = "long_ass_file_name.cci";

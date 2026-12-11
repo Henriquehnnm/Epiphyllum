@@ -943,11 +943,14 @@ void SetUserPath(const std::string& path) {
     } else {
 #ifdef _WIN32
         user_path = GetExeDirectory() + DIR_SEP USERDATA_DIR DIR_SEP;
+        std::string& legacy_azahar_user_path = g_paths[UserPath::LegacyAzaharUserDir];
         std::string& legacy_citra_user_path = g_paths[UserPath::LegacyCitraUserDir];
         std::string& legacy_lime3ds_user_path = g_paths[UserPath::LegacyLime3DSUserDir];
 
         if (!FileUtil::IsDirectory(user_path)) {
             user_path = AppDataRoamingDirectory() + DIR_SEP EMU_DATA_DIR DIR_SEP;
+            legacy_azahar_user_path =
+                AppDataRoamingDirectory() + DIR_SEP LEGACY_AZAHAR_DATA_DIR DIR_SEP;
             legacy_citra_user_path =
                 AppDataRoamingDirectory() + DIR_SEP LEGACY_CITRA_DATA_DIR DIR_SEP;
             legacy_lime3ds_user_path =
@@ -963,6 +966,7 @@ void SetUserPath(const std::string& path) {
         g_paths.emplace(UserPath::ConfigDir, user_path + CONFIG_DIR DIR_SEP);
         g_paths.emplace(UserPath::CacheDir, user_path + CACHE_DIR DIR_SEP);
 #else
+        std::string& legacy_azahar_user_path = g_paths[UserPath::LegacyAzaharUserDir];
         std::string& legacy_citra_user_path = g_paths[UserPath::LegacyCitraUserDir];
         std::string& legacy_lime3ds_user_path = g_paths[UserPath::LegacyLime3DSUserDir];
         auto current_dir = FileUtil::GetCurrentDir();
@@ -974,6 +978,8 @@ void SetUserPath(const std::string& path) {
         } else {
             std::string data_dir = GetUserDirectory("XDG_DATA_HOME") + DIR_SEP EMU_DATA_DIR DIR_SEP;
 
+            std::string legacy_azahar_data_dir =
+                GetUserDirectory("XDG_DATA_HOME") + DIR_SEP LEGACY_AZAHAR_DATA_DIR DIR_SEP;
             std::string legacy_citra_data_dir =
                 GetUserDirectory("XDG_DATA_HOME") + DIR_SEP LEGACY_CITRA_DATA_DIR DIR_SEP;
             std::string legacy_lime3ds_data_dir =
@@ -983,6 +989,12 @@ void SetUserPath(const std::string& path) {
             std::string cache_dir =
                 GetUserDirectory("XDG_CACHE_HOME") + DIR_SEP EMU_DATA_DIR DIR_SEP;
 
+            g_paths.emplace(UserPath::LegacyAzaharConfigDir,
+                            GetUserDirectory("XDG_CONFIG_HOME") +
+                                DIR_SEP LEGACY_AZAHAR_DATA_DIR DIR_SEP);
+            g_paths.emplace(UserPath::LegacyAzaharCacheDir,
+                            GetUserDirectory("XDG_CACHE_HOME") +
+                                DIR_SEP LEGACY_AZAHAR_DATA_DIR DIR_SEP);
             g_paths.emplace(UserPath::LegacyCitraConfigDir,
                             GetUserDirectory("XDG_CONFIG_HOME") +
                                 DIR_SEP LEGACY_CITRA_DATA_DIR DIR_SEP);
@@ -1002,6 +1014,8 @@ void SetUserPath(const std::string& path) {
             if (!FileUtil::Exists(data_dir) && !FileUtil::Exists(config_dir) &&
                 !FileUtil::Exists(cache_dir)) {
                 data_dir = GetHomeDirectory() + DIR_SEP EMU_APPLE_DATA_DIR DIR_SEP;
+                legacy_azahar_data_dir =
+                    GetHomeDirectory() + DIR_SEP LEGACY_AZAHAR_APPLE_DATA_DIR DIR_SEP;
                 legacy_citra_data_dir =
                     GetHomeDirectory() + DIR_SEP LEGACY_CITRA_APPLE_DATA_DIR DIR_SEP;
                 legacy_lime3ds_data_dir =
@@ -1012,6 +1026,7 @@ void SetUserPath(const std::string& path) {
 #endif
 
             user_path = data_dir;
+            legacy_azahar_user_path = legacy_azahar_data_dir;
             legacy_citra_user_path = legacy_citra_data_dir;
             legacy_lime3ds_user_path = legacy_lime3ds_data_dir;
             g_paths.emplace(UserPath::ConfigDir, config_dir);

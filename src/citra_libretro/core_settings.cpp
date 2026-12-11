@@ -1088,14 +1088,21 @@ static void ParseStorageOptions(void) {
             if (!target_dir.ends_with("/"))
                 target_dir += "/";
 
-            target_dir += "Epiphyllum/";
+            const std::string new_user_dir = target_dir + "Epiphyllum/";
+            const std::string legacy_user_dir = target_dir + "Azahar/";
+            if (!FileUtil::IsDirectory(new_user_dir) && FileUtil::IsDirectory(legacy_user_dir)) {
+                if (!FileUtil::Rename(legacy_user_dir, new_user_dir)) {
+                    LOG_WARNING(Frontend, "Failed to migrate \"{}\" to \"{}\".", legacy_user_dir,
+                                new_user_dir);
+                }
+            }
 
             // Ensure that this new dir exists
-            if (!FileUtil::CreateDir(target_dir)) {
+            if (!FileUtil::CreateDir(new_user_dir)) {
                 LOG_ERROR(Frontend, "Failed to create \"{}\". Using Epiphyllum's default paths.",
-                          target_dir);
+                          new_user_dir);
             } else {
-                FileUtil::SetUserPath(target_dir);
+                FileUtil::SetUserPath(new_user_dir);
                 const auto& target_dir_result = FileUtil::GetUserPath(FileUtil::UserPath::UserDir);
                 LOG_INFO(Frontend, "User dir set to \"{}\".", target_dir_result);
             }

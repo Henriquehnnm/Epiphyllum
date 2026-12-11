@@ -2,9 +2,11 @@
 // Licensed under GPLv3 or any later version
 // Refer to the LICENSE.txt file included.
 
+#include <array>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QString>
+#include <QStringList>
 #include <QTranslator>
 #include "citra_qt/util/util.h"
 #include "common/file_util.h"
@@ -27,64 +29,63 @@ UserDataMigrator::UserDataMigrator(QMainWindow* main_window) {
 void UserDataMigrator::ShowMigrationPrompt(QMainWindow* main_window) {
     namespace fs = std::filesystem;
 
+    struct LegacySource {
+        LegacyEmu emulator;
+        QString name;
+        bool found;
+    };
+
+    const std::array<LegacySource, 3> sources{{
+        {LegacyEmu::Azahar, main_window->tr("Azahar"),
+         fs::is_directory(
+             PathFromUTF8(FileUtil::GetUserPath(FileUtil::UserPath::LegacyAzaharUserDir)))},
+        {LegacyEmu::Citra, main_window->tr("Citra"),
+         fs::is_directory(
+             PathFromUTF8(FileUtil::GetUserPath(FileUtil::UserPath::LegacyCitraUserDir)))},
+        {LegacyEmu::Lime3DS, main_window->tr("Lime3DS"),
+         fs::is_directory(
+             PathFromUTF8(FileUtil::GetUserPath(FileUtil::UserPath::LegacyLime3DSUserDir)))},
+    }};
+
+    QStringList found_names;
+    for (const auto& source : sources) {
+        if (source.found) {
+            found_names.append(source.name);
+        }
+    }
+
+    if (found_names.isEmpty()) {
+        return;
+    }
+
     const QString migration_prompt_message =
         main_window->tr("Would you like to migrate your data for use in Epiphyllum?\n"
                         "(This may take a while; The old data will not be deleted)");
-    const bool citra_dir_found = fs::is_directory(
-        PathFromUTF8(FileUtil::GetUserPath(FileUtil::UserPath::LegacyCitraUserDir)));
-    const bool lime3ds_dir_found = fs::is_directory(
-        PathFromUTF8(FileUtil::GetUserPath(FileUtil::UserPath::LegacyLime3DSUserDir)));
 
-    if (citra_dir_found && lime3ds_dir_found) {
-        QMessageBox migration_prompt;
-        migration_prompt.setWindowTitle(main_window->tr("Migration"));
-        migration_prompt.setText(
-            main_window->tr("Epiphyllum has detected user data for Citra and Lime3DS.\n\n") +
-            migration_prompt_message);
-        migration_prompt.setIcon(QMessageBox::Information);
+    QMessageBox migration_prompt(main_window);
+    migration_prompt.setWindowTitle(main_window->tr("Migration"));
+    migration_prompt.setText(main_window->tr("Epiphyllum has detected user data for %1.\n\n")
+                                 .arg(found_names.join(QStringLiteral(", "))) +
+                             migration_prompt_message);
+    migration_prompt.setIcon(QMessageBox::Information);
+    migration_prompt.addButton(QMessageBox::No);
 
-        const QAbstractButton* lime3dsButton = migration_prompt.addButton(
-            main_window->tr("Migrate from Lime3DS"), QMessageBox::YesRole);
-        const QAbstractButton* citraButton =
-            migration_prompt.addButton(main_window->tr("Migrate from Citra"), QMessageBox::YesRole);
-        migration_prompt.addButton(QMessageBox::No);
-
-        migration_prompt.exec();
-
-        if (citraButton == migration_prompt.clickedButton()) {
-            MigrateUserData(main_window, LegacyEmu::Citra);
+    std::array<const QAbstractButton*, 3> migration_buttons{};
+    for (std::size_t index = 0; index < sources.size(); ++index) {
+        if (sources[index].found) {
+            migration_buttons[index] = migration_prompt.addButton(
+                main_window->tr("Migrate from %1").arg(sources[index].name), QMessageBox::YesRole);
         }
-        if (lime3dsButton == migration_prompt.clickedButton()) {
-            MigrateUserData(main_window, LegacyEmu::Lime3DS);
-        }
-
-        return;
     }
 
-    else if (citra_dir_found) {
-        if (QMessageBox::information(
-                main_window, main_window->tr("Migration"),
-                main_window->tr("Epiphyllum has detected user data for Citra.\n\n") +
-                    migration_prompt_message,
-                QMessageBox::Yes | QMessageBox::No, QMessageBox::Yes) == QMessageBox::Yes) {
-            MigrateUserData(main_window, LegacyEmu::Citra);
+    migration_prompt.exec();
+
+    for (std::size_t index = 0; index < sources.size(); ++index) {
+        if (migration_buttons[index] != nullptr &&
+            migration_prompt.clickedButton() == migration_buttons[index]) {
+            MigrateUserData(main_window, sources[index].emulator);
             return;
         }
-    }
-
-    else if (lime3ds_dir_found) {
-        if (QMessageBox::information(
-                main_window, main_window->tr("Migration"),
-                main_window->tr("Epiphyllum has detected user data for Lime3DS.\n\n") +
-                    migration_prompt_message,
-                QMessageBox::Yes | QMessageBox::No, QMessageBox::Yes) == QMessageBox::Yes) {
-            MigrateUserData(main_window, LegacyEmu::Lime3DS);
-            return;
-        }
-    }
-
-    else { // Neither Citra or Lime3DS data was found; Do nothing
-        return;
     }
 
     // If we're here, the user chose not to migrate
@@ -110,7 +111,11 @@ void UserDataMigrator::MigrateUserData(QMainWindow* main_window,
     std::string legacy_user_dir;
     std::string legacy_config_dir;
     std::string legacy_cache_dir;
-    if (LegacyEmu::Citra == selected_legacy_emu) {
+    if (LegacyEmu::Azahar == selected_legacy_emu) {
+        legacy_user_dir = FileUtil::GetUserPath(FileUtil::UserPath::LegacyAzaharUserDir);
+        legacy_config_dir = FileUtil::GetUserPath(FileUtil::UserPath::LegacyAzaharConfigDir);
+        legacy_cache_dir = FileUtil::GetUserPath(FileUtil::UserPath::LegacyAzaharCacheDir);
+    } else if (LegacyEmu::Citra == selected_legacy_emu) {
         legacy_user_dir = FileUtil::GetUserPath(FileUtil::UserPath::LegacyCitraUserDir);
         legacy_config_dir = FileUtil::GetUserPath(FileUtil::UserPath::LegacyCitraConfigDir);
         legacy_cache_dir = FileUtil::GetUserPath(FileUtil::UserPath::LegacyCitraCacheDir);

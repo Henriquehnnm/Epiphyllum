@@ -12,6 +12,7 @@ public:
 
 private:
     enum class LegacyEmu {
+        Azahar,
         Citra,
         Lime3DS,
     };
