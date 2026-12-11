@@ -240,9 +240,16 @@ void RendererOpenGL::PrepareRendertarget() {
 void RendererOpenGL::RenderToMailbox(const Layout::FramebufferLayout& layout,
                                      std::unique_ptr<Frontend::TextureMailbox>& mailbox,
                                      bool flipped) {
-    active_ambient = (secondary_window != nullptr && &mailbox == &secondary_window->mailbox)
-                         ? &secondary_ambient
-                         : &main_ambient;
+    if (secondary_window != nullptr && &mailbox == &secondary_window->mailbox) {
+        active_ambient = &secondary_ambient;
+    } else if (&mailbox == &frame_dumper.mailbox) {
+        // The dumper composes its own frames at a different size. Reusing the
+        // presentation instance would advance its temporal history twice per
+        // swap and could reallocate its textures every frame.
+        active_ambient = &dump_ambient;
+    } else {
+        active_ambient = &main_ambient;
+    }
     Frontend::Frame* frame;
     {
         MICROPROFILE_SCOPE(OpenGL_WaitPresent);
@@ -422,6 +429,7 @@ void RendererOpenGL::InitOpenGLObjects() {
 
     main_ambient.Init();
     secondary_ambient.Init();
+    dump_ambient.Init();
 
     ReloadShader(Settings::values.render_3d.GetValue());
 

@@ -7,19 +7,20 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F4 — Apresentação, captura e dumping
-- Ação: F5.A6 — Documentar a sincronização com o upstream Azahar
-  (concluída antecipadamente)
-- Microação: F5.A6.M1 — Publicar o plano de sincronização (concluída)
+- Ação: F4.A3 — Garantir composição filtrada em video dumping
+- Microação: F4.A3.M1 — Isolar o estado de ambiente do frame dumper
+  (em execução)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: F5.A6 executada antecipadamente por decisão do desenvolvedor;
-  F4.A3 é a próxima ação da fase; F5.A0 permanece no roadmap pós-Beta 1
+- Situação: F4.A3 iniciada por autorização do desenvolvedor; F5.A6 foi
+  concluída antecipadamente; F5.A0 permanece no roadmap pós-Beta 1
 
 ## Progresso
 
 - Última microação concluída: F5.A6.M1 — Publicar o plano de sincronização
 - Última ação concluída: F5.A6 — Documentar a sincronização com o upstream
   Azahar
+- Ação ativa: F4.A3 — Garantir composição filtrada em video dumping
 - Última fase concluída e enviada: F2 — Abstração de filtros e pipeline de
   composição
 - Ação ativa: F4.A2 — Garantir composição filtrada em screenshots
@@ -1357,6 +1358,39 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
   do desenvolvedor; F5.A0–A5 permanecem pendentes.
 - Nenhum código foi alterado; validação restrita à revisão do documento e ao
   `git diff --check`.
+
+## Histórico da ação F4.A3
+
+| Microação | Resultado | Commit |
+|---|---|---|
+| F4.A3.M1 | Estado de ambiente próprio para o frame dumper | deste registro |
+| F4.A3.M2 | Guarda estrutural de composição e formato do dumping | pendente |
+| F4.A3.M3 | Build completo, testes e limitações registradas | pendente |
+
+### Auditoria e correção da F4.A3.M1
+
+- `RendererOpenGL::SwapBuffers` chama `RenderToMailbox(frame_dumper.GetLayout(),
+  frame_dumper.mailbox, true)` quando o dumping está ativo. O layout vem de
+  `FrameLayoutFromResolutionScale`, o mesmo critério de resolução usado pela
+  apresentação, e não do tamanho arbitrário da janela.
+- `RenderToMailbox` compõe com `DrawScreens`, que aplica a adaptação por
+  tela/olho e o fundo ambiente. A `FrameDumperOpenGL::PresentLoop` lê os
+  pixels diretamente do frame composto (`glReadPixels`) para um PBO, sem blit
+  ou passe de escala adicional.
+- Divergência encontrada: o dumper reutilizava `main_ambient`. Cada swap
+  avançava o histórico temporal da apresentação duas vezes (uma na janela e
+  outra no dumper). Além disso, o ambient deriva suas dimensões intermediárias
+  do tamanho do layout; quando o layout do vídeo difere do tamanho da janela,
+  `AmbientBlur::Configure` recriava as texturas a cada frame e reiniciava o
+  histórico, degradando a apresentação enquanto o dumping estava ativo.
+- Correção: `RendererOpenGL` passou a manter `dump_ambient`, separado de
+  `main_ambient` e `secondary_ambient`. `RenderToMailbox` seleciona a instância
+  pelo mailbox: secundário, dumper ou principal. Assim o dumping tem histórico
+  e dimensões próprios e não perturba a composição apresentada.
+- `docs/presentation_pipeline.md` (seções 6.6 e 9.2) documenta a instância
+  dedicada e a ausência de segunda escala.
+- Validação: `citra_meta` compilado; `clang-format` e `git diff --check`
+  limpos.
 
 ## Inventário de renomeação (F5.A0)
 

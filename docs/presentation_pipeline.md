@@ -439,9 +439,13 @@ samplers e, portanto, a mesma composição filtrada da apresentação.
 O video dumping usa `FrameDumperOpenGL` com um contexto compartilhado e um
 `OGLVideoDumpingMailbox`. Durante `SwapBuffers`, a composição filtrada é
 renderizada novamente no mailbox do dumper com `RenderToMailbox(...,
-flipped=true)`. A `PresentLoop` espera a fence de renderização, lê os pixels
-para um PBO e entrega o frame ao `VideoDumper`. O mailbox de dumping preserva
-todos os frames, diferentemente do mailbox de apresentação.
+flipped=true)`. O dumper usa a instância `dump_ambient`, separada de
+`main_ambient` e `secondary_ambient`, para não avançar o histórico temporal da
+apresentação duas vezes por swap nem alternar as dimensões do ambient entre a
+janela e o vídeo. A `PresentLoop` espera a fence de renderização, lê os pixels
+diretamente do frame composto para um PBO, sem um segundo passe de escala, e
+entrega o frame ao `VideoDumper`. O mailbox de dumping preserva todos os
+frames, diferentemente do mailbox de apresentação.
 
 ### 6.7 Pontos de integração
 
@@ -678,8 +682,12 @@ portanto, a captura via renderer não é concluída nesse backend.
 O video dumping é implementado apenas no backend OpenGL. `FrameDumperOpenGL`
 usa um contexto compartilhado e um `OGLVideoDumpingMailbox`. Durante
 `SwapBuffers`, a composição filtrada é renderizada novamente no mailbox do
-dumper com `RenderToMailbox(..., flipped=true)`. A `PresentLoop` espera a fence
-de renderização, lê os pixels para um PBO e entrega o frame ao `VideoDumper`.
+dumper com `RenderToMailbox(..., flipped=true)`. O dumper compõe com a
+instância `dump_ambient`, independente da janela principal e da secundária,
+para que o histórico temporal e as dimensões do ambient não sejam
+compartilhados entre apresentação e vídeo. A `PresentLoop` espera a fence de
+renderização, lê os pixels diretamente do frame composto para um PBO, sem
+segunda escala, e entrega o frame ao `VideoDumper`.
 
 O mailbox de dumping preserva todos os frames, enquanto o mailbox de
 apresentação pode descartar frames antigos. `RendererVulkan` e

@@ -158,10 +158,12 @@ private:
     std::array<OGLSampler, 2> samplers;
     std::array<AdaptationTargetCache, 4> adaptation_targets;
 
-    // Ambient background pipelines: one for the main window and one for a
-    // secondary window, so separate windows keep independent history.
+    // Ambient background pipelines: the main window, a secondary window and
+    // video dumping keep independent history, so one does not advance or resize
+    // the ambient state of another.
     AmbientBlur main_ambient;
     AmbientBlur secondary_ambient;
+    AmbientBlur dump_ambient;
     AmbientBlur* active_ambient = &main_ambient;
 
     // Display information for top and bottom screens respectively
