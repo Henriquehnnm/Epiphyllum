@@ -8,8 +8,8 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 - Fase: F4 — Apresentação, captura e dumping
 - Ação: F4.A2 — Garantir composição filtrada em screenshots
-- Microação: F4.A2.M1 — Corrigir a divergência de ambiente na captura da
-  janela secundária (concluída)
+- Microação: F4.A2.M2 — Guarda estrutural de composição da captura
+  (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
 - Situação: F4.A2 (composição filtrada em screenshots) iniciada por autorização
@@ -17,8 +17,8 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 ## Progresso
 
-- Última microação concluída: F4.A2.M1 — Captura da janela secundária usa a
-  instância de ambiente correta
+- Última microação concluída: F4.A2.M2 — Guarda estrutural de composição da
+  captura
 - Última ação concluída: F4.A1 — Garantir a persistência das novas configurações
 - Última fase concluída e enviada: F2 — Abstração de filtros e pipeline de
   composição
@@ -1261,9 +1261,9 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
 
 | Microação | Resultado | Commit |
 |---|---|---|
-| F4.A2.M1 | Captura da janela secundária usa a instância de ambiente correta | deste registro |
+| F4.A2.M1 | Captura da janela secundária usa a instância de ambiente correta | `111998e4f` |
 | F4.A2.M2 | Guarda estrutural de composição da captura | deste registro |
-| F4.A2.M3 | Build completo, testes e limitações registradas | deste registro |
+| F4.A2.M3 | Build completo, testes e limitações registradas | pendente |
 
 ### Auditoria e correção da F4.A2.M1
 
@@ -1290,6 +1290,24 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
   seleção de instância.
 - Validação: `tests` e `citra_meta` compilados; `clang-format --dry-run
   --Werror` limpo em `renderer_base.{h,cpp}`, `bootmanager.cpp` e no teste.
+
+### Validação da F4.A2.M2
+
+- `src/tests/video_core/screenshot_composition.cpp` lê a árvore fonte via
+  `EPIPHYLLUM_SOURCE_DIR` e valida, por backend:
+  - cada função de captura (`RenderScreenshot` no OpenGL,
+    `RenderScreenshotWithStagingCopy` e `TryRenderScreenshotWithHostMemory` no
+    Vulkan) compõe via `DrawScreens`;
+  - `DrawScreens` mantém a adaptação de janela e o fundo ambiente na
+    composição compartilhada;
+  - no OpenGL, a captura consulta `screenshot_is_secondary`, escolhe
+    `secondary_ambient`/`main_ambient` e restaura `active_ambient`.
+- O teste falha se a captura deixar de chamar `DrawScreens`, se um estágio da
+  composição sair de `DrawScreens` ou se a seleção de ambiente da M1 for
+  revertida.
+- `tests` compilado e `[video_core][screenshot]`: 19 asserts aprovados.
+- `clang-format --dry-run --Werror` limpo no teste e em `CMakeLists.txt`
+  sem alterações de formatação necessárias.
 
 ## Inventário de renomeação (F5.A0)
 
