@@ -7,21 +7,21 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F4 — Apresentação, captura e dumping
-- Ação: F4.A0 — Adicionar ambient blur nas áreas vazias (concluída localmente)
-- Microação: F4.A0.M6 — Integrar o backend Vulkan experimental do ambient blur
-  (concluída)
+- Ação: F4.A1 — Garantir a persistência das novas configurações
+- Microação: F4.A1.M1 — Diagnosticar a causa raiz e corrigir o registro das
+  chaves ambiente em `QtConfig` (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: F4.A0 concluída nos backends OpenGL e Vulkan; próxima ação F4.A1
-  aguarda confirmação do desenvolvedor
+- Situação: bug de persistência relatado pelo desenvolvedor antes da nova ação
+  de screenshots; ação F4.A1 iniciada para corrigi-lo
 
 ## Progresso
 
-- Última microação concluída: F4.A0.M6
+- Última microação concluída: F4.A1.M1
 - Última ação concluída: F4.A0 — Adicionar ambient blur nas áreas vazias
 - Última fase concluída e enviada: F2 — Abstração de filtros e pipeline de
   composição
-- Ação ativa: nenhuma
+- Ação ativa: F4.A1 — Garantir a persistência das novas configurações
 
 ## Estado técnico
 
@@ -1192,3 +1192,55 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
   o fundo já é desenhado antes das telas, portanto a composição capturada
   deve incluir o mesmo ambiente exibido.
 - Nenhum push foi feito; o push continua reservado ao fechamento da fase.
+
+## Histórico da ação F4.A1
+
+| Microação | Resultado | Commit |
+|---|---|---|
+| F4.A1.M1 | Causa raiz diagnosticada e registro das chaves em `QtConfig` | deste registro |
+| F4.A1.M2 | Guarda automatizada de registro de chaves do fork | deste registro |
+| F4.A1.M3 | Validação ponta a ponta com binário e `qt-config.ini` | deste registro |
+
+### Diagnóstico da F4.A1.M1
+
+- Relato do desenvolvedor: o ambient blur é aplicado ao confirmar a
+  configuração, mas volta ao default ao fechar e reabrir o emulador.
+- Causa raiz: `ambient_blur`, `ambient_blur_dim` e `ambient_blur_temporal` foram
+  adicionados a `Settings::values` e à interface Qt, mas **não** foram
+  registrados em `QtConfig::ReadLayoutValues` nem em `QtConfig::SaveLayoutValues`.
+  Sem registro, o valor existe apenas em memória durante a sessão; no encerramento
+  o arquivo `qt-config.ini` não é gravado com essas chaves e, na próxima
+  execução, `Settings::LoadProfile` recarrega o valor default do construtor.
+- `ambient_blur` era `false`, `ambient_blur_dim` 45 e `ambient_blur_temporal` 90
+  por default, o que reproduz exatamente o sintoma relatado.
+- Correção: as três chaves passaram a ser lidas em `ReadLayoutValues` e escritas
+  em `SaveLayoutValues`, no grupo `Layout`, ao lado de `filter_mode` e das demais
+  chaves do fork. `window_adaptation_filter` e `fsr_sharpness` já estavam
+  registrados e serviram de referência.
+- Verificação: `src/citra_qt/configuration/config.cpp` registra leitura e escrita
+  das três chaves; `tests` compilado e `ctest` sem falhas.
+
+### Validação da F4.A1.M2
+
+- `src/tests/common/settings_persistence.cpp` exige que `window_adaptation_filter`,
+  `fsr_sharpness`, `ambient_blur`, `ambient_blur_dim` e `ambient_blur_temporal`
+  apareçam em `QtConfig::ReadLayoutValues` e em `QtConfig::SaveLayoutValues`.
+- Executado contra a árvore sem o fix: o teste falha em `ambient_blur`
+  (7 de 8 asserts aprovados, falhando exatamente nas chaves ausentes).
+- `src/tests/CMakeLists.txt` registra o teste e define
+  `EPIPHYLLUM_SOURCE_DIR`; `ctest`: 90 entradas, 0 falhas.
+- `clang-format --dry-run -Werror` limpo em `config.cpp` e no teste novo.
+
+### Validação da F4.A1.M3
+
+- Rodada com o binário real em `QT_QPA_PLATFORM=offscreen` e `HOME` isolado:
+  a saída em `~/.config/azahar-emu/qt-config.ini` passou a conter
+  `[Layout] ambient_blur`, `ambient_blur_dim` e `ambient_blur_temporal`,
+  escrita que não existia antes do fix.
+- Ciclo de persistência: com `ambient_blur=true`, `ambient_blur_dim=40` e
+  `ambient_blur_temporal=70` gravados no ini, a execução seguinte regravou
+  `true`, `0x28` (40) e `0x46` (70), confirmando leitura e escrita.
+- `ctest`: 90 entradas, 85 aprovadas, 5 puladas e 0 falhas.
+- Limitação: a validação de tela não foi exercitada; sem display, o teste usou
+  a plataforma Qt offscreen, que não renderiza, e a confirmação visual final
+  permanece com o desenvolvedor.

@@ -192,22 +192,28 @@ sem reaplicar o filtro no transporte final.
   - Implementar OpenGL como prioridade e Vulkan com barreiras, layouts e
     caches sem alocação por frame.
 
-- [ ] **F4.A1 — Garantir composição filtrada em screenshots**
+- [ ] **F4.A1 — Garantir a persistência das novas configurações**
+  - Registrar em `QtConfig` leitura e escrita de toda chave introduzida pelo
+    fork, evitando perda de valor ao fechar e reabrir o emulador.
+  - Cobrir o escopo global e o comportamento por jogo.
+  - Adicionar guarda automatizada para novas chaves e validar ponta a ponta.
+
+- [ ] **F4.A2 — Garantir composição filtrada em screenshots**
   - Capturar a mesma composição apresentada ao usuário.
   - Cobrir todos os filtros e layouts suportados.
   - Adicionar teste de regressão quando testável sem GPU.
 
-- [ ] **F4.A2 — Garantir composição filtrada em video dumping**
+- [ ] **F4.A3 — Garantir composição filtrada em video dumping**
   - Usar o mesmo caminho de composição da apresentação.
   - Evitar segunda filtragem ou divergência de dimensões.
   - Validar quadros e formato de saída.
 
-- [ ] **F4.A3 — Validar o transporte final sem filtragem adicional**
+- [ ] **F4.A4 — Validar o transporte final sem filtragem adicional**
   - Auditar mailbox OpenGL e swapchain Vulkan.
   - Confirmar que apenas a composição final é transportada.
   - Registrar evidências em `STATE.md`.
 
-- [ ] **F4.A4 — Executar testes de regressão e performance**
+- [ ] **F4.A5 — Executar testes de regressão e performance**
   - Medir custo dos filtros e do FSR nos backends disponíveis.
   - Verificar resize alternado sem realocações excessivas.
   - Registrar limitações de hardware e passos reproduzíveis.

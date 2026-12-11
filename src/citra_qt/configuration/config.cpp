@@ -555,10 +555,13 @@ void QtConfig::ReadLayoutValues() {
     ReadGlobalSetting(Settings::values.factor_3d);
     ReadGlobalSetting(Settings::values.swap_eyes_3d);
     ReadGlobalSetting(Settings::values.filter_mode);
-    // New window adaptation filter and FSR sharpness (persisted in Layout group,
-    // next to the legacy filter_mode).
+    // New window adaptation filter, FSR sharpness and ambient blur (persisted in Layout
+    // group, next to the legacy filter_mode).
     ReadGlobalSetting(Settings::values.window_adaptation_filter);
     ReadGlobalSetting(Settings::values.fsr_sharpness);
+    ReadGlobalSetting(Settings::values.ambient_blur);
+    ReadGlobalSetting(Settings::values.ambient_blur_dim);
+    ReadGlobalSetting(Settings::values.ambient_blur_temporal);
     ReadGlobalSetting(Settings::values.pp_shader_name);
     ReadGlobalSetting(Settings::values.anaglyph_shader_name);
     ReadGlobalSetting(Settings::values.layout_option);
@@ -1233,9 +1236,13 @@ void QtConfig::SaveLayoutValues() {
     WriteGlobalSetting(Settings::values.factor_3d);
     WriteGlobalSetting(Settings::values.swap_eyes_3d);
     WriteGlobalSetting(Settings::values.filter_mode);
-    // New window adaptation filter and FSR sharpness (persisted in Layout group).
+    // New window adaptation filter, FSR sharpness and ambient blur (persisted in Layout
+    // group).
     WriteGlobalSetting(Settings::values.window_adaptation_filter);
     WriteGlobalSetting(Settings::values.fsr_sharpness);
+    WriteGlobalSetting(Settings::values.ambient_blur);
+    WriteGlobalSetting(Settings::values.ambient_blur_dim);
+    WriteGlobalSetting(Settings::values.ambient_blur_temporal);
     WriteGlobalSetting(Settings::values.pp_shader_name);
     WriteGlobalSetting(Settings::values.anaglyph_shader_name);
     WriteGlobalSetting(Settings::values.layout_option);
