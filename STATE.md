@@ -7,19 +7,19 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F4 — Apresentação, captura e dumping
-- Ação: F4.A2 — Garantir composição filtrada em screenshots
-- Microação: F4.A2.M2 — Guarda estrutural de composição da captura
+- Ação: nenhuma ativa; F4.A2 concluída localmente
+- Microação: F4.A2.M3 — Build completo, testes e limitações registradas
   (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: F4.A2 (composição filtrada em screenshots) iniciada por autorização
-  do desenvolvedor; F5.A0 permanece no roadmap pós-Beta 1
+- Situação: F4.A2 concluída aguardando confirmação do desenvolvedor antes do
+  push; F4.A3 é a próxima ação da fase; F5.A0 permanece no roadmap pós-Beta 1
 
 ## Progresso
 
-- Última microação concluída: F4.A2.M2 — Guarda estrutural de composição da
-  captura
-- Última ação concluída: F4.A1 — Garantir a persistência das novas configurações
+- Última microação concluída: F4.A2.M3 — Build completo, testes e limitações
+  registradas
+- Última ação concluída: F4.A2 — Garantir composição filtrada em screenshots
 - Última fase concluída e enviada: F2 — Abstração de filtros e pipeline de
   composição
 - Ação ativa: F4.A2 — Garantir composição filtrada em screenshots
@@ -1263,7 +1263,7 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
 |---|---|---|
 | F4.A2.M1 | Captura da janela secundária usa a instância de ambiente correta | `111998e4f` |
 | F4.A2.M2 | Guarda estrutural de composição da captura | deste registro |
-| F4.A2.M3 | Build completo, testes e limitações registradas | pendente |
+| F4.A2.M3 | Build completo, testes e limitações registradas | deste registro |
 
 ### Auditoria e correção da F4.A2.M1
 
@@ -1308,6 +1308,33 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
 - `tests` compilado e `[video_core][screenshot]`: 19 asserts aprovados.
 - `clang-format --dry-run --Werror` limpo no teste e em `CMakeLists.txt`
   sem alterações de formatação necessárias.
+
+### Validação da F4.A2.M3
+
+- `cmake --build /home/henrique/epiphyllum-build -j3` concluído, incluindo
+  `citra_qt`, `citra_room`, `tests` e `bin/Release/azahar`.
+- `ctest --test-dir /home/henrique/epiphyllum-build --output-on-failure`:
+  91 entradas, 86 aprovadas, 5 puladas e 0 falhas (13,14 s). Os pulos são os
+  testes de áudio sem `dspaudio.cdc` e `DSP LLE` sem dados de teste.
+- `git diff --check` sem erros; `clang-format --dry-run --Werror` limpo nos
+  arquivos C++ alterados.
+- Limitações: a validação visual interativa (janela principal e secundária,
+  ambient blur ativo, layouts único/duplo/estereoscópico) não foi executada por
+  ausência de GPU, ROM e display; a guarda estrutural não substitui essa
+  confirmação. Validation layers Vulkan (`VK_LAYER_KHRONOS_validation`) não
+  estão disponíveis neste ambiente. Não houve mudança Android/JNI nesta ação.
+
+## Conclusão da ação F4.A2
+
+- A captura OpenGL agora compõe com a instância de `AmbientBlur` da janela
+  capturada e restaura a seleção anterior; o Vulkan já compunha por
+  `DrawScreens` nos dois caminhos de captura.
+- `RendererBase::RequestScreenshot` expõe `is_secondary` com default `false`,
+  preservando chamadas existentes.
+- Guarda automatizada cobre os dois backends, o uso de `DrawScreens` na captura
+  e a seleção de ambiente no OpenGL.
+- `docs/presentation_pipeline.md` registra o comportamento.
+- Nenhum push foi feito; o push continua reservado ao fechamento da fase.
 
 ## Inventário de renomeação (F5.A0)
 

@@ -198,7 +198,7 @@ sem reaplicar o filtro no transporte final.
   - Cobrir o escopo global e o comportamento por jogo.
   - Adicionar guarda automatizada para novas chaves e validar ponta a ponta.
 
-- [ ] **F4.A2 — Garantir composição filtrada em screenshots**
+- [x] **F4.A2 — Garantir composição filtrada em screenshots**
   - Capturar a mesma composição apresentada ao usuário.
   - Cobrir todos os filtros e layouts suportados.
   - Adicionar teste de regressão quando testável sem GPU.
