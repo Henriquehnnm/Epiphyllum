@@ -12,14 +12,15 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
   (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: todas as ações da F4 concluídas; fechamento validado e push
-  aguardando confirmação do desenvolvedor
+- Situação: F4 fechada e enviada ao `origin`; aguardando confirmação do
+  desenvolvedor antes de iniciar a F5.A0
 
 ## Progresso
 
 - Última microação concluída: F4.A5.M3 — Validação da ação e preparação do
   fechamento
 - Última ação concluída: F4.A5 — Executar testes de regressão e performance
+- Última fase concluída e enviada: F4 — Apresentação, captura e dumping
 - Ação ativa: F4.A4 — Validar o transporte final sem filtragem adicional
 - Ação ativa: F4.A3 — Garantir composição filtrada em video dumping
 - Última fase concluída e enviada: F2 — Abstração de filtros e pipeline de
@@ -1613,7 +1614,11 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
   configurado como `upstream`.
 - **Divergência:** 25 commits à frente de `origin/master` e 0 atrás, push
   fast-forward sem `--force`.
-- **Push:** ainda não executado; aguarda confirmação do desenvolvedor.
+- **Push:** executado com `git push origin master` (fast-forward, sem
+  `--force`), de `ce9d948b3` para `66cd335f3`. `git ls-remote origin
+  refs/heads/master` confirmou `66cd335f3e30bb1a617d3bbabadff52d74a35851`. O
+  commit de registro do push é enviado em seguida para manter o remoto
+  sincronizado.
 - **Limitações remanescentes:** validação visual interativa com ROM e medição
   de frame time por filtro/FSR dependem do desenvolvedor; build local sem
   FFmpeg; `VK_LAYER_KHRONOS_validation` indisponível; cenário de três tamanhos
