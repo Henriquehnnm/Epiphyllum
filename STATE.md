@@ -8,7 +8,7 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 - Fase: F4 — Apresentação, captura e dumping
 - Ação: F4.A4 — Validar o transporte final sem filtragem adicional
-- Microação: F4.A4.M1 — Auditar mailbox OpenGL e swapchain Vulkan
+- Microação: F4.A4.M2 — Guarda estrutural do transporte sem segunda filtragem
   (em execução)
 - Branch: `master`
 - Upstream: `origin/master`
@@ -17,8 +17,8 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 ## Progresso
 
-- Última microação concluída: F4.A3.M3 — Build completo, testes e limitações
-  registradas
+- Última microação concluída: F4.A4.M2 — Guarda estrutural do transporte sem
+  segunda filtragem
 - Última ação concluída: F4.A3 — Garantir composição filtrada em video dumping
 - Ação ativa: F4.A4 — Validar o transporte final sem filtragem adicional
 - Ação ativa: F4.A3 — Garantir composição filtrada em video dumping
@@ -1446,8 +1446,8 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
 
 | Microação | Resultado | Commit |
 |---|---|---|
-| F4.A4.M1 | Auditoria do mailbox OpenGL e da swapchain Vulkan | deste registro |
-| F4.A4.M2 | Guarda estrutural do transporte sem segunda filtragem | pendente |
+| F4.A4.M1 | Auditoria do mailbox OpenGL e da swapchain Vulkan | `deaf086f6` |
+| F4.A4.M2 | Guarda estrutural do transporte sem segunda filtragem | deste registro |
 | F4.A4.M3 | Build completo, testes e limitações registradas | pendente |
 
 ### Auditoria da F4.A4.M1
@@ -1474,6 +1474,22 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
 - `docs/presentation_pipeline.md` (seção 10.1.1) registra as evidências.
 - Nenhuma alteração funcional foi necessária nesta microação; a auditoria não
   encontrou divergência no transporte.
+
+### Validação da F4.A4.M2
+
+- `src/tests/video_core/final_transport.cpp` valida, a partir da árvore fonte:
+  - `RendererOpenGL::TryPresent` usa `glBlitFramebuffer` com `GL_LINEAR` fixo,
+    transporta a partir de `frame->width`/`layout.width` e não consulta
+    `window_adaptation_filter` nem chama `TryDrawAdaptedScreen`/`DrawScreens`;
+  - `PresentWindow::CopyToSwapchain` usa `vk::Filter::eLinear` fixo,
+    `MakeImageBlit`/`copyImage`, não consulta `window_adaptation_filter` nem
+    chama `PrepareDraw`/`DrawScreens`;
+  - a swapchain é recriada em `swapchain.Create(frame->width, frame->height`,
+    garantindo 1:1 quando estável.
+- O teste falha se o transporte passar a reaplicar a escolha do usuário, a
+  compor novamente a imagem ou a divergir do tamanho do frame.
+- `tests` compilado e `[video_core][transport]`: 21 asserts aprovados.
+- `clang-format --dry-run --Werror` limpo no teste novo.
 
 ## Inventário de renomeação (F5.A0)
 
