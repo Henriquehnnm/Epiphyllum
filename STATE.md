@@ -1291,3 +1291,38 @@ Levantamento feito para dimensionar a futura F5.A0, sem executar renomeação:
   `update_checker`, que hoje aponta para `azahar-emu/azahar`.
 - **Integração externa (preservar):** `dist/compatibility_list`
   (`azahar-emu/compatibility-list`) e demais links upstream.
+
+## Decisões do desenvolvedor para a F5.A0
+
+Registradas antes da execução; a ação permanece pendente.
+
+- Escopo aprovado pelo desenvolvedor: **renomeação visual completa**, não
+  apenas documental, incluindo interface, nome dos executáveis e
+  empacotamento. Portanto o `AGENTS.md` estava desatualizado no ponto que
+  proibia renomear binários, pacotes e IDs.
+- `EMU_DATA_DIR` `azahar-emu` → `epiphyllum-emu`, com migração e legado.
+- Android: renomear `applicationId` `org.azahar_emu.azahar` e o `app_name`.
+- IDs de pacote Linux/macOS: `org.azahar_emu.Azahar` →
+  `org.epiphyllum.Epiphyllum`, incluindo
+  `MACOSX_BUNDLE_GUI_IDENTIFIER`.
+- `update_checker`: desativado até o primeiro release próprio.
+- Governança atualizada no `AGENTS.md` (seções 1 e 11) para refletir o novo
+  escopo, mantendo proibida a renomeação de código interno, alvos CMake,
+  chaves persistidas e identificadores de compatibilidade do guest.
+
+### Plano de execução previsto (rascunho, não executado)
+
+| Microação | Escopo |
+|---|---|
+| M1 | Inventário final e ajustes de regra no `AGENTS.md` (concluída no registro) |
+| M2 | Identidade apresentada: UI, About, mensagens, scripts e tooling |
+| M3 | Executáveis e empacotamento: `OUTPUT_NAME`, desktop, appdata, ícones, bundle macOS |
+| M4 | `EMU_DATA_DIR` com migração de config, nand e saves, e legado |
+| M5 | Android: `applicationId`, `app_name` e recursos de marca |
+| M6 | Desativação do `update_checker` até o primeiro release |
+| M7 | Traduções e limitações de internacionalização |
+| M8 | Validação completa, build, testes e registro |
+
+Ressalva: Android é build praticamente sem validação local (sem NDK/SDK neste
+ambiente), e a validação visual depende do desenvolvedor. Ambos os pontos devem
+ser revalidados no início da execução da F5.A0.

@@ -227,14 +227,17 @@ proveniência, executar a validação final e preparar o fechamento da fase.
   - Renomear a identidade apresentada ao usuário: textos da interface, About,
     mensagens de log visíveis, empacotamento e ícones em `dist/`, scripts de
     usuário e tooling do projeto.
+  - Renomear os identificadores de distribuição aprovados: executáveis,
+    `EMU_DATA_DIR` com migração e legado, `applicationId` Android,
+    IDs de pacote Linux/macOS e identificador de bundle macOS.
   - Preservar atribuições, avisos de copyright, licenças e proveniência
     Citra/Azahar, além de URLs upstream válidas.
-  - Preservar identificadores de compatibilidade: `EmulatorIDs`, diretórios
-    `LEGACY_*_DATA_DIR`, chaves de configuração existentes, alvos CMake,
-    namespaces e nomes de pacotes Android.
-  - Decidir com migração documentada as fronteiras que exigem escolha
-    explícita: nome do executável, `EMU_DATA_DIR`, `applicationId` Android e
-    identificadores de pacote Linux/macOS.
+  - Preservar código interno: namespaces, classes, funções, diretórios, alvos
+    CMake, chaves de configuração já persistidas, `EmulatorIDs` e diretórios
+    `LEGACY_*_DATA_DIR`.
+  - Desativar o `update_checker` até a publicação do primeiro release.
+  - Implementar migração de dados do usuário (`azahar-emu` → `epiphyllum-emu`)
+    com fallback determinístico para o caminho legado.
   - Registrar em `STATE.md` o que foi renomeado, o que permaneceu e o motivo.
 
 - [ ] **F5.A1 — Atualizar a documentação de usuário**

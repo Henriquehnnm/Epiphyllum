@@ -7,11 +7,21 @@ neste repositório.
 ## 1. Identidade e compatibilidade
 
 - A apresentação documental do projeto é **Epiphyllum Emulator**.
-- A renomeação para Epiphyllum é, inicialmente, apenas documental: README,
-  guias, documentação de usuário e documentação de desenvolvimento.
-- Preserve nomes de binários, executáveis, artefatos, namespaces, classes,
-  funções, diretórios, alvos CMake, chaves de configuração, identificadores de
-  compatibilidade, nomes de pacotes Android e integrações externas.
+- A renomeação da documentação está concluída. A renomeação visual completa —
+  interface, textos, executáveis, empacotamento e Android — é executada pela
+  fase F5 (F5.A0), após conclusão do Beta 1, conforme decisão do desenvolvedor.
+- Até a execução da F5.A0, preserve nomes de binários, executáveis, artefatos,
+  namespaces, classes, funções, diretórios, alvos CMake, chaves de configuração,
+  identificadores de compatibilidade, nomes de pacotes Android e integrações
+  externas.
+- Na F5.A0, a renomeação cobre a identidade apresentada e os identificadores de
+  distribuição (executável, `EMU_DATA_DIR` com migração, `applicationId`
+  Android, IDs de pacote Linux/macOS), sempre com migração documentada para os
+  dados e instalações existentes.
+- Mesmo na F5.A0, preservar: namespaces, classes, funções e diretórios de
+  código, alvos CMake, chaves de configuração já persistidas, `EmulatorIDs` e
+  demais identificadores de compatibilidade do guest, copyrights históricos,
+  atribuições, licenças e integrações externas.
 - Preserve a estrutura funcional e a proveniência do código do
   Azahar/Citra. Não faça uma reescrita cosmética de identificadores.
 - Não altere copyrights históricos, atribuições de autoria, avisos de
@@ -246,16 +256,26 @@ desenvolvedor.
   exclusão é trabalho preexistente do usuário e não deve ser incluída nos
   commits da implementação sem autorização.
 
-## 11. Renomeação documental
+## 11. Renomeação da identidade
 
-- Renomeie apenas a identidade apresentada na documentação.
-- Atualize textos de README, guias e comentários que documentem o produto.
-- Não renomeie código, alvos de build, arquivos funcionais, pacotes ou IDs por
-  causa da mudança de identidade documental.
+- A renomeação documental está concluída e continua valendo: README, guias e
+  documentação usam a identidade Epiphyllum.
+- A renomeação visual completa é a ação F5.A0, executada somente após a
+  confirmação do desenvolvedor, e segue as decisões registradas em `STATE.md`.
+- Na F5.A0, renomeie a identidade apresentada ao usuário: textos de interface,
+  mensagens, arquivos de empacotamento, ícones, scripts de usuário e tooling.
+- Na F5.A0, renomeie também os identificadores de distribuição aprovados:
+  executáveis, `EMU_DATA_DIR` (com migração e legado), `applicationId` Android
+  e IDs de pacote Linux/macOS.
+- Mesmo na F5.A0, não renomeie código interno: namespaces, classes, funções,
+  diretórios, alvos CMake, chaves de configuração já persistidas e
+  identificadores de compatibilidade do guest.
 - Preserve referências ao Citra/Azahar quando forem necessárias para
   atribuição, proveniência, compatibilidade ou rastreabilidade.
-- A alteração do README não deve quebrar links para recursos, releases, wiki
-  ou compatibilidade existentes.
+- Toda renomeação de identificador de distribuição exige migração documentada
+  de dados e instalações existentes.
+- A alteração do README e do empacotamento não deve quebrar links para
+  recursos, releases, wiki ou compatibilidade existentes.
 
 ## 12. Definição de pronto
 
