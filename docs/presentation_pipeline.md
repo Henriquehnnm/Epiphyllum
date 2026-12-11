@@ -715,6 +715,23 @@ transporte para mailbox ou swapchain usa uma política fixa (`GL_LINEAR` e
 `eLinear`) apenas para escalar a composição final e não reaplica a escolha do
 usuário.
 
+### 10.1.1 Evidências da auditoria
+
+- **OpenGL:** `RenderToMailbox` renderiza no frame recriado com
+  `layout.width`/`layout.height`; `TryPresent` lê `frame->present` e blita de
+  `frame->width`/`frame->height` para `layout.width`/`layout.height` com
+  `GL_LINEAR`. Com o layout estável, origem e destino coincidem (1:1). Um
+  redimensionamento transitório entre render e present usa a política fixa,
+  nunca `window_adaptation_filter`.
+- **Vulkan:** `PresentWindow::CopyToSwapchain` recria a swapchain para
+  `frame->width`/`frame->height` antes do transporte (fora do Android) e usa
+  `MakeImageBlit(frame->width, frame->height, extent.width, extent.height)`;
+  a swapchain estável tem o mesmo tamanho do frame, resultando em 1:1. O blit
+  usa `vk::Filter::eLinear` fixo e o fallback usa `copyImage`.
+- Nenhum dos dois caminhos de transporte chama `DrawScreens`,
+  `TryDrawAdaptedScreen`/`PrepareDraw` ou consulta `window_adaptation_filter`.
+  O transporte recebe apenas a imagem já composta.
+
 ### 10.2 Invariantes para a implementação
 
 1. Aplicar o filtro de adaptação uma única vez por tela/olho, antes da

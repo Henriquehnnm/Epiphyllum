@@ -7,20 +7,20 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F4 — Apresentação, captura e dumping
-- Ação: nenhuma ativa; F4.A3 concluída localmente
-- Microação: F4.A3.M3 — Build completo, testes e limitações registradas
-  (concluída)
+- Ação: F4.A4 — Validar o transporte final sem filtragem adicional
+- Microação: F4.A4.M1 — Auditar mailbox OpenGL e swapchain Vulkan
+  (em execução)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: F4.A3 concluída aguardando confirmação do desenvolvedor; F4.A4 é a
-  próxima ação da fase; F5.A6 foi concluída antecipadamente; F5.A0 permanece no
-  roadmap pós-Beta 1
+- Situação: F4.A4 iniciada por autorização do desenvolvedor; F4.A3 e F5.A6
+  concluídas; F5.A0 permanece no roadmap pós-Beta 1
 
 ## Progresso
 
 - Última microação concluída: F4.A3.M3 — Build completo, testes e limitações
   registradas
 - Última ação concluída: F4.A3 — Garantir composição filtrada em video dumping
+- Ação ativa: F4.A4 — Validar o transporte final sem filtragem adicional
 - Ação ativa: F4.A3 — Garantir composição filtrada em video dumping
 - Última fase concluída e enviada: F2 — Abstração de filtros e pipeline de
   composição
@@ -1441,6 +1441,39 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
   a ausência de blit adicional e o formato de saída.
 - Vulkan/software e a execução com FFmpeg ficam registrados como limitações.
 - Nenhum push foi feito; o push continua reservado ao fechamento da fase.
+
+## Histórico da ação F4.A4
+
+| Microação | Resultado | Commit |
+|---|---|---|
+| F4.A4.M1 | Auditoria do mailbox OpenGL e da swapchain Vulkan | deste registro |
+| F4.A4.M2 | Guarda estrutural do transporte sem segunda filtragem | pendente |
+| F4.A4.M3 | Build completo, testes e limitações registradas | pendente |
+
+### Auditoria da F4.A4.M1
+
+- **OpenGL:** `RendererOpenGL::RenderToMailbox` renderiza no frame recriado
+  com `layout.width`/`layout.height`. `RendererOpenGL::TryPresent` lê
+  `frame->present` e chama
+  `glBlitFramebuffer(0, 0, frame->width, frame->height, 0, 0, layout.width,
+  layout.height, GL_COLOR_BUFFER_BIT, GL_LINEAR)`. Com o layout estável,
+  `frame->width/height` e `layout.width/height` coincidem, então o blit é 1:1.
+  Um resize transitório pode gerar escalonamento, sempre com `GL_LINEAR` fixo.
+- **Vulkan:** `PresentWindow::CopyToSwapchain` recria a swapchain para
+  `frame->width`/`frame->height` quando o tamanho muda (fora do Android). O
+  transporte usa `MakeImageBlit(frame->width, frame->height, extent.width,
+  extent.height)` com `vk::Filter::eLinear`; sem suporte a blit, usa
+  `copyImage`. Com a swapchain estável, origem e destino são 1:1.
+- **Ausência de segunda filtragem:** nenhum dos caminhos consulta
+  `window_adaptation_filter`, chama `DrawScreens`, `TryDrawAdaptedScreen`,
+  `PrepareDraw` ou compila shaders. O transporte recebe somente a imagem já
+  composta.
+- Comandos de auditoria: `grep -n "glBlitFramebuffer\|GL_LINEAR"
+  src/video_core/renderer_opengl/` e `grep -n "CopyToSwapchain\|eLinear"
+  src/video_core/renderer_vulkan/`.
+- `docs/presentation_pipeline.md` (seção 10.1.1) registra as evidências.
+- Nenhuma alteração funcional foi necessária nesta microação; a auditoria não
+  encontrou divergência no transporte.
 
 ## Inventário de renomeação (F5.A0)
 
