@@ -1803,3 +1803,27 @@ Concluída.
   indisponibilidade de áudio/DSP).
 
 Próxima microação: F5.A0.M5 — desativar o `update_checker`.
+
+### F5.A0.M5 — Desativar o `update_checker`
+
+Concluída.
+
+- `UpdateChecker::GetLatestRelease` agora retorna vazio imediatamente via
+  `kUpdateCheckerEnabled = false`, de modo que nenhuma build consulta a API
+  do GitHub enquanto o projeto não tiver um canal de releases próprio.
+- O endpoint foi apontado para `Henriquehnnm/Epiphyllum` (e não mais para o
+  repositório do Azahar) para que a reativação futura não consulte releases
+  do upstream.
+- `.ci/linux.sh`, `.ci/macos.sh`, `.ci/win-msvc.sh` e `.ci/win-mxe.sh`
+  deixaram de definir `-DENABLE_QT_UPDATE_CHECKER=ON`; a opção permanece
+  `OFF` por padrão. A UI de atualizações continua oculta quando a opção está
+  desligada.
+- Validação: compilação isolada de `update_checker.cpp` com
+  `ENABLE_QT_UPDATE_CHECKER=ON` (árvore de build separada) passou; a árvore
+  principal não foi reconfigurada. O build completo dessa árvore separada é
+  bloqueado por um erro preexistente em `externals/teakra` (`CHAR_BIT` sem
+  `<climits>`), não relacionado a esta microação.
+- Android permanece adiado; seu `UpdateChecker.kt` ainda usa dados do
+  upstream e será tratado junto com a microação Android.
+
+Próxima microação: F5.A0.M6 — traduções e i18n.

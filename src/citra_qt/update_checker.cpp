@@ -10,6 +10,13 @@
 #include "common/logging/log.h"
 #include "update_checker.h"
 
+namespace {
+// Epiphyllum does not have its own release channel yet. Keep the checker disabled so
+// builds never contact the upstream Azahar repository; re-enable this together with the
+// new release repository configuration.
+constexpr bool kUpdateCheckerEnabled = false;
+} // namespace
+
 static std::optional<std::string> GetResponse(std::string url, std::string path) {
     constexpr std::size_t timeout_seconds = 15;
 
@@ -50,8 +57,12 @@ static std::optional<std::string> GetResponse(std::string url, std::string path)
 }
 
 std::optional<std::string> UpdateChecker::GetLatestRelease(bool include_prereleases) {
+    if (!kUpdateCheckerEnabled) {
+        return {};
+    }
+
     constexpr auto update_check_url = "http://api.github.com";
-    std::string update_check_path = "/repos/azahar-emu/azahar";
+    std::string update_check_path = "/repos/Henriquehnnm/Epiphyllum";
     try {
         if (include_prereleases) { // This can return either a prerelease or a stable release,
                                    // whichever is more recent.
