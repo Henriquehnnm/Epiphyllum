@@ -8,7 +8,7 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 - Fase: F4 — Apresentação, captura e dumping
 - Ação: F4.A3 — Garantir composição filtrada em video dumping
-- Microação: F4.A3.M1 — Isolar o estado de ambiente do frame dumper
+- Microação: F4.A3.M2 — Guarda estrutural de composição e formato do dumping
   (em execução)
 - Branch: `master`
 - Upstream: `origin/master`
@@ -17,7 +17,8 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 ## Progresso
 
-- Última microação concluída: F5.A6.M1 — Publicar o plano de sincronização
+- Última microação concluída: F4.A3.M2 — Guarda estrutural de composição e
+  formato do dumping
 - Última ação concluída: F5.A6 — Documentar a sincronização com o upstream
   Azahar
 - Ação ativa: F4.A3 — Garantir composição filtrada em video dumping
@@ -1363,8 +1364,8 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
 
 | Microação | Resultado | Commit |
 |---|---|---|
-| F4.A3.M1 | Estado de ambiente próprio para o frame dumper | deste registro |
-| F4.A3.M2 | Guarda estrutural de composição e formato do dumping | pendente |
+| F4.A3.M1 | Estado de ambiente próprio para o frame dumper | `e42b536c2` |
+| F4.A3.M2 | Guarda estrutural de composição e formato do dumping | deste registro |
 | F4.A3.M3 | Build completo, testes e limitações registradas | pendente |
 
 ### Auditoria e correção da F4.A3.M1
@@ -1391,6 +1392,25 @@ FidelityFX FSR 1. O push permanece reservado ao fechamento da fase F3.
   dedicada e a ausência de segunda escala.
 - Validação: `citra_meta` compilado; `clang-format` e `git diff --check`
   limpos.
+
+### Validação da F4.A3.M2
+
+- `src/tests/video_core/video_dumping_composition.cpp` valida, a partir da
+  árvore fonte:
+  - `RenderToMailbox` compõe via `DrawScreens`, seleciona `dump_ambient` para o
+    mailbox do dumper e não reutiliza a instância da apresentação;
+  - `SwapBuffers` usa `frame_dumper.GetLayout()` e `frame_dumper.mailbox`;
+  - `DrawScreens` mantém a adaptação de janela e o fundo ambiente;
+  - `FrameDumperOpenGL::PresentLoop` lê o frame composto com
+    `glReadPixels`/`GL_BGRA`/`GL_UNSIGNED_INT_8_8_8_8_REV` e não usa
+    `glBlitFramebuffer`;
+  - o frame entregue ao backend tem stride de 4 bytes e o formato FFmpeg é
+    `AV_PIX_FMT_BGRA`.
+- O teste falha se o dumper voltar a compartilhar o ambient da apresentação, se
+  a captura deixar de usar `DrawScreens`, se uma escala extra for introduzida
+  ou se o formato de saída mudar.
+- `tests` compilado e `[video_core][video_dumping]`: 22 asserts aprovados.
+- `clang-format --dry-run --Werror` limpo no teste novo.
 
 ## Inventário de renomeação (F5.A0)
 
