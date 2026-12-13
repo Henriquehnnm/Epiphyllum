@@ -7,20 +7,21 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F5 — Documentação, estabilização e fechamento do Beta 1
-- Ação: F5.A10 — Substituir os logos do projeto pela arte definitiva
-- Microação: F5.A10.M2 — Atualizar os ícones do Android (concluída)
+- Ação: nenhuma ativa; F5.A10 concluída
+- Microação: F5.A10.M3 — Validar, documentar e encerrar a ação (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: F5.A0, F5.A8 e F5.A9 concluídas. F5.A10 foi autorizada pelo
-  desenvolvedor para substituir a arte provisória e os vetores remanescentes do
-  Azahar pelos logos Epiphyllum definitivos. F5.A1 e F5.A7 seguem pendentes.
+- Situação: F5.A0, F5.A8, F5.A9 e F5.A10 concluídas. F5.A1 e as demais ações
+  da F5 seguem pendentes; aguardando confirmação do desenvolvedor para iniciar
+  F5.A1.
 
 ## Progresso
 
-- Última microação concluída: F5.A9.M3 — Encerrar a ação e atualizar o roadmap
-- Última ação concluída: F5.A9 — Corrigir o tema de ícones da interface
+- Última microação concluída: F5.A10.M3 — Validar, documentar e encerrar a ação
+- Última ação concluída: F5.A10 — Substituir os logos do projeto pela arte
+  definitiva
 - Última fase concluída e enviada: F4 — Apresentação, captura e dumping
-- Ação ativa: F5.A10 — Substituir os logos do projeto pela arte definitiva
+- Ação ativa: nenhuma
 
 ## Estado técnico
 
@@ -2077,7 +2078,32 @@ Concluída.
 - Limitação: não há SDK/NDK Android no ambiente, então o APK não foi compilado.
   A validação foi feita sobre os recursos e a geometria dos vetores.
 
-Próxima microação: F5.A10.M3 — validar, documentar e encerrar a ação.
+### F5.A10.M3 — Validar, documentar e encerrar a ação
+
+Concluída. A ação F5.A10 foi encerrada.
+
+- `cmake --build /home/henrique/Projetos/build/epiphyllum --target citra_meta
+  -j$(nproc)` concluiu sem erros após a troca dos assets.
+- Captura da janela Sobre via `QWidget::grab()` com preload de `action_About`
+  confirmou o logo colorido novo no tema escuro, ao lado do ícone `dialog-ok`
+  do sistema.
+- `ctest --output-on-failure -j$(nproc)`: 97/97 entradas aprovadas, com as
+  mesmas 5 puladas de DSP/áudio e 0 falhas.
+- Validações de asset: `identify` para dimensões/formato/alfa, `icotool -l`
+  para os sete tamanhos do ICO, leitura direta dos chunks `icp4`–`ic14` do
+  ICNS, `xmllint --noout` nos vetores Android e renderização de todos os SVGs.
+- O SVG colorido foi vetorizado com `potrace --alphamax 1.0 --opttolerance
+  0.2` a partir dos canais de cor/alfa, com componentes isolados por
+  conectividade; o raster normalizado equivalente apresentou RMSE de 5,1%,
+  concentrado nas bordas anti-aliased.
+- `TODO.md` marca F5.A10 como concluída; `F5.A1` e `F5.A7` seguem pendentes.
+- Nenhum push foi feito; o fechamento da fase F5 permanece pendente.
+- Limitação: Android e macOS não foram compilados no ambiente, por ausência de
+  SDK/NDK e toolchain. Os recursos foram validados por formato, XML e
+  renderização vetorial.
+
+Próxima ação: F5.A1 — atualizar a documentação de usuário, após confirmação do
+desenvolvedor.
 
 ## Problemas conhecidos
 
