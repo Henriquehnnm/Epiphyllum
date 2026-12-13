@@ -13,7 +13,7 @@ HOST_SMOKE_SRCS := $(HOST_LIB_SRCS) tests/smoke_test.c
 HOST_PREVIEW_OBJS := $(HOST_PREVIEW_SRCS:%.c=$(BUILD_HOST)/%.o)
 HOST_SMOKE_OBJS := $(HOST_SMOKE_SRCS:%.c=$(BUILD_HOST)/%.o)
 
-.PHONY: all host-preview smoke-test run-preview sanitize check clean 3dsx
+.PHONY: all host-preview smoke-test run-preview photo-preview sanitize check clean 3dsx
 
 all: host-preview smoke-test
 
@@ -28,6 +28,9 @@ smoke-test: $(FIRST_LIGHT_SMOKE)
 
 run-preview: $(FIRST_LIGHT_PREVIEW)
 	./$(FIRST_LIGHT_PREVIEW) build-host/frames
+
+photo-preview: $(FIRST_LIGHT_PREVIEW)
+	./$(FIRST_LIGHT_PREVIEW) photo build-host/photos
 
 check: all smoke-test
 

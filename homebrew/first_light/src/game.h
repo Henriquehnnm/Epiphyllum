@@ -46,6 +46,12 @@ typedef struct game_state {
     float attract_time;
     u32 seed;
 
+    vec2_t stars[FIRST_LIGHT_STAR_COUNT];
+    u32 star_brightness[FIRST_LIGHT_STAR_COUNT];
+    vec2_t dust[FIRST_LIGHT_DUST_COUNT];
+    u32 dust_speed[FIRST_LIGHT_DUST_COUNT];
+    u32 dust_brightness[FIRST_LIGHT_DUST_COUNT];
+
     particle_t particles[256];
     u32 particle_count;
 
@@ -54,5 +60,6 @@ typedef struct game_state {
 
 void game_init(game_state_t* state, u32 seed);
 void game_update(game_state_t* state, const input_state_t* input);
+void game_load_photo(game_state_t* state, u32 photo_index);
 u32 game_deterministic_hash(u32 value);
 const char* game_scene_name(const game_state_t* state);

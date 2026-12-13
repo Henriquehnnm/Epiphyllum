@@ -11,9 +11,10 @@
 #define FIRST_LIGHT_PACK_RGB(r, g, b) \
     (0xFF000000u | ((u32)((r)&0xFFu) << 16) | ((u32)((g)&0xFFu) << 8) | (u32)((b)&0xFFu))
 
-#define FIRST_LIGHT_DEEP_BLUE FIRST_LIGHT_PACK_RGB(6, 17, 31)
+#define FIRST_LIGHT_DEEP_BLUE FIRST_LIGHT_PACK_RGB(5, 15, 28)
 #define FIRST_LIGHT_TEAL FIRST_LIGHT_PACK_RGB(0, 161, 179)
 #define FIRST_LIGHT_CYAN FIRST_LIGHT_PACK_RGB(49, 209, 223)
+#define FIRST_LIGHT_MINT FIRST_LIGHT_PACK_RGB(178, 245, 248)
 #define FIRST_LIGHT_LIGHT FIRST_LIGHT_PACK_RGB(236, 253, 255)
 #define FIRST_LIGHT_GOLD FIRST_LIGHT_PACK_RGB(255, 233, 168)
 
@@ -68,15 +69,30 @@ static void render_fill_circle(surface_t* surface, float center_x, float center_
     const s32 max_y = (s32)(center_y + radius + 1.0f);
 
     for (s32 y = min_y; y <= max_y; ++y) {
+        if (y < 0 || (u32)y >= surface->height) {
+            continue;
+        }
+
         for (s32 x = min_x; x <= max_x; ++x) {
-            const float dx = (float)x - center_x;
-            const float dy = (float)y - center_y;
-            const float distance_squared = dx * dx + dy * dy;
-            if (distance_squared > radius_squared) {
+            if (x < 0 || (u32)x >= surface->width) {
                 continue;
             }
 
-            render_put_pixel(surface, x, y, color);
+            const float dx = (float)x - center_x;
+            const float dy = (float)y - center_y;
+            if (dx * dx + dy * dy > radius_squared) {
+                continue;
+            }
+
+            surface->pixels[(size_t)y * surface->width + (size_t)x] = color;
+        }
+    }
+}
+
+static void render_fill_square(surface_t* surface, s32 x, s32 y, u32 size, u32 color) {
+    for (u32 row = 0; row < size; ++row) {
+        for (u32 column = 0; column < size; ++column) {
+            render_put_pixel(surface, x + (s32)column, y + (s32)row, color);
         }
     }
 }
@@ -91,7 +107,15 @@ static void render_glow(surface_t* surface, float center_x, float center_y, floa
     const s32 max_y = (s32)(center_y + outer_radius + 1.0f);
 
     for (s32 y = min_y; y <= max_y; ++y) {
+        if (y < 0 || (u32)y >= surface->height) {
+            continue;
+        }
+
         for (s32 x = min_x; x <= max_x; ++x) {
+            if (x < 0 || (u32)x >= surface->width) {
+                continue;
+            }
+
             const float dx = (float)x - center_x;
             const float dy = (float)y - center_y;
             const float distance_squared = dx * dx + dy * dy;
@@ -99,20 +123,10 @@ static void render_glow(surface_t* surface, float center_x, float center_y, floa
                 continue;
             }
 
-            const s32 pixel_x_low = x;
-            const s32 pixel_y_low = y;
-            if (pixel_x_low < 0 || pixel_y_low < 0 ||
-                (u32)pixel_x_low >= surface->width ||
-                (u32)pixel_y_low >= surface->height) {
-                continue;
-            }
-
             const float distance = 1.0f - distance_squared / outer_radius_squared;
-            const float amount = distance * intensity;
-            const u32 destination = surface->pixels[(size_t)pixel_y_low * surface->width +
-                                                    (size_t)pixel_x_low];
+            const u32 destination = surface->pixels[(size_t)y * surface->width + (size_t)x];
             render_put_pixel(surface, x, y,
-                             render_blend(destination, color, amount));
+                             render_blend(destination, color, distance * intensity));
         }
     }
 }
@@ -139,6 +153,11 @@ static void render_rounded_hud_panel(surface_t* surface, s32 x, s32 y, s32 width
                                      u32 color) {
     for (s32 row = y; row < y + height; ++row) {
         for (s32 column = x; column < x + width; ++column) {
+            if (column < 0 || row < 0 || (u32)column >= surface->width ||
+                (u32)row >= surface->height) {
+                continue;
+            }
+
             const u32 local_x = (u32)(column - x);
             const u32 local_y = (u32)(row - y);
             if ((local_x < 4u || local_x >= (u32)width - 4u) &&
@@ -148,31 +167,149 @@ static void render_rounded_hud_panel(surface_t* surface, s32 x, s32 y, s32 width
 
             const u32 destination =
                 surface->pixels[(size_t)row * surface->width + (size_t)column];
-            render_put_pixel(surface, column, row,
-                             render_blend(destination, color, 0.72f));
+            surface->pixels[(size_t)row * surface->width + (size_t)column] =
+                render_blend(destination, color, 0.72f);
         }
     }
 }
 
-void render_frame(const game_state_t* state, surface_t* top, surface_t* bottom) {
-    (void)state;
+static float render_star_modifier(const game_state_t* state, u32 index) {
+    const u32 wave = state->tick * 2u + index * 37u;
+    return 0.72f + 0.28f * ((float)((wave / 3u) % 11u) / 10.0f);
+}
 
-    render_vertical_gradient(top, FIRST_LIGHT_DEEP_BLUE, FIRST_LIGHT_PACK_RGB(10, 45, 61));
-    render_glow(top, 200.0f, 96.0f, 52.0f, FIRST_LIGHT_TEAL, 0.35f);
-    render_center_text(top, "EPIPHYLLUM", 86u, 3u, FIRST_LIGHT_LIGHT);
-    render_center_text(top, "FIRST LIGHT", 120u, 3u, FIRST_LIGHT_CYAN);
-    render_center_text(top, "HOME PREVIEW", 202u, 2u, FIRST_LIGHT_GOLD);
+static void render_stars(const game_state_t* state, surface_t* surface) {
+    for (u32 i = 0; i < FIRST_LIGHT_STAR_COUNT; ++i) {
+        const float modifier = render_star_modifier(state, i);
+        const u32 brightness = (u32)((float)state->star_brightness[i] * modifier);
+        const u32 color = FIRST_LIGHT_PACK_RGB((u8)(brightness), (u8)(brightness + 8u),
+                                               (u8)(brightness + 16u));
+        render_put_pixel(surface, (s32)state->stars[i].x, (s32)state->stars[i].y, color);
+    }
+}
 
-    render_vertical_gradient(bottom, FIRST_LIGHT_DEEP_BLUE, FIRST_LIGHT_PACK_RGB(7, 24, 38));
-    render_rounded_hud_panel(bottom, 28, 74, 264, 94, FIRST_LIGHT_DEEP_BLUE);
-    render_center_text(bottom, "FIRST LIGHT", 92u, 2u, FIRST_LIGHT_LIGHT);
-    render_center_text(bottom, "ORIGINAL HOME DEMO", 122u, 2u, FIRST_LIGHT_CYAN);
+static void render_dust(const game_state_t* state, surface_t* surface) {
+    for (u32 i = 0; i < FIRST_LIGHT_DUST_COUNT; ++i) {
+        const u32 brightness = state->dust_brightness[i];
+        const u32 color = FIRST_LIGHT_PACK_RGB((u8)(brightness / 3u),
+                                               (u8)(brightness / 2u), (u8)brightness);
+        const s32 x = (s32)state->dust[i].x;
+        const s32 y = (s32)state->dust[i].y;
+        const bool large = (i & 3u) == 0u;
+        render_fill_square(surface, x, y, large ? 2u : 1u, color);
+    }
+}
+
+static void render_horizon(surface_t* surface) {
+    render_glow(surface, 200.0f, 236.0f, 52.0f, FIRST_LIGHT_TEAL, 0.24f);
+    render_glow(surface, 70.0f, 228.0f, 20.0f, FIRST_LIGHT_CYAN, 0.14f);
+    render_glow(surface, 330.0f, 228.0f, 20.0f, FIRST_LIGHT_CYAN, 0.14f);
+}
+
+static void render_flower(surface_t* surface, float center_x, float center_y,
+                          u32 collected_count, const bool collected_seeds[FIRST_LIGHT_SEED_COUNT],
+                          float bloom) {
+    // Five radial directions, top, upper-right, lower-right, lower-left and
+    // upper-left. The values are literals to keep the renderer deterministic
+    // and free of per-frame trigonometry.
+    static const float petal_directions[FIRST_LIGHT_SEED_COUNT][2] = {
+        {0.0000f, -1.0000f}, {0.9511f, -0.3090f}, {0.5878f, 0.8090f},
+        {-0.5878f, 0.8090f}, {-0.9511f, -0.3090f},
+    };
+
+    render_glow(surface, center_x, center_y, 44.0f, FIRST_LIGHT_TEAL, 0.28f + bloom * 0.20f);
+
+    for (u32 i = 0; i < FIRST_LIGHT_SEED_COUNT; ++i) {
+        const bool collected = collected_seeds[i];
+        const float direction_x = petal_directions[i][0];
+        const float direction_y = petal_directions[i][1];
+        const float travel = 20.0f + bloom * 10.0f + (collected ? 12.0f : 5.0f);
+        const u32 petal_color = collected
+                                    ? render_mix(FIRST_LIGHT_CYAN, FIRST_LIGHT_MINT, bloom)
+                                    : FIRST_LIGHT_PACK_RGB(11, 48, 66);
+
+        for (u32 step = 0; step < 5u; ++step) {
+            const float progress = (float)step / 4.0f;
+            const float distance = 4.0f + progress * travel;
+            const float radius =
+                13.0f - progress * 8.0f + bloom * 3.0f + (collected ? 3.0f : 0.0f);
+            render_fill_circle(surface,
+                               center_x + direction_x * distance,
+                               center_y + direction_y * distance,
+                               radius, petal_color);
+        }
+    }
+
+    render_glow(surface, center_x, center_y, 20.0f, FIRST_LIGHT_CYAN, 0.30f);
+    render_fill_circle(surface, center_x, center_y, 15.0f + bloom * 4.0f,
+                       render_mix(FIRST_LIGHT_DEEP_BLUE, FIRST_LIGHT_TEAL, 0.58f));
+    render_fill_circle(surface, center_x, center_y, 8.0f + bloom * 2.0f,
+                       bloom >= 1.0f ? FIRST_LIGHT_GOLD : FIRST_LIGHT_MINT);
+
+    (void)collected_count;
+}
+
+static void render_player(const game_state_t* state, surface_t* surface) {
+    render_glow(surface, state->player.x, state->player.y, 10.0f, FIRST_LIGHT_GOLD, 0.34f);
+    render_glow(surface, state->player.x, state->player.y, 6.0f, FIRST_LIGHT_LIGHT, 0.60f);
+    render_fill_circle(surface, state->player.x, state->player.y, 2.0f, FIRST_LIGHT_LIGHT);
+}
+
+static void render_bottom_hud(const game_state_t* state, surface_t* surface) {
+    render_rounded_hud_panel(surface, 20, 70, 280, 102, FIRST_LIGHT_DEEP_BLUE);
+    render_center_text(surface, "FIRST LIGHT", 88u, 2u, FIRST_LIGHT_LIGHT);
+    render_center_text(surface, "EPIPHYLLUM PROJECT", 124u, 2u, FIRST_LIGHT_CYAN);
 
     for (u32 i = 0; i < FIRST_LIGHT_SEED_COUNT; ++i) {
         const float center_x = 88.0f + (float)i * 36.0f;
-        const float center_y = 192.0f;
-        const bool collected = state != NULL && state->collected_seeds[i];
-        render_fill_circle(bottom, center_x, center_y, collected ? 9.0f : 6.0f,
+        const float center_y = 184.0f;
+        const bool collected = state->collected_seeds[i];
+        render_fill_circle(surface, center_x, center_y, collected ? 9.0f : 6.0f,
                            collected ? FIRST_LIGHT_GOLD : FIRST_LIGHT_TEAL);
     }
+
+    if (state->photo_mode) {
+        char photo_text[16];
+        photo_text[0] = 'P';
+        photo_text[1] = 'H';
+        photo_text[2] = 'O';
+        photo_text[3] = 'T';
+        photo_text[4] = 'O';
+        photo_text[5] = ' ';
+        photo_text[6] = (char)('0' + state->selected_photo + 1);
+        photo_text[7] = '/';
+        photo_text[8] = (char)('0' + FIRST_LIGHT_PHOTO_COUNT);
+        photo_text[9] = '\0';
+        render_center_text(surface, photo_text, 26u, 2u, FIRST_LIGHT_GOLD);
+    } else {
+        render_center_text(surface, "SELECT: PHOTO", 26u, 2u, FIRST_LIGHT_GOLD);
+    }
+}
+
+void render_frame(const game_state_t* state, surface_t* top, surface_t* bottom) {
+    const float center_x = FIRST_LIGHT_TOP_WIDTH * 0.5f;
+    const float center_y = 128.0f;
+
+    render_vertical_gradient(top, FIRST_LIGHT_DEEP_BLUE, FIRST_LIGHT_PACK_RGB(9, 46, 64));
+    render_stars(state, top);
+    render_dust(state, top);
+    render_horizon(top);
+
+    if (state->scene == SCENE_TITLE) {
+        render_flower(top, center_x, center_y, state->collected,
+                      state->collected_seeds, state->bloom);
+        render_player(state, top);
+        render_center_text(top, "EPIPHYLLUM", 38u, 3u, FIRST_LIGHT_LIGHT);
+        render_center_text(top, "FIRST LIGHT", 70u, 3u, FIRST_LIGHT_CYAN);
+        render_center_text(top, "ORIGINAL HOME DEMO", 196u, 2u, FIRST_LIGHT_GOLD);
+    } else {
+        render_flower(top, center_x, center_y, state->collected,
+                      state->collected_seeds, state->bloom);
+        if (state->scene != SCENE_BLOOM) {
+            render_player(state, top);
+        }
+    }
+
+    render_vertical_gradient(bottom, FIRST_LIGHT_DEEP_BLUE, FIRST_LIGHT_PACK_RGB(6, 23, 37));
+    render_bottom_hud(state, bottom);
 }

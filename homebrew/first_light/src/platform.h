@@ -23,6 +23,9 @@ typedef int64_t s64;
 #define FIRST_LIGHT_BOTTOM_HEIGHT 240u
 
 #define FIRST_LIGHT_SEED_COUNT 5
+#define FIRST_LIGHT_STAR_COUNT 64
+#define FIRST_LIGHT_DUST_COUNT 64
+#define FIRST_LIGHT_PHOTO_COUNT 3
 
 typedef struct surface {
     u32* pixels;

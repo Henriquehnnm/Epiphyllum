@@ -8,7 +8,7 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 - Fase: F5 — Documentação, estabilização e fechamento do Beta 1
 - Ação: F5.A12 — Criar uma demo original do projeto para capturas de tela
-- Microação: F5.A12.M1 — Estruturar o projeto homebrew e o preview host (concluída)
+- Microação: F5.A12.M2 — Implementar renderer determinístico e enquadramentos (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
 - Situação: F5.A0, F5.A1, F5.A8, F5.A9, F5.A10 e F5.A11 concluídas. F5.A12 foi
@@ -2319,6 +2319,37 @@ Validações executadas em `homebrew/first_light/`:
 
 Próxima microação: F5.A12.M2 — implementar renderer determinístico e
 enquadramentos.
+
+### F5.A12.M2 — Implementar renderer determinístico e enquadramentos
+
+Concluída.
+
+- O estado ganhou ambiente determinístico: 64 estrelas e 64 partículas de
+  poeira, inicializadas por hash e movimentadas por tick fixo, sem depender de
+  relógio.
+- `game_load_photo()` passou a reconstruir três enquadramentos congelados:
+  título, deslocamento com três sementes recolhidas e floração completa.
+- O renderer 2D agora desenha campo estelado, poeira, horizonte luminoso,
+  flor com cinco pétalas radiais, núcleo e luz do jogador.
+- A tela inferior passou a exibir progresso das cinco sementes, identificação
+  do projeto e estado do modo fotográfico.
+- A geometria da flor foi corrigida durante a microação: a primeira versão
+  usava coordenadas erradas e produzia uma mancha oval; agora usa direções
+  radiais literais e círculos sobrepostos, gerando cinco pétalas visíveis.
+- Smoke test ampliado com verificação de estado dos três enquadramentos e
+  checksum de renderização repetida para o enquadramento 1.
+
+Validações executadas em `homebrew/first_light/`:
+
+- `make all`: build e smoke test sem warnings.
+- `make sanitize`: build e smoke test com `-fsanitize=address,undefined`,
+  sem erros.
+- `make photo-preview`: os três enquadramentos foram gerados.
+- Determinismo: `compare -metric RMSE` entre duas execuções retornou
+  `0 (0)` para os enquadramentos 0, 1 e 2.
+- Nenhum artefato de build foi versionado.
+
+Próxima microação: F5.A12.M3 — implementar gameplay e controles.
 
 ## Problemas conhecidos
 

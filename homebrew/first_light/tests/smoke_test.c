@@ -8,10 +8,34 @@
 
 #include <assert.h>
 #include <stdio.h>
-#include <string.h>
 
 static const input_state_t smoke_no_input = {false, false, false, false,
                                              false, false, false, false};
+
+static u32 smoke_surface_checksum(surface_t* surface) {
+    u32 checksum = 2166136261u;
+
+    for (u32 y = 0; y < surface->height; ++y) {
+        for (u32 x = 0; x < surface->width; ++x) {
+            checksum ^= surface->pixels[(size_t)y * surface->width + (size_t)x];
+            checksum *= 16777619u;
+        }
+    }
+
+    return checksum;
+}
+
+static u32 smoke_render_checksum(game_state_t* state, u32 photo_index) {
+    surface_t top;
+    surface_t bottom;
+
+    game_load_photo(state, photo_index);
+    top = platform_top_surface();
+    bottom = platform_bottom_surface();
+    render_frame(state, &top, &bottom);
+
+    return smoke_surface_checksum(&top) ^ (smoke_surface_checksum(&bottom) * 31u);
+}
 
 static size_t smoke_count_painted(surface_t* surface) {
     size_t painted = 0;
@@ -82,6 +106,30 @@ int main(void) {
             assert((pixel != 0u) == expected);
         }
     }
+
+    // The first photo framing must stay frozen and reproducible. Rebuilding
+    // the same photo state has to produce exactly the same rendered pixels.
+    const u32 photo_checksum_first = smoke_render_checksum(&state, 1u);
+    const u32 photo_checksum_second = smoke_render_checksum(&state, 1u);
+    assert(photo_checksum_first == photo_checksum_second);
+
+    // Each curated framing must describe a distinct scene state.
+    game_load_photo(&state, 0u);
+    assert(state.scene == SCENE_TITLE);
+    assert(state.collected == 0u);
+    assert(state.photo_mode == true);
+
+    game_load_photo(&state, 1u);
+    assert(state.tick == 174u);
+    assert(state.collected == 3u);
+    assert(state.bloom == 0.28f);
+    assert(state.photo_mode == true);
+
+    game_load_photo(&state, 2u);
+    assert(state.tick == 286u);
+    assert(state.collected == FIRST_LIGHT_SEED_COUNT);
+    assert(state.bloom == 1.0f);
+    assert(state.photo_mode == true);
 
     printf("first_light smoke test: OK\n");
     return 0;

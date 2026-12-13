@@ -36,6 +36,15 @@ make host-preview
 
 It writes PPM frames to `build-host/frames/`.
 
+The curated screenshot framings used by the capture pipeline can also be
+rendered on the host:
+
+```bash
+make photo-preview
+```
+
+That writes the three frozen framings to `build-host/photos/`.
+
 ## 3DS build
 
 The 3DS build uses devkitPro and libctru, normally inside a Podman container:
