@@ -266,7 +266,7 @@ proveniência, executar a validação final e preparar o fechamento da fase.
   - Documentar contratos dos backends e critérios de fallback.
   - Atualizar `STATE.md` com decisões e dívidas remanescentes.
 
-- [ ] **F5.A3 — Revisar licenças e proveniência**
+- [x] **F5.A3 — Revisar licenças e proveniência**
   - Conferir licença do FidelityFX FSR 1 e dos shaders derivados.
   - Confirmar atribuições e avisos legais preservados.
   - Registrar a revisão em `STATE.md`.

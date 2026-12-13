@@ -7,8 +7,8 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F5 — Documentação, estabilização e fechamento do Beta 1
-- Ação: F5.A3 — Revisar licenças e proveniência
-- Microação: F5.A3.M2 — Criar `docs/licenses.md` e linkar a documentação (concluída)
+- Ação: nenhuma ativa; F5.A3 concluída
+- Microação: F5.A3.M3 — Validar, registrar e encerrar a ação (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
 - Situação: F5.A0, F5.A1, F5.A8, F5.A9, F5.A10, F5.A11, F5.A13, F5.A14,
@@ -19,11 +19,10 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 - Última microação concluída: F5.A16.M1 — Ajustar `AGENTS.md` e `TODO.md`
 - Última microação concluída: F5.A2.M3 — Linkar, validar e encerrar a ação
-- Última microação concluída: F5.A3.M2 — Criar `docs/licenses.md` e linkar a
-  documentação
-- Última ação concluída: F5.A2 — Atualizar a documentação de desenvolvimento
+- Última microação concluída: F5.A3.M3 — Validar, registrar e encerrar a ação
+- Última ação concluída: F5.A3 — Revisar licenças e proveniência
 - Última fase concluída e enviada: F4 — Apresentação, captura e dumping
-- Ação ativa: F5.A3 — Revisar licenças e proveniência
+- Ação ativa: nenhuma
 
 ## Estado técnico
 
@@ -2564,6 +2563,23 @@ Concluída.
 - Nenhum texto legal ou arquivo vendorizado foi alterado.
 
 Próxima microação: F5.A3.M3 — validar, registrar e encerrar a ação.
+
+### F5.A3.M3 — Validar, registrar e encerrar a ação
+
+Concluída. A ação F5.A3 foi encerrada.
+
+- Links relativos de `README.md`, `docs/development.md` e `docs/licenses.md`
+  verificados; nenhum destino ausente.
+- SHA-256 dos arquivos vendorizados de FSR 1 reconferidos e idênticos aos
+  valores documentados.
+- Regra de espaços em branco do CI sem ocorrências nos arquivos alterados.
+- `TODO.md` marca F5.A3 como concluída.
+- Dívidas legais registradas: divergência GPLv3/GPLv2+ na árvore e submódulo de
+  compatibilidade do Azahar.
+- Nenhum código funcional, texto legal ou arquivo vendorizado foi alterado.
+
+Próxima ação: F5.A4 — executar a validação final multiplataforma, após
+confirmação do desenvolvedor.
 
 ## Problemas conhecidos
 
