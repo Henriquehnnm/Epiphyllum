@@ -53,9 +53,9 @@ from the same source tree.
 | Android | arm64-v8a, x86-64 | Vanilla and Google Play build variants |
 | libretro | x86-64, ARM64 | Built on demand with `-DENABLE_LIBRETRO=ON` |
 
-There are no official release builds yet. The project is in Beta, and the
-[pull request](#contributing) and workflow runs produce artifacts that can be
-used for testing.
+There are no official release builds yet: the project is in Beta. Continuous
+integration builds every branch and pull request, and the artifacts of those
+workflow runs can be used for testing.
 
 ## Requirements
 
@@ -73,7 +73,7 @@ Memory:            2 GB minimum, 4 GB recommended
 
 ```
 Operating system: Android 10.0+ (64-bit)
-CPU:               arm64, Snapdragon 835-class single-core performance
+CPU:               arm64 or x86-64, Snapdragon 835-class single-core performance
 GPU:               OpenGL ES 3.2 or Vulkan 1.1
 Memory:            2 GB minimum, 4 GB recommended
 ```
