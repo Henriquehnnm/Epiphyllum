@@ -7,24 +7,20 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F5 — Documentação, estabilização e fechamento do Beta 1
-- Ação: F5.A8 — Corrigir a interposição do LibreSSL no seletor de arquivos
-- Microação: F5.A8.M2 — Revalidar o file picker e a suíte de testes (em
-  andamento)
+- Ação: nenhuma ativa; F5.A8 concluída
+- Microação: F5.A8.M3 — Encerrar a ação e atualizar o roadmap (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: F5.A0 concluída; F5.A8 autorizada pelo desenvolvedor para
-  corrigir o crash do seletor de arquivos. F5.A1 e as demais ações da F5
-  seguem pendentes.
+- Situação: F5.A0 e F5.A8 concluídas. F5.A1 e as demais ações da F5 seguem
+  pendentes; aguardando confirmação do desenvolvedor para iniciar F5.A1.
 
 ## Progresso
 
-- Última microação concluída: F5.A8.M1 — Adicionar o helper de linker e
-  aplicá-lo aos alvos Linux
-- Última ação concluída: F5.A0 — Renomeação completa da identidade para
-  Epiphyllum
+- Última microação concluída: F5.A8.M3 — Encerrar a ação e atualizar o roadmap
+- Última ação concluída: F5.A8 — Corrigir a interposição do LibreSSL no
+  seletor de arquivos
 - Última fase concluída e enviada: F4 — Apresentação, captura e dumping
-- Ação ativa: F5.A8 — Corrigir a interposição do LibreSSL no seletor de
-  arquivos
+- Ação ativa: nenhuma
 
 ## Estado técnico
 
@@ -1941,7 +1937,17 @@ Concluída.
 - Binário reportou `Epiphyllum 0d24f26` (hash do HEAD no configure anterior ao
   commit desta microação).
 
-Próxima microação: F5.A8.M3 — encerrar a ação e atualizar o roadmap.
+### F5.A8.M3 — Encerrar a ação e atualizar o roadmap
+
+Concluída. A ação F5.A8 foi encerrada.
+
+- `TODO.md` marca F5.A8 como concluída e mantém F5.A7 e as demais ações da F5
+  pendentes.
+- `.local_todo.md` registra o resultado da ação.
+- Worktree limpo; nenhum push foi feito (o fechamento da fase F5 permanece
+  pendente).
+- Próxima ação: F5.A1 — atualizar a documentação de usuário, após confirmação
+  do desenvolvedor.
 
 ## Problemas conhecidos
 
