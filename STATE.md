@@ -8,7 +8,7 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 - Fase: F5 — Documentação, estabilização e fechamento do Beta 1
 - Ação: F5.A2 — Atualizar a documentação de desenvolvimento
-- Microação: F5.A2.M1 — Mapear arquitetura, build e contratos (concluída)
+- Microação: F5.A2.M2 — Escrever `docs/development.md` (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
 - Situação: F5.A0, F5.A1, F5.A8, F5.A9, F5.A10, F5.A11, F5.A13, F5.A14,
@@ -18,7 +18,7 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Progresso
 
 - Última microação concluída: F5.A16.M1 — Ajustar `AGENTS.md` e `TODO.md`
-- Última microação concluída: F5.A2.M1 — Mapear arquitetura, build e contratos
+- Última microação concluída: F5.A2.M2 — Escrever `docs/development.md`
 - Última ação concluída: F5.A16 — Realinhar governança ao escopo atual
 - Última fase concluída e enviada: F4 — Apresentação, captura e dumping
 - Ação ativa: F5.A2 — Atualizar a documentação de desenvolvimento
@@ -2486,6 +2486,22 @@ Concluída.
 - Nenhum código foi alterado nesta microação.
 
 Próxima microação: F5.A2.M2 — escrever `docs/development.md`.
+
+### F5.A2.M2 — Escrever `docs/development.md`
+
+Concluída.
+
+- Criado `docs/development.md` em português, com arquitetura, build, opções de
+  CMake, estrutura de `src/`, contrato de renderer, pipeline canônico, contratos
+  e fallbacks de backends, migração de configuração, pontos de extensão,
+  validação/CI, proveniência e dívidas conhecidas.
+- O documento registra o estado real do projeto: OpenGL prioritário, Vulkan
+  experimental, software como referência.
+- A divergência da direção do `fsr_sharpness` ficou registrada como dívida
+  conhecida, sem alterar código.
+- Nenhum código funcional foi alterado.
+
+Próxima microação: F5.A2.M3 — linkar, validar e encerrar a ação.
 
 ## Problemas conhecidos
 
