@@ -1986,7 +1986,31 @@ Concluída.
 - Build de `citra_meta` concluído e captura da janela de configurações
   confirmou os ícones `dialog-ok`/`dialog-cancel` do tema do sistema.
 
-Próxima microação: F5.A9.M2 — validar claro/escuro, file picker e suíte.
+### F5.A9.M2 — Validar claro/escuro, file picker e suíte
+
+Concluída.
+
+- Captura da janela de configurações (`QWidget::grab()`), sessão KDE Dark com o
+  tema "System": `dialog-ok` e `dialog-cancel` passaram a ser os ícones claros
+  do Breeze Dark. Antes da correção eles eram resolvidos no tema claro e
+  ficavam escuros/invisíveis sobre o fundo escuro.
+- Sonda Qt isolada, com a mesma lógica de caminhos e fallback, nos temas
+  `default` (claro) e `default_with_light_icons` (escuro):
+  - ícones próprios (`folder`, `cartridge`, `checked`) resolvidos do recurso
+    `:/icons`;
+  - ícones padrão (`document-open`, `dialog-ok`) resolvidos do tema do sistema.
+  - no modo claro, `cartridge` e `checked` antes retornavam nulo porque
+    `/usr/share/icons/default` (Fedora) sombreava o tema empacotado; passaram a
+    resolver após a precedência de `:/icons`.
+- File picker: repro com `LD_PRELOAD` + `gdb` encerrou com código 0, sem
+  `SIGSEGV`.
+- Suíte: `ctest --output-on-failure` passou 97/97 entradas, com as mesmas 5
+  puladas por DSP/áudio e 0 falhas.
+- Limitação: a validação visual direta foi feita na sessão escura do
+  desenvolvedor; o modo claro foi validado pela sonda de resolução de tema, não
+  por captura de uma sessão clara completa.
+
+Próxima microação: F5.A9.M3 — encerrar a ação e atualizar o roadmap.
 
 ## Problemas conhecidos
 
