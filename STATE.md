@@ -1899,20 +1899,23 @@ Concluída. A ação F5.A0 foi encerrada no escopo aprovado.
 
 ## Problemas conhecidos
 
-### 2026-12-11 — Crash ao abrir o seletor de arquivos (portal)
+### 2026-12-11 — Crash ao abrir o seletor de arquivos (interposição do LibreSSL)
 
-**Status:** aberto; investigação adiada para domingo por decisão do
-desenvolvedor. Nenhuma correção aplicada.
+**Status:** causa confirmada em 2026-12-13. A correção foi validada no build
+local, mas a alteração correspondente no CMake ainda não foi aplicada nem
+commitada; depende de autorização do desenvolvedor.
 
 **Ambiente:**
-- Fedora, sessão desktop com `xdg-desktop-portal`.
+- Fedora 45, sessão KDE Wayland com `xdg-desktop-portal`.
+- Qt 6.11.2, KF6 KIO 6.32.0, `plasma-integration` 6.8.4, OpenSSL 4.0.3.
 - Binário local `/home/henrique/Projetos/build/epiphyllum/bin/Release/epiphyllum`
-  (`Epiphyllum cce450c`).
+  (`Epiphyllum cce450c` na observação original; relinkado para `f16d3e4`
+  durante a investigação).
 - Atalho local `~/.local/share/applications/epiphyllum.desktop`, com
   `Icon=/home/henrique/.icons/epiphyllum.png`. O atalho foi criado depois:
   o crash já ocorria antes dele.
 - Execução observada: `./epiphyllum --verbose`.
-- Fluxo mais provável: `GMainWindow::OnMenuLoadFile` em
+- Fluxo confirmado: `GMainWindow::OnMenuLoadFile` em
   `src/citra_qt/citra_qt.cpp`, que chama `QFileDialog::getOpenFileName`.
 
 **Passos para reproduzir:**
@@ -1930,26 +1933,63 @@ qt.qpa.services: Failed to register with host portal QDBusError("org.freedesktop
 Falha de segmentação (imagem do núcleo gravada)
 ```
 
+O aviso do portal é emitido na inicialização do processo; ele também ocorre
+em um teste com PySide6 sem crash e não é o gatilho da falha.
+
 **Workaround:** arrastar e soltar o arquivo na janela do emulador funciona
 normalmente; o problema é específico do caminho do file picker.
 
-**Causa provável (corrigida):** o desenvolvedor confirmou que o crash já
-acontecia **antes** da criação do atalho local. Portanto, o nome
-`epiphyllum.desktop` não é a causa e o erro do portal não deve ser tratado
-como gatilho do segfault. A falha do portal indica apenas que o app ID
-`org.epiphyllum.Epiphyllum` não tem metadados instalados no ambiente; ela pode
-ocorrer em paralelo, mas não explica sozinha o encerramento anormal. A causa
-permanece desconhecida até a captura de backtrace.
+**Causa raiz confirmada:** o executável do Epiphyllum linka o LibreSSL
+estático (`externals/libressl/crypto/libcrypto.a` e
+`externals/libressl/ssl/libssl.a`) e exporta seus símbolos no `.dynsym`: são
+597 símbolos `EVP_*`, `SSL_*`, `CRYPTO_*` e `OPENSSL_*`, incluindo
+`EVP_MD_CTX_new`, `EVP_DigestInit_ex`, `EVP_sha1` e `EVP_sha256`. O Qt/KIO do
+sistema usa a OpenSSL 4 dinâmica (`libcrypto.so.4`) e, via
+`QCryptographicHashPrivate::EVP`, chama a API EVP moderna. Como os símbolos do
+executável têm precedência na resolução global, parte das chamadas do Qt cai
+no LibreSSL estático, cuja API/ABI é incompatível com a OpenSSL 4. O diálogo
+nativo do KDE usa KIO (`FilePreviewJob`), que cria `QCryptographicHash`; esse
+é o primeiro ponto do processo que exercita a OpenSSL do Qt e, por isso, o
+crash aparece somente ao abrir o file picker.
 
-**Próximos passos sugeridos:**
-- Reproduzir sob `gdb --args ./epiphyllum --verbose`, abrir o seletor e
-  capturar `bt full`; alternativa: `coredumpctl list` e `coredumpctl info`.
-- Confirmar qual chamada de `QFileDialog` dispara o crash
-  (`OnMenuLoadFile` é a principal candidata) e testar o diálogo não nativo do
-  Qt para separar o portal do código do emulador.
-- Testar em X11 e Wayland (`QT_QPA_PLATFORM=xcb` / `wayland`) e verificar se
-  outros apps Qt conseguem abrir o file picker no mesmo ambiente.
-- Se o problema estiver no portal/Qt, registrar a combinação de versões e
-  considerar um fallback de diálogo não nativo.
-- Manter o drag-and-drop como workaround e registrar a correção definitiva em
-  microação própria, com teste de regressão quando possível.
+O desenvolvedor já havia confirmado que o crash acontecia **antes** da criação
+do atalho local. O nome `epiphyllum.desktop` não é a causa e o aviso do portal
+não é o gatilho do segfault: ele indica apenas que o app ID
+`org.epiphyllum.Epiphyllum` não tem metadados instalados no ambiente.
+
+**Evidência (backtrace):**
+
+```text
+#0  0x0000004000000000 in ??? ()
+#1  QCryptographicHashPrivate::EVP::EVP(QCryptographicHash::Algorithm)
+#2  QCryptographicHash::QCryptographicHash(QCryptographicHash::Algorithm)
+#3  KIO::FilePreviewJob::slotStatFile(KJob*)
+...
+#24 QFileDialog::getOpenFileUrl(...)
+#25 QFileDialog::getOpenFileName(...)
+#26 GMainWindow::OnMenuLoadFile()
+```
+
+Reprodução usada na investigação: um `LD_PRELOAD` de diagnóstico intercepta
+`QCoreApplication::exec()`, agenda `action_Load_File->trigger()` e roda sob
+`gdb`; assim o diálogo é aberto sem depender de foco ou injeção de teclado.
+O erro do portal ocorre na inicialização e também aparece no PySide6 sem
+crash; ele não é a causa.
+
+**Correção validada:** configurar o build existente com
+`-DCMAKE_EXE_LINKER_FLAGS_RELEASE="-Wl,--exclude-libs,libcrypto.a:libssl.a"`
+e relinkar o alvo `citra_meta`. O linker deixa de exportar os 597 símbolos
+(`nm -D` passa a mostrar zero `EVP_*`/`SSL_*`/`CRYPTO_*`/`OPENSSL_*`) e o
+mesmo repro abre e fecha o diálogo, encerrando normalmente. O build local
+ficou configurado com essa flag e foi relinkado; um build limpo só terá a
+correção depois de aplicá-la no CMake.
+
+**Correção recomendada no CMake (pendente de autorização):**
+- Aplicar `LINKER:--exclude-libs,libcrypto.a:libssl.a` ao alvo `citra_meta`
+  (e avaliar `citra_room_standalone` e o core libretro).
+- Alternativa mais ampla: `--exclude-libs,ALL`, se não houver dependência de
+  símbolos de bibliotecas estáticas fora do executável.
+- Revalidar o file picker e o build limpo depois da alteração.
+- Até a correção, o drag-and-drop continua como workaround; um fallback
+  pontual seria abrir o `QFileDialog` com `DontUseNativeDialog`, mas isso
+  esconde o sintoma e não corrige a interposição para o restante do Qt.
