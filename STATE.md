@@ -7,22 +7,22 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F5 — Documentação, estabilização e fechamento do Beta 1
-- Ação: nenhuma ativa; F5.A14 concluída
-- Microação: F5.A14.M3 — Validar build, assets e documentação (concluída)
+- Ação: F5.A15 — Corrigir links externos hardcoded em produto e recursos
+- Microação: F5.A15.M1 — Inventariar links hardcoded herdados (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
 - Situação: F5.A0, F5.A1, F5.A8, F5.A9, F5.A10, F5.A11 e F5.A13 concluídas.
   F5.A12 foi cancelada antes do build `.3dsx` e a demo original foi removida.
-  F5.A14 foi autorizada para criar a landing page e foi concluída. F5.A15 continua
-  na fila por decisão do desenvolvedor para corrigir links externos hardcoded.
-  F5.A2 e as demais ações da F5 seguem pendentes.
+  F5.A14 foi autorizada para criar a landing page e foi concluída. F5.A15 foi
+  autorizada pelo desenvolvedor para corrigir links externos hardcoded. F5.A2 e
+  as demais ações da F5 seguem pendentes.
 
 ## Progresso
 
-- Última microação concluída: F5.A14.M3 — Validar build, assets e documentação
+- Última microação concluída: F5.A15.M1 — Inventariar links hardcoded herdados
 - Última ação concluída: F5.A13 — Publicar capturas de demonstração no README
 - Última fase concluída e enviada: F4 — Apresentação, captura e dumping
-- Ação ativa: nenhuma
+- Ação ativa: F5.A15 — Corrigir links externos hardcoded em produto e recursos
 
 ## Estado técnico
 
@@ -2363,6 +2363,36 @@ Concluída. A ação F5.A14 foi encerrada.
 
 Próxima ação: F5.A15 — corrigir links externos hardcoded, quando o desenvolvedor
 autorizar.
+
+## Histórico da ação F5.A15
+
+Ação autorizada pelo desenvolvedor em 2026-12-13.
+
+### F5.A15.M1 — Inventariar links hardcoded herdados
+
+Concluída.
+
+- Inventário consolidado por domínio em `src`, `dist` e `.ci`:
+  - `azahar-emu.org`: 42 arquivos, 187 ocorrências;
+  - `github.com/azahar-emu/azahar`: 40 arquivos, 119 ocorrências;
+  - `github.com/azahar-emu/ArticSetupTool`: 41 arquivos, 53 ocorrências;
+  - discórdia do projeto herdado: 1 arquivo, 1 ocorrência;
+  - `api.github.com` com caminho herdado: 2 arquivos, 2 ocorrências;
+  - `lime3ds`: 20 arquivos, 26 ocorrências.
+- Arquivos com links de produto fora de traduções identificados:
+  - `src/citra_qt/aboutdialog.ui` (Website, Source Code, Contributors, License);
+  - `src/citra_qt/citra_qt.cpp` (FAQ, blog, wiki, releases, download, system
+    files, dumping);
+  - `src/installer/citra.nsi` (página do produto);
+  - `src/android/app/src/main/res/values/strings.xml` (About, setup, update
+    checker e ajuda);
+  - `src/android/app/src/main/java/org/citra/citra_emu/features/updatechecker/UpdateChecker.kt` (caminho da API do GitHub);
+  - `dist/compatibility_list/*` e traduções em `dist/languages/*.ts`.
+- Itens fora de escopo desta ação por decisão explícita:
+  - `LEGACY_LIME3DS_DATA_DIR`, identificadores de dado e `applicationId`
+    Android/iOS, que pertencem à F5.A7;
+  - atribuições, avisos legais, proveniência e URLs exigidas por licença.
+- Próxima microação: F5.A15.M2 — corrigir os links do Qt e do Android.
 
 ## Problemas conhecidos
 

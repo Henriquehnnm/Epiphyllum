@@ -329,7 +329,7 @@ proveniência, executar a validação final e preparar o fechamento da fase.
     de direito autoral clara.
   - Validar build estático e links do site; registrar em `STATE.md`.
 
-- [ ] **F5.A15 — Corrigir links externos hardcoded**
+- [ ] **F5.A15 — Corrigir links externos hardcoded em produto e recursos**
   - Substituir links herdados do Azahar, Citra ou Lime3DS em interfaces e
     recursos do produto, como os links de *Website*, *Source Code*,
     *Contributors* e *License* da janela Sobre.
