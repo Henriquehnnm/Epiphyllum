@@ -2280,8 +2280,8 @@ Concluída.
 
 - Criadas três imagens em `docs/screenshots/` a partir das capturas fornecidas
   pelo desenvolvedor, reduzidas para 1400 px de largura e exportadas em JPEG
-  quality 88: `sonic-generations-forest.jpg`, `sonic-generations-city.jpg` e
-  `sonic-lost-world-hills.jpg`.
+  quality 88: `sonic-generations-mushroom-hill.jpg`,
+  `sonic-generations-casino-night.jpg` e `sonic-lost-world-windy-hill.jpg`.
 - O `README.md` ganhou a seção **Screenshots**, com as três imagens e uma nota
   explícita em inglês:
   - as capturas são material de demonstração;

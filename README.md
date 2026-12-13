@@ -47,9 +47,9 @@ from the same source tree.
 
 <div align="center">
 
-<img src="docs/screenshots/sonic-generations-forest.jpg" width="32%" alt="Epiphyllum running Sonic Generations" />
-<img src="docs/screenshots/sonic-generations-city.jpg" width="32%" alt="Epiphyllum running Sonic Generations in a city stage" />
-<img src="docs/screenshots/sonic-lost-world-hills.jpg" width="32%" alt="Epiphyllum running Sonic Lost World" />
+<img src="docs/screenshots/sonic-generations-mushroom-hill.jpg" width="32%" alt="Epiphyllum running Sonic Generations in Mushroom Hill" />
+<img src="docs/screenshots/sonic-generations-casino-night.jpg" width="32%" alt="Epiphyllum running Sonic Generations in Casino Night" />
+<img src="docs/screenshots/sonic-lost-world-windy-hill.jpg" width="32%" alt="Epiphyllum running Sonic Lost World in Windy Hill" />
 
 </div>
 
