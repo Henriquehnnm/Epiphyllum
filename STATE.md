@@ -8,7 +8,7 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 - Fase: F5 — Documentação, estabilização e fechamento do Beta 1
 - Ação: F5.A4 — Executar a validação final multiplataforma
-- Microação: F5.A4.M1 — Levantar build configurado, alvos e toolchains (concluída)
+- Microação: F5.A4.M2 — Compilar alvos aplicáveis e executar a suíte (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
 - Situação: F5.A0, F5.A1, F5.A8, F5.A9, F5.A10, F5.A11, F5.A13, F5.A14,
@@ -20,8 +20,8 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 - Última microação concluída: F5.A16.M1 — Ajustar `AGENTS.md` e `TODO.md`
 - Última microação concluída: F5.A2.M3 — Linkar, validar e encerrar a ação
 - Última microação concluída: F5.A3.M3 — Validar, registrar e encerrar a ação
-- Última microação concluída: F5.A4.M1 — Levantar build configurado, alvos e
-  toolchains
+- Última microação concluída: F5.A4.M2 — Compilar alvos aplicáveis e executar a
+  suíte
 - Última ação concluída: F5.A3 — Revisar licenças e proveniência
 - Última fase concluída e enviada: F4 — Apresentação, captura e dumping
 - Ação ativa: F5.A4 — Executar a validação final multiplataforma
@@ -2604,6 +2604,22 @@ Concluída.
   toolchain macOS.
 
 Próxima microação: F5.A4.M2 — compilar alvos aplicáveis e executar a suíte.
+
+### F5.A4.M2 — Compilar alvos aplicáveis e executar a suíte
+
+Concluída.
+
+- Comando executado:
+  `ninja bin/Release/epiphyllum bin/Release/epiphyllum-room tests`.
+- Resultado: build concluído sem erros, com regeneração dos headers dos
+  shaders de FSR 1 e link dos três alvos principais.
+- Suíte executada:
+  `ctest --output-on-failure -j$(nproc)`.
+- Resultado: **97/97 testes aprovados**, 0 falhas, com 5 puladas de
+  DSP/áudio.
+
+Próxima microação: F5.A4.M3 — validar backends/fallbacks disponíveis e
+documentar.
 
 ## Problemas conhecidos
 
