@@ -139,6 +139,8 @@ versions that the continuous integration uses.
   post-processing, internal resolution and scaling.
 - [Presentation pipeline](docs/presentation_pipeline.md) — the canonical order
   of the graphics stages, the backends and their integration points.
+- [Development guide](docs/development.md) — architecture, renderer contracts,
+  filtering fallbacks, build options, extension points and known limitations.
 
 ## Repository layout
 

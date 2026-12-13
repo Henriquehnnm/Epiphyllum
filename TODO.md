@@ -261,7 +261,7 @@ proveniência, executar a validação final e preparar o fechamento da fase.
     pós-processamento.
   - Preservar links, atribuições e identidade Epiphyllum.
 
-- [ ] **F5.A2 — Atualizar a documentação de desenvolvimento**
+- [x] **F5.A2 — Atualizar a documentação de desenvolvimento**
   - Registrar arquitetura, ordem das etapas e pontos de extensão.
   - Documentar contratos dos backends e critérios de fallback.
   - Atualizar `STATE.md` com decisões e dívidas remanescentes.
