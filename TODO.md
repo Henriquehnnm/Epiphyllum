@@ -241,7 +241,7 @@ proveniência, executar a validação final e preparar o fechamento da fase.
     com fallback determinístico para o caminho legado.
   - Registrar em `STATE.md` o que foi renomeado, o que permaneceu e o motivo.
 
-- [ ] **F5.A1 — Atualizar a documentação de usuário**
+- [x] **F5.A1 — Atualizar a documentação de usuário**
   - Documentar filtros, FSR, nitidez, defaults e fallbacks.
   - Explicar a diferença entre filtro de textura, adaptação de janela e
     pós-processamento.

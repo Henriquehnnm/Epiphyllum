@@ -7,21 +7,20 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F5 — Documentação, estabilização e fechamento do Beta 1
-- Ação: F5.A1 — Atualizar a documentação de usuário
-- Microação: F5.A1.M2 — Linkar o guia no README (concluída)
+- Ação: nenhuma ativa; F5.A1 concluída
+- Microação: F5.A1.M3 — Validar, documentar e encerrar a ação (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: F5.A0, F5.A8, F5.A9 e F5.A10 concluídas. F5.A1 em execução: o guia
-  de usuário de gráficos foi criado e linkado no README. F5.A2 e as demais
-  ações da F5 seguem pendentes.
+- Situação: F5.A0, F5.A1, F5.A8, F5.A9 e F5.A10 concluídas. F5.A2 e as demais
+  ações da F5 seguem pendentes; aguardando confirmação do desenvolvedor para
+  iniciar F5.A2.
 
 ## Progresso
 
-- Última microação concluída: F5.A1.M2 — Linkar o guia no README
-- Última ação concluída: F5.A10 — Substituir os logos do projeto pela arte
-  definitiva
+- Última microação concluída: F5.A1.M3 — Validar, documentar e encerrar a ação
+- Última ação concluída: F5.A1 — Atualizar a documentação de usuário
 - Última fase concluída e enviada: F4 — Apresentação, captura e dumping
-- Ação ativa: F5.A1 — Atualizar a documentação de usuário
+- Ação ativa: nenhuma
 
 ## Estado técnico
 
@@ -2153,7 +2152,39 @@ Concluída.
 
 Próxima microação: F5.A1.M3 — validar, documentar e encerrar a ação.
 
+### F5.A1.M3 — Validar, documentar e encerrar a ação
+
+Concluída. A ação F5.A1 foi encerrada.
+
+- `docs/user_guide.md` foi criado em inglês e linkado no `README.md`.
+- `TODO.md` marca F5.A1 como concluída; F5.A2 e as demais ações da F5 seguem
+  pendentes.
+- Validação: checagem de links relativos confirmou `README.md →
+  docs/user_guide.md` e `docs/user_guide.md → ../README.md`; a regra de
+  espaços em branco final de linha do CI passou em `README.md`,
+  `docs/user_guide.md`, `STATE.md`, `.local_todo.md` e `TODO.md`; `ctest
+  --output-on-failure -j$(nproc)` passou 97/97 entradas, com as mesmas 5
+  puladas de DSP/áudio e 0 falhas.
+- Nenhum código, chave de configuração ou asset foi alterado nesta ação.
+- Nenhum push foi feito; o fechamento da fase F5 permanece pendente.
+
+Próxima ação: F5.A2 — atualizar a documentação de desenvolvimento, após
+confirmação do desenvolvedor.
+
 ## Problemas conhecidos
+
+### 2026-12-13 — Direção do FSR Sharpness divergente entre comentário e shader
+
+**Status:** aberto (documentação). O `fsr_sharpness` é passado como
+`fsr_sharpness / 100.0` para `FsrRcasCon`, onde o valor representa paradas de
+*redução* de nitidez: `0%` mantém a nitidez máxima do RCAS e `200%` suaviza.
+O comentário de `src/android/app/src/main/jni/default_ini.h` e a tabela do item
+4 de `docs/presentation_pipeline.md` dizem o oposto ("0 desliga o sharpening,
+200 é o máximo"); o item 3.2.2 do mesmo documento já está correto.
+
+**Ação futura:** alinhar o comentário e a tabela à semântica do shader, ou
+inverter a UI/mapping se a intenção for que valores maiores sharpenem mais.
+Registrado durante a F5.A1; nenhum código foi alterado.
 
 ### 2026-12-11 — Crash ao abrir o seletor de arquivos (interposição do LibreSSL)
 
