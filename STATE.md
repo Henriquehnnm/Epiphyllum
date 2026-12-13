@@ -7,21 +7,19 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F5 — Documentação, estabilização e fechamento do Beta 1
-- Ação: F5.A9 — Corrigir o tema de ícones da interface
-- Microação: F5.A9.M1 — Corrigir a seleção dos temas de ícones (em andamento)
+- Ação: nenhuma ativa; F5.A9 concluída
+- Microação: F5.A9.M3 — Encerrar a ação e atualizar o roadmap (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: F5.A0 e F5.A8 concluídas; F5.A9 autorizada pelo desenvolvedor para
-  corrigir o tema de ícones da interface. F5.A1 e as demais ações da F5 seguem
-  pendentes.
+- Situação: F5.A0, F5.A8 e F5.A9 concluídas. F5.A1 e as demais ações da F5
+  seguem pendentes; aguardando confirmação do desenvolvedor para iniciar F5.A1.
 
 ## Progresso
 
-- Última microação concluída: F5.A8.M3 — Encerrar a ação e atualizar o roadmap
-- Última ação concluída: F5.A8 — Corrigir a interposição do LibreSSL no
-  seletor de arquivos
+- Última microação concluída: F5.A9.M3 — Encerrar a ação e atualizar o roadmap
+- Última ação concluída: F5.A9 — Corrigir o tema de ícones da interface
 - Última fase concluída e enviada: F4 — Apresentação, captura e dumping
-- Ação ativa: F5.A9 — Corrigir o tema de ícones da interface
+- Ação ativa: nenhuma
 
 ## Estado técnico
 
@@ -2010,7 +2008,16 @@ Concluída.
   desenvolvedor; o modo claro foi validado pela sonda de resolução de tema, não
   por captura de uma sessão clara completa.
 
-Próxima microação: F5.A9.M3 — encerrar a ação e atualizar o roadmap.
+### F5.A9.M3 — Encerrar a ação e atualizar o roadmap
+
+Concluída. A ação F5.A9 foi encerrada.
+
+- `TODO.md` marca F5.A9 como concluída; F5.A1 e F5.A7 seguem pendentes.
+- `.local_todo.md` registra o resultado da ação.
+- Worktree limpo; nenhum push foi feito (o fechamento da fase F5 permanece
+  pendente).
+- Próxima ação: F5.A1 — atualizar a documentação de usuário, após confirmação
+  do desenvolvedor.
 
 ## Problemas conhecidos
 
