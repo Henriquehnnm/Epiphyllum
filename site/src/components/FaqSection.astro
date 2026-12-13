@@ -1,0 +1,56 @@
+---
+import SectionHead from "./SectionHead.astro";
+
+const questions = [
+  {
+    question: "O que é o Epiphyllum Emulator?",
+    answer:
+      "É um emulador de alto nível de Nintendo 3DS, gratuito e de código aberto, em desenvolvimento para desktop e Android. Também há suporte opcional a libretro.",
+  },
+  {
+    question: "O Beta 1 já pode ser baixado?",
+    answer:
+      "Não há uma versão oficial publicada. O projeto está em desenvolvimento e a documentação e validação final ainda estão em andamento.",
+  },
+  {
+    question: "Quais plataformas são previstas?",
+    answer:
+      "Windows, macOS, Linux e Android são os alvos atuais. O adaptador libretro é uma build opcional para frontends compatíveis.",
+  },
+  {
+    question: "Todos os jogos vão funcionar?",
+    answer:
+      "Não há garantia de compatibilidade universal. O resultado varia conforme o título, a plataforma, o hardware, o driver e o estágio do desenvolvimento.",
+  },
+  {
+    question: "Posso usar minhas configurações antigas?",
+    answer:
+      "O projeto trabalha com configurações persistentes e comportamento por jogo. Valores ausentes ou inválidos caem em um fallback determinístico.",
+  },
+  {
+    question: "Onde consigo jogos, BIOS ou arquivos de sistema?",
+    answer:
+      "O projeto não distribui jogos, ROMs, BIOS ou arquivos de sistema. Use apenas seus próprios arquivos obtidos legalmente.",
+  },
+];
+---
+
+<section id="faq" class="border-b border-line">
+  <SectionHead
+    kicker="[ Perguntas frequentes ]"
+    title="Antes de começar."
+    description="Respostas diretas sobre o projeto, seu estágio atual e o que esperar dele."
+  />
+
+  <div class="grid lg:grid-cols-2">
+    {questions.map((item) => (
+      <details class="border-b border-softline px-5 py-0 lg:border-r lg:px-9">
+        <summary class="flex min-h-[80px] cursor-pointer items-center justify-between gap-5 text-sm font-medium text-text marker:content-none">
+          {item.question}
+          <span class="text-2xl leading-none text-aqua" aria-hidden="true">+</span>
+        </summary>
+        <p class="pb-6 text-sm text-muted">{item.answer}</p>
+      </details>
+    ))}
+  </div>
+</section>

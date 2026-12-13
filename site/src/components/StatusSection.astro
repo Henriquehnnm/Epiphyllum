@@ -1,0 +1,46 @@
+---
+import SectionHead from "./SectionHead.astro";
+
+const milestones = [
+  {
+    state: "Agora",
+    title: "Documentação e estabilização do Beta 1",
+    description:
+      "O trabalho atual está na documentação real do projeto, na validação da identidade, do tema de ícones e do tema da interface.",
+  },
+  {
+    state: "Em evolução",
+    title: "Backends e refinamento gráfico",
+    description:
+      "OpenGL é o caminho prioritário. Vulkan continua em amadurecimento, com barreiras, caches e limites explícitos.",
+  },
+  {
+    state: "A definir",
+    title: "Validação final e lançamento",
+    description:
+      "A validação multiplataforma, a revisão de licenças e a preparação do push de fechamento da fase ainda estão pendentes.",
+  },
+];
+---
+
+<section id="status" class="border-b border-line">
+  <SectionHead
+    kicker="[ Status do projeto ]"
+    title="Construindo com clareza."
+    description="O Epiphyllum está em desenvolvimento ativo. Não há data de lançamento anunciada para o Beta 1."
+  />
+
+  <div class="grid lg:grid-cols-3">
+    {milestones.map((milestone) => (
+      <div class="min-h-0 border-b border-softline px-5 py-7 lg:min-h-[170px] lg:border-r lg:border-b-0 lg:last:border-r-0">
+        <span class="text-[11px] font-medium uppercase tracking-[0.09em] text-aqua">
+          {milestone.state}
+        </span>
+        <strong class="mt-3 mb-2 block text-sm font-semibold text-text">
+          {milestone.title}
+        </strong>
+        <p class="text-sm text-muted">{milestone.description}</p>
+      </div>
+    ))}
+  </div>
+</section>

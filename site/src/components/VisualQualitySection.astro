@@ -1,0 +1,55 @@
+---
+import SectionHead from "./SectionHead.astro";
+import FeatureCard from "./FeatureCard.astro";
+
+const cards = [
+  {
+    mark: "▧",
+    title: "Filtros de textura",
+    description:
+      "Opções como None, Anime4K, Bicubic, ScaleForce, xBRZ e MMPX controlam como as texturas do jogo são tratadas antes de serem amostradas.",
+  },
+  {
+    mark: "▣",
+    title: "Adaptação de janela",
+    description:
+      "Nearest, Bilinear, Bicubic, Lanczos e FSR 1 definem como cada tela do 3DS é amostrada ao ocupar o espaço da janela, sem tocar nas texturas do jogo.",
+  },
+  {
+    mark: "◈",
+    title: "Pós-processamento",
+    description:
+      "A imagem composta recebe uma etapa separada. O shader de pós-processamento é distinto do filtro de textura e da adaptação de janela.",
+  },
+  {
+    mark: "▦",
+    title: "Resolução interna",
+    description:
+      "De nativa até 18×, com opção de scaling inteiro. Você decide onde o trabalho gráfico é feito antes de a imagem chegar à janela.",
+  },
+  {
+    mark: "▤",
+    title: "Ambient Blur",
+    description:
+      "Um fundo desfocado gerado a partir da tela superior, com escurecimento e suavização temporal configuráveis, para reduzir áreas vazias.",
+  },
+  {
+    mark: "◊",
+    title: "Fidelidade na captura",
+    description:
+      "Screenshots e video dumping usam a mesma composição filtrada da apresentação. O filtro escolhido não é aplicado uma segunda vez.",
+  },
+];
+---
+
+<section id="qualidade" class="border-b border-line">
+  <SectionHead
+    kicker="[ Qualidade visual ]"
+    title="Qualidade visual em etapas separadas."
+    description="Da textura até a composição final, cada camada tem um papel diferente. Ajuste a apresentação para encontrar o equilíbrio certo para você."
+  />
+
+  <div class="grid lg:grid-cols-3">
+    {cards.map((card) => <FeatureCard {...card} />)}
+  </div>
+</section>

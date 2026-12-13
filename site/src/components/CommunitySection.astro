@@ -1,0 +1,51 @@
+---
+import { Image } from "astro:assets";
+import Mascote from "../assets/mascote.jpg";
+
+const repositoryUrl = "https://github.com/Henriquehnnm/Epiphyllum";
+---
+
+<section id="comunidade" class="border-b border-line">
+  <div class="grid items-end gap-8 px-5 py-14 lg:grid-cols-[1fr_auto] lg:px-10">
+    <div>
+      <span class="text-[11px] font-medium uppercase tracking-[0.09em] text-aqua">
+        [ Comunidade / Código aberto ]
+      </span>
+      <h2 class="mt-4 font-display text-[clamp(27px,3.1vw,44px)] font-semibold leading-tight tracking-tight">
+        Um projeto aberto, construído em público.
+      </h2>
+      <p class="mt-5 max-w-[680px] text-base text-muted">
+        O Epiphyllum é gratuito e distribuído sob a GNU GPL. O código, o roadmap e
+        a documentação estão no repositório público. Com reconhecimento aos
+        projetos Azahar e Citra e às comunidades que os construíram.
+      </p>
+    </div>
+
+    <div class="flex flex-col items-start gap-3 lg:items-end">
+      <a
+        href={repositoryUrl}
+        target="_blank"
+        rel="noreferrer"
+        class="inline-flex min-h-[48px] items-center bg-aqua px-5 text-[12px] font-semibold uppercase tracking-wider text-background transition hover:opacity-80"
+      >
+        Ver repositório ↗
+      </a>
+      <span class="max-w-[280px] text-[12px] text-muted">
+        O canal oficial da comunidade será informado quando estiver disponível.
+      </span>
+    </div>
+  </div>
+
+  <div class="flex items-center justify-center border-t border-line bg-panel px-5 py-10">
+    <Image
+      src={Mascote}
+      alt="Mascote do projeto"
+      width={1152}
+      height={864}
+      loading="lazy"
+      format="jpg"
+      quality={80}
+      class="w-full max-w-[320px] object-contain"
+    />
+  </div>
+</section>

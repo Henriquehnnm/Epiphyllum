@@ -1,0 +1,74 @@
+---
+import { Image } from "astro:assets";
+import ConsoleAqua from "../assets/console-aqua.jpg";
+---
+
+<section class="grid border-b border-line lg:grid-cols-2">
+  <div class="flex flex-col items-start px-5 py-12 lg:px-10">
+    <span class="text-[11px] font-medium uppercase tracking-[0.09em] text-aqua">
+      [ Desempenho ]
+    </span>
+    <h2 class="mt-4 font-display text-[clamp(27px,3.1vw,44px)] font-semibold leading-tight tracking-tight">
+      Desempenho sem atalhos.
+    </h2>
+    <p class="mt-5 max-w-[510px] text-base text-muted">
+      OpenGL é o backend prioritário. Vulkan está em evolução e seus resultados
+      dependem do dispositivo, do driver e da implementação do pipeline.
+    </p>
+    <p class="mt-4 max-w-[510px] text-base text-muted">
+      Quando um filtro não pode ser executado, o caminho é determinístico: o FSR
+      cai para bilinear fora da faixa suportada, e filtros que exigem passe de
+      shader também caem para bilinear quando o backend não suporta.
+    </p>
+  </div>
+
+  <div class="flex min-h-[330px] items-center justify-center border-t border-line bg-panel px-5 py-10 lg:border-l lg:border-t-0">
+    <Image
+      src={ConsoleAqua}
+      alt="Render translúcido de um console de duas telas"
+      width={1344}
+      height={756}
+      loading="lazy"
+      format="jpg"
+      quality={80}
+      class="w-full max-w-[520px] object-contain"
+    />
+  </div>
+
+  <div class="flex flex-col items-start border-t border-line px-5 py-12 lg:border-l lg:px-10">
+    <span class="text-[11px] font-medium uppercase tracking-[0.09em] text-aqua">
+      [ Seus dados ]
+    </span>
+    <h2 class="mt-4 font-display text-[clamp(27px,3.1vw,44px)] font-semibold leading-tight tracking-tight">
+      Seu progresso importa.
+    </h2>
+    <p class="mt-5 max-w-[510px] text-base text-muted">
+      O projeto trabalha com configurações persistentes, comportamento por jogo
+      e migração de dados para que uma instalação anterior não precise começar do
+      zero.
+    </p>
+    <p class="mt-4 max-w-[510px] text-base text-muted">
+      Quando um valor estiver ausente ou inválido, o emulador usa um fallback
+      determinístico em vez de adivinhar. Mantenha sempre uma cópia dos seus
+      dados originais.
+    </p>
+  </div>
+
+  <div class="flex flex-col items-start border-t border-line px-5 py-12 lg:border-t-0 lg:border-l lg:px-10">
+    <span class="text-[11px] font-medium uppercase tracking-[0.09em] text-aqua">
+      [ Transparência ]
+    </span>
+    <h2 class="mt-4 font-display text-[clamp(27px,3.1vw,44px)] font-semibold leading-tight tracking-tight">
+      Sem promessas vazias.
+    </h2>
+    <p class="mt-5 max-w-[510px] text-base text-muted">
+      O Epiphyllum está em desenvolvimento. Não há uma data de lançamento
+      anunciada e a compatibilidade varia conforme o título, a plataforma e o
+      hardware.
+    </p>
+    <p class="mt-4 max-w-[510px] text-base text-muted">
+      O objetivo é publicar requisitos, limitações e status reais à medida que as
+      fases de estabilização e validação forem concluídas.
+    </p>
+  </div>
+</section>

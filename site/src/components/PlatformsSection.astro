@@ -1,0 +1,79 @@
+---
+import SectionHead from "./SectionHead.astro";
+
+const platforms = [
+  {
+    name: "Windows",
+    backend: "OpenGL prioritário; Vulkan em amadurecimento",
+    detail: "Windows 10 64-bit",
+    gpu: "OpenGL 4.3 ou Vulkan 1.1",
+  },
+  {
+    name: "macOS",
+    backend: "OpenGL prioritário; Vulkan em amadurecimento",
+    detail: "macOS 13.4 Ventura ou mais recente",
+    gpu: "OpenGL 4.3 ou Vulkan 1.1",
+  },
+  {
+    name: "Linux",
+    backend: "OpenGL prioritário; Vulkan em amadurecimento",
+    detail: "Distribuição 64-bit moderna",
+    gpu: "OpenGL 4.3 ou Vulkan 1.1",
+  },
+  {
+    name: "Android",
+    backend: "OpenGL ES ou Vulkan, conforme o dispositivo",
+    detail: "Android 10.0+ 64-bit",
+    gpu: "OpenGL ES 3.2 ou Vulkan 1.1",
+  },
+  {
+    name: "libretro",
+    backend: "Adaptador opcional do core",
+    detail: "Montado sob demanda com ENABLE_LIBRETRO",
+    gpu: "Depende do frontend hospedeiro",
+  },
+];
+---
+
+<section id="plataformas" class="border-b border-line">
+  <SectionHead
+    kicker="[ Plataformas ]"
+    title="Em mais lugares, com transparência."
+    description="Os requisitos abaixo descrevem a base atual do projeto. A experiência final continua dependendo do dispositivo, do driver e do estágio de desenvolvimento."
+  />
+
+  <div class="overflow-x-auto">
+    <table class="w-full border-collapse text-left">
+      <thead>
+        <tr>
+          <th class="border-b border-line px-5 py-5 text-[11px] font-medium uppercase tracking-[0.09em] text-aqua">Plataforma</th>
+          <th class="border-b border-line px-5 py-5 text-[11px] font-medium uppercase tracking-[0.09em] text-aqua">Sistema</th>
+          <th class="border-b border-line px-5 py-5 text-[11px] font-medium uppercase tracking-[0.09em] text-aqua">Backend gráfico</th>
+          <th class="border-b border-line px-5 py-5 text-[11px] font-medium uppercase tracking-[0.09em] text-aqua">GPU</th>
+        </tr>
+      </thead>
+      <tbody>
+        {platforms.map((platform) => (
+          <tr>
+            <td class="border-b border-line px-5 py-5 align-top text-sm font-semibold text-text">
+              {platform.name}
+            </td>
+            <td class="border-b border-line px-5 py-5 align-top text-sm text-muted">
+              {platform.detail}
+            </td>
+            <td class="border-b border-line px-5 py-5 align-top text-sm text-muted">
+              {platform.backend}
+            </td>
+            <td class="border-b border-line px-5 py-5 align-top text-sm text-muted">
+              {platform.gpu}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <p class="border-t border-line px-5 py-5 text-[12px] text-muted lg:px-9">
+    Requisitos de memória: 2 GB no mínimo, 4 GB recomendados. Em x86-64, SSE 4.2 é necessário.
+  </p>
+</section>

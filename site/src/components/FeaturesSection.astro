@@ -1,0 +1,55 @@
+---
+import SectionHead from "./SectionHead.astro";
+import FeatureCard from "./FeatureCard.astro";
+
+const cards = [
+  {
+    mark: "▧",
+    title: "Três backends gráficos",
+    description:
+      "OpenGL é o backend prioritário, Vulkan está em amadurecimento e há um renderer de referência em CPU.",
+  },
+  {
+    mark: "⌗",
+    title: "Captura com intenção",
+    description:
+      "Screenshots e video dumping seguem a composição filtrada, mantendo a mesma escolha de layout, dimensões e filtros.",
+  },
+  {
+    mark: "▦",
+    title: "Escala e apresentação",
+    description:
+      "Resolução interna, scaling inteiro, adaptação de janela, FSR 1 com sharpness e Ambient Blur ficam sob seu controle.",
+  },
+  {
+    mark: "⌘",
+    title: "Configuração por jogo",
+    description:
+      "Muitas opções aceitam override por jogo, com fallback determinístico quando o valor está ausente ou inválido.",
+  },
+  {
+    mark: "▤",
+    title: "Save states e gravação",
+    description:
+      "O projeto inclui save states, gravação e reprodução de sessões, além das ferramentas de captura.",
+  },
+  {
+    mark: "◇",
+    title: "Desktop, Android e libretro",
+    description:
+      "Além do frontend Qt, há frontend Android, um adaptador libretro, um utilitário de linha de comando e o host de salas.",
+  },
+];
+---
+
+<section id="recursos" class="border-b border-line">
+  <SectionHead
+    kicker="[ Recursos ]"
+    title="Feito para olhar mais de perto."
+    description="Um projeto que cuida da experiência de quem joga e das ferramentas de quem cria, estuda ou preserva."
+  />
+
+  <div class="grid lg:grid-cols-3">
+    {cards.map((card) => <FeatureCard {...card} />)}
+  </div>
+</section>

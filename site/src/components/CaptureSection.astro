@@ -1,0 +1,40 @@
+---
+import { Image } from "astro:assets";
+import ConsoleModerno from "../assets/console-moderno.jpg";
+---
+
+<section class="grid border-b border-line lg:grid-cols-2">
+  <div class="flex flex-col items-start px-5 py-12 lg:px-10">
+    <span class="text-[11px] font-medium uppercase tracking-[0.09em] text-aqua">
+      [ Captura / Fidelidade ]
+    </span>
+    <h2 class="mt-4 font-display text-[clamp(27px,3.1vw,44px)] font-semibold leading-tight tracking-tight">
+      O que você vê é o que você captura.
+    </h2>
+    <p class="mt-5 max-w-[510px] text-base text-muted">
+      Uma imagem bem apresentada merece ser registrada com a mesma qualidade. A
+      captura do Epiphyllum busca reproduzir a composição que está na tela.
+    </p>
+    <p class="mt-4 max-w-[510px] text-base text-muted">
+      Screenshots e video dumping seguem o mesmo caminho da apresentação, sem
+      aplicar a adaptação de janela outra vez e sem divergir em layout,
+      dimensões ou shader.
+    </p>
+    <span class="mt-8 inline-block border border-line px-3 py-2 text-[11px] uppercase tracking-[0.09em] text-aqua">
+      Imagem na tela → captura
+    </span>
+  </div>
+
+  <div class="flex min-h-[330px] items-center justify-center border-t border-line bg-panel px-5 py-10 lg:border-l lg:border-t-0">
+    <Image
+      src={ConsoleModerno}
+      alt="Render de um console moderno de duas telas"
+      width={1152}
+      height={864}
+      loading="lazy"
+      format="jpg"
+      quality={80}
+      class="w-full max-w-[520px] rounded-none object-contain"
+    />
+  </div>
+</section>

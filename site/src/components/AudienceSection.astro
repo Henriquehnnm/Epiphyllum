@@ -1,0 +1,37 @@
+---
+import SectionHead from "./SectionHead.astro";
+import FeatureCard from "./FeatureCard.astro";
+
+const cards = [
+  {
+    mark: "▣",
+    title: "Para jogadores",
+    description:
+      "Use seus próprios jogos com opções de apresentação visual, captura e configuração por título.",
+  },
+  {
+    mark: "⌘",
+    title: "Para quem desenvolve",
+    description:
+      "Um projeto aberto para entusiastas de emulação e desenvolvedores de homebrew acompanharem e estudarem.",
+  },
+  {
+    mark: "◇",
+    title: "Para preservação",
+    description:
+      "Uma ferramenta em evolução para pesquisadores e preservacionistas da plataforma Nintendo 3DS.",
+  },
+];
+---
+
+<section class="border-b border-line">
+  <SectionHead
+    kicker="[ Para quem é ]"
+    title="Para jogar, criar e preservar."
+    description="Uma comunidade com interesses diferentes e algo em comum: entender e manter viva uma plataforma."
+  />
+
+  <div class="grid lg:grid-cols-3">
+    {cards.map((card) => <FeatureCard {...card} />)}
+  </div>
+</section>

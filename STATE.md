@@ -8,7 +8,7 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 - Fase: F5 — Documentação, estabilização e fechamento do Beta 1
 - Ação: F5.A14 — Criar a landing page do projeto com Astro e Tailwind
-- Microação: F5.A14.M1 — Estruturar Astro, Tailwind e layout base (concluída)
+- Microação: F5.A14.M2 — Implementar o conteúdo completo da landing page (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
 - Situação: F5.A0, F5.A1, F5.A8, F5.A9, F5.A10, F5.A11 e F5.A13 concluídas.
@@ -19,8 +19,8 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 ## Progresso
 
-- Última microação concluída: F5.A14.M1 — Estruturar Astro, Tailwind e layout
-  base
+- Última microação concluída: F5.A14.M2 — Implementar o conteúdo completo da
+  landing page
 - Última ação concluída: F5.A13 — Publicar capturas de demonstração no README
 - Última fase concluída e enviada: F4 — Apresentação, captura e dumping
 - Ação ativa: F5.A14 — Criar a landing page do projeto com Astro e Tailwind
@@ -2319,6 +2319,29 @@ Concluída.
   `site/dist/`. Nenhum artefato de build foi versionado.
 
 Próxima microação: F5.A14.M2 — implementar o conteúdo completo da landing page.
+
+### F5.A14.M2 — Implementar o conteúdo completo da landing page
+
+Concluída.
+
+- Criadas as seções completas da landing page: qualidade visual, recursos,
+  captura e fidelidade, desempenho e dados do usuário, público, plataformas,
+  status, comunidade, FAQ e rodapé.
+- O conteúdo foi alinhado ao estado real do projeto: Beta 1 em desenvolvimento,
+  OpenGL prioritário, Vulkan em amadurecimento, sem data de lançamento e sem
+  promessa de compatibilidade universal.
+- A página informa requisitos de sistema, memória e SSE 4.2 conforme o
+  `README.md`.
+- A comunidade e a documentação apontam para o repositório público do projeto e
+  para os documentos existentes.
+- Aviso legal mantido: não afiliação com a Nintendo e proibição de uso de ROM,
+  BIOS ou arquivos de sistema.
+- Validação: `npm run build` concluído; verificação dos links internos gerados
+  no HTML final encontrou sete âncoras internas e nenhuma ausente.
+- Validação de conteúdo externo: sete links externos encontrados, incluindo
+  repositório, documentação e fontes; nenhum artefato de build foi versionado.
+
+Próxima microação: F5.A14.M3 — validar build, assets e documentação.
 
 ## Problemas conhecidos
 
