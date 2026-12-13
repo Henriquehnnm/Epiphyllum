@@ -4463,12 +4463,18 @@ void GMainWindow::UpdateUITheme() {
         default_theme = light_icon_system_theme;
     }
 
+    const QString& current_theme = UISettings::values.theme;
+    const bool use_bundled_default_theme =
+        current_theme.isEmpty() || current_theme == default_system_theme;
+
     QStringList theme_paths(default_theme_paths);
-    // The bundled icon themes live under the :/icons resource root. Prepend it
-    // so that a system theme with the same name cannot shadow them (for example
-    // /usr/share/icons/default on Fedora) and the bundled icons are always found.
-    theme_paths.prepend(QStringLiteral(":/icons"));
-    theme_paths.removeDuplicates();
+    if (use_bundled_default_theme) {
+        // The bundled default theme lives under the :/icons resource root. Prepend
+        // it so a system theme with the same name cannot shadow it (for example
+        // /usr/share/icons/default on Fedora).
+        theme_paths.prepend(QStringLiteral(":/icons"));
+        theme_paths.removeDuplicates();
+    }
     QIcon::setThemeSearchPaths(theme_paths);
 
     // Icons that the bundled themes do not provide must come from the system
@@ -4480,10 +4486,7 @@ void GMainWindow::UpdateUITheme() {
         QIcon::setFallbackThemeName(fallback_theme);
     }
 
-    const QString& current_theme = UISettings::values.theme;
-    const bool is_default_theme = (current_theme == default_system_theme);
-
-    if (is_default_theme || current_theme.isEmpty()) {
+    if (use_bundled_default_theme) {
         const QString theme_uri(QStringLiteral(":default/style.qss"));
         QFile f(theme_uri);
         if (f.open(QFile::ReadOnly | QFile::Text)) {

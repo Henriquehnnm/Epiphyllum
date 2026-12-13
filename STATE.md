@@ -1967,11 +1967,24 @@ Concluída.
   `:/icons`, e o Fedora instala `/usr/share/icons/default/index.theme`. Isso
   fazia o tema `default` empacotado ser sombreado pelo tema de sistema
   (Adwaita) no modo claro.
-- Correção: `:/icons` é prefixado aos caminhos de busca; o tema de ícones do
-  sistema (`QIcon::themeName()`) é capturado antes da sobrescrita e usado como
-  fallback. Os nomes persistidos de tema e os ícones próprios do emulador foram
+- Correção: no tema "System" (`default`), `:/icons` é prefixado aos caminhos de
+  busca para o tema empacotado vencer o homônimo do sistema; nos demais temas a
+  ordem existente é preservada. O tema de ícones do sistema
+  (`QIcon::themeName()`) é capturado antes da sobrescrita e usado como fallback.
+  Os nomes persistidos de tema e os ícones próprios do emulador foram
   preservados.
 - Build de `citra_meta` concluído.
+
+### F5.A9.M1b — Preservar a herança dos temas coloridos e escuros
+
+Concluída.
+
+- A precedência de `:/icons` foi restringida ao tema "System" (`default` e
+  `default_with_light_icons`). Nos temas `colorful`, `colorful_dark`,
+  `qdarkstyle` e variantes, a ordem anterior dos caminhos foi preservada para
+  não alterar a resolução de `Inherits=default`.
+- Build de `citra_meta` concluído e captura da janela de configurações
+  confirmou os ícones `dialog-ok`/`dialog-cancel` do tema do sistema.
 
 Próxima microação: F5.A9.M2 — validar claro/escuro, file picker e suíte.
 
