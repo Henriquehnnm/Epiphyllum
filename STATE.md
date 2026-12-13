@@ -7,8 +7,8 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F5 — Documentação, estabilização e fechamento do Beta 1
-- Ação: nenhuma ativa; F5.A16 concluída
-- Microação: F5.A16.M1 — Ajustar `AGENTS.md` e `TODO.md` (concluída)
+- Ação: F5.A2 — Atualizar a documentação de desenvolvimento
+- Microação: F5.A2.M1 — Mapear arquitetura, build e contratos (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
 - Situação: F5.A0, F5.A1, F5.A8, F5.A9, F5.A10, F5.A11, F5.A13, F5.A14,
@@ -18,9 +18,10 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Progresso
 
 - Última microação concluída: F5.A16.M1 — Ajustar `AGENTS.md` e `TODO.md`
+- Última microação concluída: F5.A2.M1 — Mapear arquitetura, build e contratos
 - Última ação concluída: F5.A16 — Realinhar governança ao escopo atual
 - Última fase concluída e enviada: F4 — Apresentação, captura e dumping
-- Ação ativa: nenhuma
+- Ação ativa: F5.A2 — Atualizar a documentação de desenvolvimento
 
 ## Estado técnico
 
@@ -2460,6 +2461,31 @@ Concluída.
 
 Próxima ação: F5.A2 — atualizar a documentação de desenvolvimento, após
 confirmação do desenvolvedor.
+
+## Histórico da ação F5.A2
+
+Ação autorizada pelo desenvolvedor em 2026-12-13.
+
+### F5.A2.M1 — Mapear arquitetura, build e contratos
+
+Concluída.
+
+- Inventário do build feito contra `CMakeLists.txt`: C++20, CMake 3.25+,
+  backends OpenGL, Vulkan e software; frontends Qt, Android, libretro e CLI;
+  testes Catch2; áudio OpenAL e Cubeb; FFmpeg condicionado; LTO e PCH
+  configuráveis; sanitizer e ccache opcionais.
+- Inventário dos contratos feito contra `VideoCore::RendererBase` e
+  `VideoCore::WindowAdaptationFilter`:
+  - `Rasterizer`, `SwapBuffers`, `TryPresent`, `PrepareVideoDumping`,
+    `CleanupVideoDumping`, `NotifySurfaceChanged` e `EndFrame` são a base;
+  - `RequestScreenshot` suporta `is_secondary`;
+  - a adaptação de janela é resolvida por capacidade de backend;
+  - o FSR 1 cai para Bilinear fora do domínio ou sem suporte.
+- Inventário de CI feito contra `.ci/` e `.github/workflows/`: Linux,
+  macOS, Windows, Android, libretro, pacote, formatação e licença.
+- Nenhum código foi alterado nesta microação.
+
+Próxima microação: F5.A2.M2 — escrever `docs/development.md`.
 
 ## Problemas conhecidos
 
