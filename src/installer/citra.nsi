@@ -25,7 +25,7 @@ ManifestDPIAware true
 
 !define PRODUCT_NAME "Epiphyllum"
 !define PRODUCT_PUBLISHER "Epiphyllum Emulator Developers"
-!define PRODUCT_WEB_SITE "https://azahar-emu.org/"
+!define PRODUCT_WEB_SITE "https://github.com/Henriquehnnm/Epiphyllum"
 !define PRODUCT_DIR_REGKEY "Software\Microsoft\Windows\CurrentVersion\App Paths\${PRODUCT_NAME}.exe"
 !define PRODUCT_UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${PRODUCT_NAME}"
 

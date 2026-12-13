@@ -8,7 +8,7 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 - Fase: F5 — Documentação, estabilização e fechamento do Beta 1
 - Ação: F5.A15 — Corrigir links externos hardcoded em produto e recursos
-- Microação: F5.A15.M1 — Inventariar links hardcoded herdados (concluída)
+- Microação: F5.A15.M2 — Corrigir os links do Qt e do Android (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
 - Situação: F5.A0, F5.A1, F5.A8, F5.A9, F5.A10, F5.A11 e F5.A13 concluídas.
@@ -19,7 +19,7 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 ## Progresso
 
-- Última microação concluída: F5.A15.M1 — Inventariar links hardcoded herdados
+- Última microação concluída: F5.A15.M2 — Corrigir os links do Qt e do Android
 - Última ação concluída: F5.A13 — Publicar capturas de demonstração no README
 - Última fase concluída e enviada: F4 — Apresentação, captura e dumping
 - Ação ativa: F5.A15 — Corrigir links externos hardcoded em produto e recursos
@@ -2392,7 +2392,31 @@ Concluída.
   - `LEGACY_LIME3DS_DATA_DIR`, identificadores de dado e `applicationId`
     Android/iOS, que pertencem à F5.A7;
   - atribuições, avisos legais, proveniência e URLs exigidas por licença.
-- Próxima microação: F5.A15.M2 — corrigir os links do Qt e do Android.
+Próxima microação: F5.A15.M2 — corrigir os links do Qt e do Android.
+
+### F5.A15.M2 — Corrigir os links do Qt e do Android
+
+Concluída.
+
+- Links de produto substituídos pelo repositório público do Epiphyllum ou por
+  rotas reais dele (`/releases`, `/graphs/contributors`, `/issues`,
+  `/issues/new/choose`, `LICENSE.txt`, `README.md`).
+- Qt: `aboutdialog.ui`, `citra_qt.cpp` e `installer/citra.nsi` atualizados.
+- Android: `values/strings.xml`, demais resources traduzidos e
+  `UpdateChecker.kt` atualizados.
+- Descrições da tela Sobre do Android passaram a citar o Epiphyllum.
+- Rótulo da ferramenta de configuração Artic no Qt deixou de citar o Azahar.
+- Traduções Qt em `dist/languages/*.ts` tiveram as URLs herdadas substituídas,
+  sem alterar os textos traduzidos.
+- `dist/compatibility_list` é um submódulo do Azahar e foi retornado ao estado
+  original: mudanças de link lá exigiriam decidir sobre submódulos, o que não
+  está no escopo desta ação.
+- Único link Azahar remanescente fora de áreas de migração é um comentário de
+  proveniência em `src/video_core/pica/shader_unit.h`, preservado por atribuição.
+- Validação: XML dos resources e `aboutdialog.ui` parseado sem erro; build
+  `citra_meta` concluído com sucesso.
+
+Próxima microação: F5.A15.M3 — validar build, Sobre e documentar.
 
 ## Problemas conhecidos
 

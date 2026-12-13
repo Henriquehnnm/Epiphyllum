@@ -1259,7 +1259,7 @@ void GMainWindow::ConnectMenuEvents() {
     connect_menu(ui->action_Restart, [this] { BootGame(QString(game_path)); });
     connect_menu(ui->action_Report_Compatibility, []() {
         QDesktopServices::openUrl(QUrl(QStringLiteral(
-            "https://github.com/azahar-emu/compatibility-list/blob/master/CONTRIBUTING.md")));
+            "https://github.com/Henriquehnnm/Epiphyllum/issues/new/choose")));
     });
     connect_menu(ui->action_Configure, &GMainWindow::OnConfigure, QAction::PreferencesRole);
     connect_menu(ui->action_Configure_Current_Game, &GMainWindow::OnConfigurePerGame);
@@ -1351,7 +1351,7 @@ void GMainWindow::ConnectMenuEvents() {
         QDesktopServices::openUrl(QUrl::fromLocalFile(path));
     });
     connect_menu(ui->action_FAQ, []() {
-        QDesktopServices::openUrl(QUrl(QStringLiteral("https://azahar-emu.org/pages/faq/")));
+        QDesktopServices::openUrl(QUrl(QStringLiteral("https://github.com/Henriquehnnm/Epiphyllum/blob/master/README.md")));
     });
     connect_menu(ui->action_About, &GMainWindow::OnMenuAboutCitra, QAction::AboutRole);
 }
@@ -1525,7 +1525,7 @@ bool GMainWindow::LoadROM(const QString& filename) {
             QMessageBox::critical(this, tr("Encrypted application"),
                                   tr("Encrypted applications are not supported.<br/>"
                                      "<a "
-                                     "href='https://azahar-emu.org/blog/game-loading-changes/'>"
+                                     "href='https://github.com/Henriquehnnm/Epiphyllum'>"
                                      "Please check our blog for more info.</a>"));
             break;
         }
@@ -2453,7 +2453,7 @@ void GMainWindow::OnMenuSetUpSystemFiles() {
     QLabel label_description(
         tr("<p>Epiphyllum needs console unique data and firmware files from a real console to be "
            "able to use some of its features.<br>Such files and data can be set up with the <a "
-           "href=https://github.com/azahar-emu/ArticSetupTool>Azahar "
+           "href=https://github.com/Henriquehnnm/Epiphyllum>Azahar "
            "Artic Setup Tool</a><br>Notes:<ul><li><b>This operation will install console unique "
            "data to Epiphyllum, do not share your user or nand folders<br>after performing the "
            "setup "
@@ -2473,7 +2473,7 @@ void GMainWindow::OnMenuSetUpSystemFiles() {
     QHBoxLayout layout_h(&dialog);
     layout.addLayout(&layout_h);
 
-    QLabel label_enter(tr("Enter Azahar Artic Setup Tool address:"), &dialog);
+    QLabel label_enter(tr("Enter Artic Setup Tool address:"), &dialog);
 
     layout_h.addWidget(&label_enter);
 
@@ -2627,7 +2627,7 @@ void GMainWindow::OnCIAInstallReport(Service::AM::InstallStatus status, QString 
         QMessageBox::critical(this, tr("CIA Encrypted"),
                               tr("Your CIA file is encrypted.<br/>"
                                  "<a "
-                                 "href='https://azahar-emu.org/blog/game-loading-changes/'>"
+                                 "href='https://github.com/Henriquehnnm/Epiphyllum'>"
                                  "Please check our blog for more info.</a>"));
         break;
     case Service::AM::InstallStatus::ErrorFileNotFound:
@@ -4230,7 +4230,7 @@ void GMainWindow::OnCoreError(Core::System::ResultStatus result, std::string det
     if (result == Core::System::ResultStatus::ErrorSystemFiles) {
         const QString common_message =
             tr("%1 is missing. Please <a "
-               "href='https://github.com/azahar-emu/azahar/wiki/Dumping-System-Files'>dump your "
+               "href='https://github.com/Henriquehnnm/Epiphyllum/blob/master/README.md'>dump your "
                "system archives</a>.<br/>Continuing emulation may result in crashes and bugs.");
 
         if (!details.empty()) {
@@ -4270,7 +4270,7 @@ void GMainWindow::OnCoreError(Core::System::ResultStatus result, std::string det
             tr("Could not load savestate because it was created on a different Epiphyllum "
                "version:<br/>"
                "<b>Epiphyllum %1</b>.<br/><br/>Please read our blog entry <a "
-               "href='https://azahar-emu.org/blog/understanding-save-states/'>understanding "
+               "href='https://github.com/Henriquehnnm/Epiphyllum'>understanding "
                "savestates</a> for more information.<br/><br/>To recover your progress, "
                "downgrade to <b>Epiphyllum %1</b>, load this savestate and use the application's "
                "built-in save functionality.")
@@ -4646,9 +4646,9 @@ void GMainWindow::OnEmulatorUpdateAvailable() {
     if (update_prompt.button(QMessageBox::Yes) == update_prompt.clickedButton()) {
         std::string update_page_url;
         if (ShouldCheckForPrereleaseUpdates()) {
-            update_page_url = "https://github.com/azahar-emu/azahar/releases";
+            update_page_url = "https://github.com/Henriquehnnm/Epiphyllum/releases";
         } else {
-            update_page_url = "https://azahar-emu.org/pages/download/";
+            update_page_url = "https://github.com/Henriquehnnm/Epiphyllum/releases";
         }
         QDesktopServices::openUrl(QUrl(QString::fromStdString(update_page_url)));
     }
