@@ -7,12 +7,13 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F5 — Documentação, estabilização e fechamento do Beta 1
-- Ação: nenhuma ativa; F5.A8 concluída
-- Microação: F5.A8.M3 — Encerrar a ação e atualizar o roadmap (concluída)
+- Ação: F5.A9 — Corrigir o tema de ícones da interface
+- Microação: F5.A9.M1 — Corrigir a seleção dos temas de ícones (em andamento)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: F5.A0 e F5.A8 concluídas. F5.A1 e as demais ações da F5 seguem
-  pendentes; aguardando confirmação do desenvolvedor para iniciar F5.A1.
+- Situação: F5.A0 e F5.A8 concluídas; F5.A9 autorizada pelo desenvolvedor para
+  corrigir o tema de ícones da interface. F5.A1 e as demais ações da F5 seguem
+  pendentes.
 
 ## Progresso
 
@@ -20,7 +21,7 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 - Última ação concluída: F5.A8 — Corrigir a interposição do LibreSSL no
   seletor de arquivos
 - Última fase concluída e enviada: F4 — Apresentação, captura e dumping
-- Ação ativa: nenhuma
+- Ação ativa: F5.A9 — Corrigir o tema de ícones da interface
 
 ## Estado técnico
 
@@ -1948,6 +1949,31 @@ Concluída. A ação F5.A8 foi encerrada.
   pendente).
 - Próxima ação: F5.A1 — atualizar a documentação de usuário, após confirmação
   do desenvolvedor.
+
+## Histórico da ação F5.A9
+
+Ação autorizada pelo desenvolvedor em 2026-12-13 a partir da observação de que
+os ícones da interface não seguiam o tema do sistema.
+
+### F5.A9.M1 — Corrigir a seleção dos temas de ícones
+
+Concluída.
+
+- Causa: `GMainWindow::UpdateUITheme` trocava o nome do tema para `default` ou
+  `default_with_light_icons`, mas mantinha o fallback do Qt em `breeze` (tema
+  claro). Ícones padrão como `dialog-ok` e `dialog-cancel` eram resolvidos no
+  tema claro e ficavam escuros sobre o fundo escuro.
+- Causa secundária: os caminhos do sistema eram pesquisados antes do recurso
+  `:/icons`, e o Fedora instala `/usr/share/icons/default/index.theme`. Isso
+  fazia o tema `default` empacotado ser sombreado pelo tema de sistema
+  (Adwaita) no modo claro.
+- Correção: `:/icons` é prefixado aos caminhos de busca; o tema de ícones do
+  sistema (`QIcon::themeName()`) é capturado antes da sobrescrita e usado como
+  fallback. Os nomes persistidos de tema e os ícones próprios do emulador foram
+  preservados.
+- Build de `citra_meta` concluído.
+
+Próxima microação: F5.A9.M2 — validar claro/escuro, file picker e suíte.
 
 ## Problemas conhecidos
 

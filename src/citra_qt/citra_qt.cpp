@@ -438,6 +438,8 @@ GMainWindow::GMainWindow(Core::System& system_)
     statusBar()->hide();
 
     default_theme_paths = QIcon::themeSearchPaths();
+    system_icon_theme = QIcon::themeName();
+    system_icon_fallback_theme = QIcon::fallbackThemeName();
     UpdateUITheme();
 
 #ifdef ENABLE_DISCORD_RPC
@@ -4450,7 +4452,6 @@ inline bool isDarkMode() {
 }
 
 void GMainWindow::UpdateUITheme() {
-    const QString icons_base_path = QStringLiteral(":/icons/");
     const QString default_system_theme = QStringLiteral("default");
     const QString light_icon_system_theme = QStringLiteral("default_with_light_icons");
     const QString colorful_icon_system_theme = QStringLiteral("colorful");
@@ -4462,11 +4463,25 @@ void GMainWindow::UpdateUITheme() {
         default_theme = light_icon_system_theme;
     }
 
-    const QString default_theme_path = icons_base_path + default_theme;
+    QStringList theme_paths(default_theme_paths);
+    // The bundled icon themes live under the :/icons resource root. Prepend it
+    // so that a system theme with the same name cannot shadow them (for example
+    // /usr/share/icons/default on Fedora) and the bundled icons are always found.
+    theme_paths.prepend(QStringLiteral(":/icons"));
+    theme_paths.removeDuplicates();
+    QIcon::setThemeSearchPaths(theme_paths);
+
+    // Icons that the bundled themes do not provide must come from the system
+    // icon theme, otherwise they fall back to a light theme and become
+    // invisible on dark backgrounds.
+    const QString& fallback_theme =
+        system_icon_theme.isEmpty() ? system_icon_fallback_theme : system_icon_theme;
+    if (!fallback_theme.isEmpty()) {
+        QIcon::setFallbackThemeName(fallback_theme);
+    }
 
     const QString& current_theme = UISettings::values.theme;
     const bool is_default_theme = (current_theme == default_system_theme);
-    QStringList theme_paths(default_theme_paths);
 
     if (is_default_theme || current_theme.isEmpty()) {
         const QString theme_uri(QStringLiteral(":default/style.qss"));
@@ -4481,7 +4496,6 @@ void GMainWindow::UpdateUITheme() {
             qApp->setStyleSheet({});
             setStyleSheet({});
         }
-        theme_paths.append(default_theme_path);
         QIcon::setThemeName(default_theme);
     } else {
         const QString theme_uri(QLatin1Char{':'} + current_theme + QStringLiteral("/style.qss"));
@@ -4494,8 +4508,6 @@ void GMainWindow::UpdateUITheme() {
             LOG_ERROR(Frontend, "Unable to set style, stylesheet file not found");
         }
 
-        const QString current_theme_path = icons_base_path + current_theme;
-        theme_paths.append({default_theme_path, current_theme_path});
         QIcon::setThemeName(current_theme);
     }
 
@@ -4505,8 +4517,6 @@ void GMainWindow::UpdateUITheme() {
         SetCustomWindowsScrollbar();
     }
 #endif
-
-    QIcon::setThemeSearchPaths(theme_paths);
 }
 
 void GMainWindow::LoadTranslation() {

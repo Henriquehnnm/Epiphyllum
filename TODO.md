@@ -290,6 +290,13 @@ proveniência, executar a validação final e preparar o fechamento da fase.
     `citra_room_standalone` e `citra_libretro`.
   - Revalidar o file picker e a suíte de testes; registrar em `STATE.md`.
 
+- [ ] **F5.A9 — Corrigir o tema de ícones da interface**
+  - Fazer os ícones padrão do Qt (botões, menus e diálogos) seguirem o tema
+    de ícones do sistema, como o seletor de arquivos nativo.
+  - Evitar que `/usr/share/icons/default` (Fedora) sombreie o tema `default`
+    empacotado no recurso `:/icons`.
+  - Validar claro/escuro e registrar em `STATE.md`.
+
 ## F6 — Qualidade visual avançada — início do Beta 2
 
 **Objetivo:** elevar a qualidade visual de assets estáticos no backend

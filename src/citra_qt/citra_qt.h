@@ -489,6 +489,9 @@ private:
 
     // stores default icon theme search paths for the platform
     QStringList default_theme_paths;
+    // system icon theme captured before the app overrides it, used as fallback
+    QString system_icon_theme;
+    QString system_icon_fallback_theme;
 
     HotkeyRegistry hotkey_registry;
 
