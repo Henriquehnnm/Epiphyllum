@@ -15,6 +15,20 @@ microações da ação ativa pertencem exclusivamente a `.local_todo.md`.
   `AGENTS.md`.
 - Este arquivo não deve conter microações nem listas de execução. Os detalhes
   de execução pertencem a `.local_todo.md`; as decisões, a `STATE.md`.
+- Até o Beta 1 fechar, apenas ações essenciais entram, conforme `AGENTS.md`.
+  Melhorias estéticas, vitrine, demonstrações e experimentos são adiados.
+
+## Alinhamento macro de Betas
+
+- **Beta 1**: base confiável, identidade, documentação, validação, licença,
+  proveniência e fechamento.
+- **Beta 2 e Beta 3**: blocos macro de feature, definidos na fase certa, sem
+  microações cosméticas antecipadas.
+- **Beta 4**: estabilização, debug e endurecimento.
+- **RC**: candidato a release, após o Beta 4.
+- **Stable**: primeiro lançamento estável, após a RC.
+- **Canais de release**: nightly, devel e stable, somente depois do primeiro
+  stable.
 
 ## F0 — Governança, baseline e identidade documental
 
@@ -337,6 +351,12 @@ proveniência, executar a validação final e preparar o fechamento da fase.
     de recurso antes de encerrar.
   - Preservar apenas URLs exigidas por licença, atribuição ou proveniência.
   - Validar build, janela Sobre e suíte; registrar em `STATE.md`.
+
+- [x] **F5.A16 — Realinhar governança ao escopo atual**
+  - Registrar o modelo macro de Betas 1 a 4, RC, stable e canais.
+  - Adicionar a regra de escopo essencial durante o fechamento do Beta 1.
+  - Confirmar que as pendências da F5 seguem sendo o foco do projeto.
+  - Validar consistência entre `AGENTS.md`, `TODO.md` e `STATE.md`.
 
 ## F6 — Qualidade visual avançada — início do Beta 2
 

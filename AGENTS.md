@@ -49,6 +49,12 @@ microações de ações anteriores.
 ### Regras de escopo
 
 - Apenas uma ação pode estar ativa por vez.
+- Durante o fechamento de uma fase, apenas ações essenciais entram: correção,
+  documentação, validação, licença/proveniência, identidade de distribuição e
+  fechamento. Melhorias estéticas, vitrine, demonstrações e experimentos são
+  adiados, salvo decisão explícita do desenvolvedor.
+- Toda ação nova deve declarar como ajuda a fechar a fase ativa. Trabalho
+  adjacente que não fecha a fase não deve ser iniciado.
 - `.local_todo.md` deve ser reescrito do zero ao iniciar outra ação.
 - O histórico das microações concluídas permanece no histórico do Git e é
   resumido em `STATE.md`.

@@ -7,20 +7,18 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F5 — Documentação, estabilização e fechamento do Beta 1
-- Ação: nenhuma ativa; F5.A15 concluída
-- Microação: F5.A15.M2 — Corrigir os links do Qt e do Android (concluída)
+- Ação: nenhuma ativa; F5.A16 concluída
+- Microação: F5.A16.M1 — Ajustar `AGENTS.md` e `TODO.md` (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: F5.A0, F5.A1, F5.A8, F5.A9, F5.A10, F5.A11 e F5.A13 concluídas.
-  F5.A12 foi cancelada antes do build `.3dsx` e a demo original foi removida.
-  F5.A14 foi autorizada para criar a landing page e foi concluída. F5.A15 foi
-  autorizada e está concluída: os links herdados em Qt, Android e traduções foram
-  substituídos. F5.A2 e as demais ações da F5 seguem pendentes.
+- Situação: F5.A0, F5.A1, F5.A8, F5.A9, F5.A10, F5.A11, F5.A13, F5.A14,
+  F5.A15 e F5.A16 concluídas. F5.A12 foi cancelada antes do build `.3dsx` e a
+  demo original foi removida. F5.A2 e as demais ações da F5 seguem pendentes.
 
 ## Progresso
 
-- Última microação concluída: F5.A15.M2 — Corrigir os links do Qt e do Android
-- Última ação concluída: F5.A13 — Publicar capturas de demonstração no README
+- Última microação concluída: F5.A16.M1 — Ajustar `AGENTS.md` e `TODO.md`
+- Última ação concluída: F5.A16 — Realinhar governança ao escopo atual
 - Última fase concluída e enviada: F4 — Apresentação, captura e dumping
 - Ação ativa: nenhuma
 
@@ -2437,6 +2435,28 @@ Concluída. A ação F5.A15 foi encerrada.
 - `dist/compatibility_list` continua um submódulo intacto: suas mudanças
   exigiriam uma decisão de submódulo, fora do escopo desta ação.
 - `TODO.md` marca F5.A15 como concluída.
+
+Próxima ação: F5.A2 — atualizar a documentação de desenvolvimento, após
+confirmação do desenvolvedor.
+
+## Histórico da ação F5.A16
+
+Ação autorizada pelo desenvolvedor em 2026-12-13.
+
+### F5.A16.M1 — Ajustar `AGENTS.md` e `TODO.md`
+
+Concluída.
+
+- `AGENTS.md` ganhou duas regras de escopo: durante o fechamento de uma fase
+  entram apenas ações essenciais, e toda ação nova precisa declarar como ajuda a
+  fechar a fase ativa.
+- `TODO.md` ganhou a seção **Alinhamento macro de Betas**: Beta 1 como base,
+  Betas 2 e 3 como blocos macro de feature, Beta 4 como estabilização, RC e
+  stable depois, e canais nightly/devel/stable somente após o primeiro stable.
+- `TODO.md` passou a registrar explicitamente que, até o Beta 1 fechar, apenas
+  ações essenciais entram.
+- F5.A16 foi adicionada e marcada como concluída no roadmap, com validação de
+  consistência entre `AGENTS.md`, `TODO.md` e `STATE.md`.
 
 Próxima ação: F5.A2 — atualizar a documentação de desenvolvimento, após
 confirmação do desenvolvedor.
