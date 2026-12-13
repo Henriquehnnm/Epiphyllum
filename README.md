@@ -157,6 +157,17 @@ notices.
 The codebase derives from the Citra and Azahar emulators, and their copyright,
 license and attribution notices are preserved wherever their code remains.
 
+## Thanks
+
+Epiphyllum Emulator is built on the Azahar codebase, and it would not exist
+without it. Our sincere thanks to the Azahar Emulator developers and
+contributors for their incredible work: a high-quality, actively maintained
+Nintendo 3DS emulator, a codebase that stays healthy and readable, and a
+project that remains open and welcoming to contributors.
+
+Thank you for the code, the reviews and the care that keeps this community
+running.
+
 ## Disclaimer
 
 Epiphyllum Emulator is not affiliated with, and has not been reviewed or

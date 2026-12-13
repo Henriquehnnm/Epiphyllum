@@ -2260,6 +2260,11 @@ Concluída. A ação F5.A11 foi encerrada.
   release passou a dizer que a CI produz artefatos por branch e pull request, e
   os requisitos Android passaram a citar `arm64 ou x86-64`, em linha com as
   `abiFilters` do Gradle.
+- Pedido do desenvolvedor após o encerramento da ação (`b67e148a5`):
+  agradecimento explícito e sincero ao trabalho dos desenvolvedores do Azahar,
+  em seção própria **Thanks** do README, entre *License and credits* e
+  *Disclaimer*. O texto agradece o código, a manutenção e o acolhimento a
+  contribuidores, sem voltar a afirmar que o Epiphyllum "segue o legado".
 - Nenhum push foi feito; o fechamento da fase F5 permanece pendente.
 
 Próxima ação: F5.A2 — atualizar a documentação de desenvolvimento, após
