@@ -7,23 +7,22 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F5 — Documentação, estabilização e fechamento do Beta 1
-- Ação: F5.A14 — Criar a landing page do projeto com Astro e Tailwind
-- Microação: F5.A14.M2 — Implementar o conteúdo completo da landing page (concluída)
+- Ação: nenhuma ativa; F5.A14 concluída
+- Microação: F5.A14.M3 — Validar build, assets e documentação (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
 - Situação: F5.A0, F5.A1, F5.A8, F5.A9, F5.A10, F5.A11 e F5.A13 concluídas.
   F5.A12 foi cancelada antes do build `.3dsx` e a demo original foi removida.
-  F5.A14 foi autorizada para criar a landing page. F5.A15 foi adicionada à fila
-  por decisão do desenvolvedor para corrigir links externos hardcoded. F5.A2 e
-  as demais ações da F5 seguem pendentes.
+  F5.A14 foi autorizada para criar a landing page e foi concluída. F5.A15 continua
+  na fila por decisão do desenvolvedor para corrigir links externos hardcoded.
+  F5.A2 e as demais ações da F5 seguem pendentes.
 
 ## Progresso
 
-- Última microação concluída: F5.A14.M2 — Implementar o conteúdo completo da
-  landing page
+- Última microação concluída: F5.A14.M3 — Validar build, assets e documentação
 - Última ação concluída: F5.A13 — Publicar capturas de demonstração no README
 - Última fase concluída e enviada: F4 — Apresentação, captura e dumping
-- Ação ativa: F5.A14 — Criar a landing page do projeto com Astro e Tailwind
+- Ação ativa: nenhuma
 
 ## Estado técnico
 
@@ -2342,6 +2341,28 @@ Concluída.
   repositório, documentação e fontes; nenhum artefato de build foi versionado.
 
 Próxima microação: F5.A14.M3 — validar build, assets e documentação.
+
+### F5.A14.M3 — Validar build, assets e documentação
+
+Concluída. A ação F5.A14 foi encerrada.
+
+- `npm run build` dentro de `site/` concluído com uma página estática e imagens
+  otimizadas.
+- Verificação dos links internos no HTML final: sete âncoras internas e
+  nenhuma ausente.
+- Verificação dos links externos: repositório, documentação e fontes; nenhum
+  link inesperado de terceiro.
+- Validação no navegador: página carregada sem erro de console; Lighthouse
+  retornou 100 em Accessibility, Best Practices e SEO, sem falhas.
+- Falha de acessibilidade encontrada e corrigida na própria microação: a marca
+  do topo tinha um `aria-label` que não correspondia ao texto visível; ele foi
+  removido e o teste Lighthouse voltou a passar sem falhas.
+- Nenhum artefato de build do site foi versionado; `dist/` e `node_modules/`
+  continuam ignorados.
+- `TODO.md` marca F5.A14 como concluída; F5.A15 permanece na fila.
+
+Próxima ação: F5.A15 — corrigir links externos hardcoded, quando o desenvolvedor
+autorizar.
 
 ## Problemas conhecidos
 

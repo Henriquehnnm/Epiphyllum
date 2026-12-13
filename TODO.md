@@ -320,7 +320,7 @@ proveniência, executar a validação final e preparar o fechamento da fase.
     legalmente e backups criados pelo próprio usuário.
   - Validar os links dos assets e registrar o resultado em `STATE.md`.
 
-- [ ] **F5.A14 — Criar a landing page do projeto com Astro e Tailwind**
+- [x] **F5.A14 — Criar a landing page do projeto com Astro e Tailwind**
   - Estruturar `site/` como projeto Astro + Tailwind CSS, preservando o design
     escuro em frama recebido do desenvolvedor.
   - Adaptar o conteúdo ao escopo real do projeto: qualidade visual, filtros,
