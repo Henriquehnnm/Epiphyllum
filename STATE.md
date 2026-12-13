@@ -1922,15 +1922,35 @@ Concluída.
   (`ENABLE_LIBRETRO=OFF`); a chamada usa o mesmo helper e será exercitada
   quando o core for compilado.
 
-Próxima microação: F5.A8.M2 — revalidar o file picker e a suíte de testes.
+### F5.A8.M2 — Revalidar o file picker e a suíte de testes
+
+Concluída.
+
+- Repro do file picker: `LD_PRELOAD` de diagnóstico dispara
+  `action_Load_File` 1,5 s após `QCoreApplication::exec()` e fecha o diálogo
+  modal. Com o binário corrigido, o processo abriu e fechou o diálogo e
+  terminou com código 0; não houve `SIGSEGV`.
+- Suíte: `cmake --build ... --target tests` e
+  `ctest --output-on-failure -j$(nproc)` passaram 97/97 entradas, com as
+  mesmas 5 puladas por indisponibilidade de DSP/áudio e 0 falhas.
+- Símbolos: `epiphyllum` e `epiphyllum-room` exportam zero
+  `EVP_*`/`SSL_*`/`CRYPTO_*`/`OPENSSL_*` em `.dynsym`.
+- Limitação: `ENABLE_LIBRETRO=OFF` neste build, então o core libretro não foi
+  compilado; a opção de link é a mesma e será exercitada quando o alvo for
+  construído.
+- Binário reportou `Epiphyllum 0d24f26` (hash do HEAD no configure anterior ao
+  commit desta microação).
+
+Próxima microação: F5.A8.M3 — encerrar a ação e atualizar o roadmap.
 
 ## Problemas conhecidos
 
 ### 2026-12-11 — Crash ao abrir o seletor de arquivos (interposição do LibreSSL)
 
-**Status:** causa confirmada em 2026-12-13. A correção foi validada no build
-local, mas a alteração correspondente no CMake ainda não foi aplicada nem
-commitada; depende de autorização do desenvolvedor.
+**Status:** corrigido na F5.A8 (commits `2e605a139` e seguintes). Os alvos
+Linux deixaram de exportar os símbolos do LibreSSL estático; o file picker foi
+revalidado e a suíte passou. O histórico abaixo registra o diagnóstico e a
+validação que fundamentaram a correção.
 
 **Ambiente:**
 - Fedora 45, sessão KDE Wayland com `xdg-desktop-portal`.
