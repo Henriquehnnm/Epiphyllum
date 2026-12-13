@@ -2256,6 +2256,10 @@ Concluída. A ação F5.A11 foi encerrada.
   Azahar ficam no campo de licença/proveniência e nos nomes internos de código
   (`citra_qt`, `citra_libretro`, `citra_room`, `citra_cli`), preservados por
   `AGENTS.md`.
+- Correção de redação registrada na própria validação (`8008767c2`): o status de
+  release passou a dizer que a CI produz artefatos por branch e pull request, e
+  os requisitos Android passaram a citar `arm64 ou x86-64`, em linha com as
+  `abiFilters` do Gradle.
 - Nenhum push foi feito; o fechamento da fase F5 permanece pendente.
 
 Próxima ação: F5.A2 — atualizar a documentação de desenvolvimento, após
