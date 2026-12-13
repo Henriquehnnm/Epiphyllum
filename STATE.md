@@ -7,21 +7,21 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F5 — Documentação, estabilização e fechamento do Beta 1
-- Ação: nenhuma ativa; F5.A10 concluída
-- Microação: F5.A10.M3 — Validar, documentar e encerrar a ação (concluída)
+- Ação: F5.A1 — Atualizar a documentação de usuário
+- Microação: F5.A1.M1 — Escrever o guia de usuário de gráficos (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: F5.A0, F5.A8, F5.A9 e F5.A10 concluídas. F5.A1 e as demais ações
-  da F5 seguem pendentes; aguardando confirmação do desenvolvedor para iniciar
-  F5.A1.
+- Situação: F5.A0, F5.A8, F5.A9 e F5.A10 concluídas. F5.A1 foi autorizada pelo
+  desenvolvedor; o guia de usuário de gráficos foi criado em inglês. F5.A2 e as
+  demais ações da F5 seguem pendentes.
 
 ## Progresso
 
-- Última microação concluída: F5.A10.M3 — Validar, documentar e encerrar a ação
+- Última microação concluída: F5.A1.M1 — Escrever o guia de usuário de gráficos
 - Última ação concluída: F5.A10 — Substituir os logos do projeto pela arte
   definitiva
 - Última fase concluída e enviada: F4 — Apresentação, captura e dumping
-- Ação ativa: nenhuma
+- Ação ativa: F5.A1 — Atualizar a documentação de usuário
 
 ## Estado técnico
 
@@ -2104,6 +2104,42 @@ Concluída. A ação F5.A10 foi encerrada.
 
 Próxima ação: F5.A1 — atualizar a documentação de usuário, após confirmação do
 desenvolvedor.
+
+## Histórico da ação F5.A1
+
+Ação autorizada pelo desenvolvedor em 2026-12-13, imediatamente após a F5.A10.
+
+Decisões:
+
+- A documentação de usuário será um novo `docs/user_guide.md`, em inglês, para
+  alinhar com o `README.md` público; o README passa a linkar o guia.
+- O texto usa os nomes visíveis da interface Qt (abas **Graphics** e
+  **Enhancements**) e os valores reais de default, faixa e fallback do código.
+- O FSR Sharpness é documentado pelo comportamento real do shader: o valor é
+  uma escala de redução de nitidez em paradas; `0%` mantém a nitidez máxima do
+  RCAS e valores maiores suavizam a imagem.
+- Foi registrada uma dívida: o comentário de `default_ini.h` e a tabela do item
+  4 de `docs/presentation_pipeline.md` descrevem a direção oposta ("0 desliga o
+  sharpening"). O item 3.2.2 do mesmo documento já descreve o comportamento
+  correto. Alinhar comentário e tabela fica para uma ação de documentação de
+  desenvolvimento; nenhum código foi alterado nesta ação.
+
+### F5.A1.M1 — Escrever o guia de usuário de gráficos
+
+Concluída.
+
+- Criado `docs/user_guide.md` com as três etapas gráficas (filtro de textura,
+  adaptação de janela e pós-processamento), FSR 1 e seus fallbacks, FSR
+  Sharpness, Ambient Blur, Internal Resolution, Integer Scaling, Texture
+  Sampling, tabela de defaults/faixas, regras de fallback e combinações
+  recomendadas.
+- Cada default, faixa e fallback foi conferido contra `settings.h`,
+  `window_adaptation_filter.h`, `renderer_opengl.cpp`, o shader RCAS, a
+  interface Qt e `docs/presentation_pipeline.md`.
+- Termos técnicos foram traduzidos para a linguagem do usuário sem renomear
+  opções internas nem a identidade do projeto.
+
+Próxima microação: F5.A1.M2 — linkar o guia no README.
 
 ## Problemas conhecidos
 
