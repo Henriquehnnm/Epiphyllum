@@ -7,13 +7,14 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F5 — Documentação, estabilização e fechamento do Beta 1
-- Ação: F5.A12 — Criar uma demo original do projeto para capturas de tela
-- Microação: F5.A12.M3 — Implementar gameplay e controles (concluída)
+- Ação: nenhuma ativa; F5.A12 cancelada a pedido do desenvolvedor
+- Microação: nenhuma em execução
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: F5.A0, F5.A1, F5.A8, F5.A9, F5.A10 e F5.A11 concluídas. F5.A12 foi
-  iniciada após planejamento explícito com o desenvolvedor. F5.A2 e as demais
-  ações da F5 seguem pendentes.
+- Situação: F5.A0, F5.A1, F5.A8, F5.A9, F5.A10 e F5.A11 concluídas. A ação
+  F5.A12 foi cancelada antes da microação de build `.3dsx`; a demo original em
+  `homebrew/first_light/` foi removida do repositório e o desenvolvedor usará
+  uma demo pronta. F5.A2 e as demais ações da F5 seguem pendentes.
 
 ## Progresso
 
@@ -21,7 +22,7 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 - Última ação concluída: F5.A11 — Reescrever o README com as informações reais
   do projeto
 - Última fase concluída e enviada: F4 — Apresentação, captura e dumping
-- Ação ativa: F5.A12 — Criar uma demo original do projeto para capturas de tela
+- Ação ativa: nenhuma
 
 ## Estado técnico
 
@@ -2269,120 +2270,6 @@ Concluída. A ação F5.A11 foi encerrada.
 
 Próxima ação: F5.A2 — atualizar a documentação de desenvolvimento, após
 confirmação do desenvolvedor.
-
-## Histórico da ação F5.A12
-
-Ação autorizada pelo desenvolvedor em 2026-12-13 após planejamento explícito.
-Entregável principal: homebrew nativo `.3dsx`, fora do código do emulador.
-
-Decisões registradas no `.local_todo.md`:
-
-- Conteúdo e código autorais; nenhum asset, fonte, música, modelo, ROM,
-  firmware, chave ou marca de terceiros.
-- Stack do homebrew: C11 + libctru 2D, sem citro3d, shaders PICA, ROMFS,
-  áudio, `.cia` ou chaves.
-- Preview host sem SDL, compartilhando lógica e renderer.
-- Determinismo com seed fixa, ticks fixos e futuros enquadramentos
-  fotográficos via `SELECT`.
-- Toolchain `.3dsx` isolado em container; nada vendorizado no repositório.
-
-### F5.A12.M1 — Estruturar o projeto homebrew e o preview host
-
-Concluída.
-
-- Criado `homebrew/first_light/` com Makefile host, preview headless, smoke
-  test, README e `.gitignore` de artefatos.
-- Criados `platform.h`, `game.h/c`, `render.h/c`, `font.h/c` e
-  `platform_host.c`; o renderer inicial já produz as telas superior e inferior.
-- Criada a fonte 3x5 original usada pelos textos do demo.
-- Nenhum arquivo do emulador foi alterado.
-
-Problema encontrado e corrigido na própria microação:
-
-- A primeira renderização exibia texto trocado porque a tabela de glifos
-  começava com uma entrada a menos que o necessário, deslocando o alfabeto em
-  uma posição.
-- Adicionado teste de regressão no smoke test comparando o glifo `A` pixel a
-  pixel com o padrão autoral, e um segundo teste de métrica do texto.
-- Ambas as verificações passaram após a correção.
-
-Validações executadas em `homebrew/first_light/`:
-
-- `make clean && make -j$(nproc)`: build host sem warnings.
-- `make sanitize`: build e smoke test com `-fsanitize=address,undefined`,
-  sem erros.
-- `./build-host/smoke-test`: smoke test aprovado.
-- `make run-preview`: 12 frames PPM gerados para as duas telas.
-- Determinismo inicial: `compare -metric RMSE` entre duas execuções do mesmo
-  tick retornou `0 (0)`.
-- Nenhum artefato de build foi versionado.
-
-Próxima microação: F5.A12.M2 — implementar renderer determinístico e
-enquadramentos.
-
-### F5.A12.M2 — Implementar renderer determinístico e enquadramentos
-
-Concluída.
-
-- O estado ganhou ambiente determinístico: 64 estrelas e 64 partículas de
-  poeira, inicializadas por hash e movimentadas por tick fixo, sem depender de
-  relógio.
-- `game_load_photo()` passou a reconstruir três enquadramentos congelados:
-  título, deslocamento com três sementes recolhidas e floração completa.
-- O renderer 2D agora desenha campo estelado, poeira, horizonte luminoso,
-  flor com cinco pétalas radiais, núcleo e luz do jogador.
-- A tela inferior passou a exibir progresso das cinco sementes, identificação
-  do projeto e estado do modo fotográfico.
-- A geometria da flor foi corrigida durante a microação: a primeira versão
-  usava coordenadas erradas e produzia uma mancha oval; agora usa direções
-  radiais literais e círculos sobrepostos, gerando cinco pétalas visíveis.
-- Smoke test ampliado com verificação de estado dos três enquadramentos e
-  checksum de renderização repetida para o enquadramento 1.
-
-Validações executadas em `homebrew/first_light/`:
-
-- `make all`: build e smoke test sem warnings.
-- `make sanitize`: build e smoke test com `-fsanitize=address,undefined`,
-  sem erros.
-- `make photo-preview`: os três enquadramentos foram gerados.
-- Determinismo: `compare -metric RMSE` entre duas execuções retornou
-  `0 (0)` para os enquadramentos 0, 1 e 2.
-- Nenhum artefato de build foi versionado.
-
-Próxima microação: F5.A12.M3 — implementar gameplay e controles.
-
-### F5.A12.M3 — Implementar gameplay e controles
-
-Concluída.
-
-- Movimento interativo com aceleração, amortecimento, velocidade máxima e
-  limitação de posição nas duas telas.
-- Modo atração sem input: a luz segue a semente livre mais próxima e prova o
-  laço completo sem interação.
-- Coleta das cinco sementes, explosão de partículas, floração e retorno ao
-  estado inicial depois de um tempo determinado.
-- Controles implementados no estado lógico: `A` inicia ou reinicia,
-  direcionais movem, `Select` entra e percorre os três enquadramentos
-  fotográficos, `Start` pausa ou retoma.
-- Partículas passaram a ser renderizadas e a tela inferior passou a mostrar
-  o estado de pausa.
-- Smoke test ampliado cobrindo pausa, congelamento em modo fotográfico,
-  ciclo dos enquadramentos, movimento, coleta determinística das cinco
-  sementes e limite de partículas.
-
-Validações executadas em `homebrew/first_light/`:
-
-- `make all`: build e smoke test sem warnings.
-- `make sanitize`: build e smoke test com `-fsanitize=address,undefined`,
-  sem erros.
-- `make run-preview`: 12 frames de movimento gerados.
-- Verificação visual do preview host nos ticks 40, 60 e 220: título, título
-  e cena de jogo com a luz em movimento.
-- Nenhuma alocação foi introduzida no caminho de atualização; as partículas
-  usam array fixo e contador limitado a 256.
-- Nenhum artefato de build foi versionado.
-
-Próxima microação: F5.A12.M4 — construir `.3dsx` e executar no emulador.
 
 ## Problemas conhecidos
 
