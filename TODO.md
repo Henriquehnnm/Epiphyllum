@@ -283,6 +283,13 @@ proveniência, executar a validação final e preparar o fechamento da fase.
   - Preservar código interno, `EmulatorIDs`, `LEGACY_*_DATA_DIR`, copyrights,
     licenças e URLs upstream válidas.
 
+- [ ] **F5.A8 — Corrigir a interposição do LibreSSL no seletor de arquivos**
+  - Ocultar os símbolos do LibreSSL estático exportados pelos executáveis
+    Linux e pelo core libretro, que interpõem a OpenSSL dinâmica do Qt/KIO.
+  - Aplicar `--exclude-libs,libcrypto.a:libssl.a` em `citra_meta`,
+    `citra_room_standalone` e `citra_libretro`.
+  - Revalidar o file picker e a suíte de testes; registrar em `STATE.md`.
+
 ## F6 — Qualidade visual avançada — início do Beta 2
 
 **Objetivo:** elevar a qualidade visual de assets estáticos no backend

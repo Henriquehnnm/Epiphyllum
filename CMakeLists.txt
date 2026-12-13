@@ -568,6 +568,17 @@ function(get_timestamp _var)
     set(${_var} "${timestamp}" PARENT_SCOPE)
 endfunction()
 
+# Static LibreSSL is linked into the Linux executables and the libretro core.
+# Do not export its symbols: they would take precedence over the system OpenSSL
+# loaded by Qt/KIO and cause ABI mismatches (for example the KDE file dialog
+# crash on systems with OpenSSL 4).
+function(hide_libressl_symbols target_name)
+    if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
+        target_link_options(${target_name} PRIVATE
+            "LINKER:--exclude-libs,libcrypto.a:libssl.a")
+    endif()
+endfunction()
+
 # generate git/build information
 include(GetGitRevisionDescription)
 get_git_head_revision(GIT_REF_SPEC GIT_REV)

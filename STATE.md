@@ -6,26 +6,25 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 ## Posição atual
 
-- Fase: F4 — Apresentação, captura e dumping
-- Ação: nenhuma ativa; F4.A5 concluída localmente
-- Microação: F4.A5.M3 — Validação da ação e preparação do fechamento
-  (concluída)
+- Fase: F5 — Documentação, estabilização e fechamento do Beta 1
+- Ação: F5.A8 — Corrigir a interposição do LibreSSL no seletor de arquivos
+- Microação: F5.A8.M2 — Revalidar o file picker e a suíte de testes (em
+  andamento)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: F4 fechada e enviada ao `origin`; aguardando confirmação do
-  desenvolvedor antes de iniciar a F5.A0
+- Situação: F5.A0 concluída; F5.A8 autorizada pelo desenvolvedor para
+  corrigir o crash do seletor de arquivos. F5.A1 e as demais ações da F5
+  seguem pendentes.
 
 ## Progresso
 
-- Última microação concluída: F4.A5.M3 — Validação da ação e preparação do
-  fechamento
-- Última ação concluída: F4.A5 — Executar testes de regressão e performance
+- Última microação concluída: F5.A8.M1 — Adicionar o helper de linker e
+  aplicá-lo aos alvos Linux
+- Última ação concluída: F5.A0 — Renomeação completa da identidade para
+  Epiphyllum
 - Última fase concluída e enviada: F4 — Apresentação, captura e dumping
-- Ação ativa: F4.A4 — Validar o transporte final sem filtragem adicional
-- Ação ativa: F4.A3 — Garantir composição filtrada em video dumping
-- Última fase concluída e enviada: F2 — Abstração de filtros e pipeline de
-  composição
-- Ação ativa: F4.A2 — Garantir composição filtrada em screenshots
+- Ação ativa: F5.A8 — Corrigir a interposição do LibreSSL no seletor de
+  arquivos
 
 ## Estado técnico
 
@@ -1896,6 +1895,34 @@ Concluída. A ação F5.A0 foi encerrada no escopo aprovado.
   push foi feito; o fechamento da fase F5 permanece pendente.
 - Próxima ação: F5.A1 — atualizar a documentação de usuário, após confirmação
   do desenvolvedor.
+
+## Histórico da ação F5.A8
+
+Ação autorizada pelo desenvolvedor em 2026-12-13 para corrigir o crash do
+seletor de arquivos descrito em "Problemas conhecidos".
+
+### F5.A8.M1 — Adicionar o helper de linker e aplicá-lo aos alvos Linux
+
+Concluída.
+
+- Função `hide_libressl_symbols` adicionada ao `CMakeLists.txt` de topo. Ela
+  aplica `LINKER:--exclude-libs,libcrypto.a:libssl.a` somente quando
+  `CMAKE_SYSTEM_NAME` é `Linux`, preservando o comportamento em outras
+  plataformas.
+- Chamada aplicada em `citra_meta`, `citra_room_standalone` e
+  `citra_libretro`.
+- Build de `/home/henrique/Projetos/build/epiphyllum` reconfigurado com
+  `CMAKE_EXE_LINKER_FLAGS_RELEASE` vazio, para validar apenas a opção de link
+  por alvo. `citra_meta` e `citra_room_standalone` linkaram com sucesso.
+- `nm -D --defined-only` passou a contar zero símbolos
+  `EVP_*`/`SSL_*`/`CRYPTO_*`/`OPENSSL_*` em `epiphyllum` e
+  `epiphyllum-room`. Antes da correção o executável exportava 597 desses
+  símbolos.
+- O alvo `citra_libretro` não é habilitado neste build
+  (`ENABLE_LIBRETRO=OFF`); a chamada usa o mesmo helper e será exercitada
+  quando o core for compilado.
+
+Próxima microação: F5.A8.M2 — revalidar o file picker e a suíte de testes.
 
 ## Problemas conhecidos
 

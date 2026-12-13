@@ -4,6 +4,8 @@ add_executable(citra_room_standalone
 
 set_target_properties(citra_room_standalone PROPERTIES OUTPUT_NAME "epiphyllum-room")
 
+hide_libressl_symbols(citra_room_standalone)
+
 if (BSD STREQUAL "NetBSD")
     include(DisablePaxMprotect)
     disable_pax_mprotect(citra_room_standalone)

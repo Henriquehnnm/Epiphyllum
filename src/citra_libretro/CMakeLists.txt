@@ -31,6 +31,8 @@ add_library(citra_libretro SHARED
 
 set_target_properties(citra_libretro PROPERTIES OUTPUT_NAME "epiphyllum_libretro")
 
+hide_libressl_symbols(citra_libretro)
+
 create_target_directory_groups(citra_libretro)
 
 if (BSD STREQUAL "NetBSD")

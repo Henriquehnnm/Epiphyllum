@@ -6,6 +6,8 @@ add_executable(citra_meta
 
 set_target_properties(citra_meta PROPERTIES OUTPUT_NAME "epiphyllum")
 
+hide_libressl_symbols(citra_meta)
+
 if (BSD STREQUAL "NetBSD")
     include(DisablePaxMprotect)
     disable_pax_mprotect(citra_meta)
