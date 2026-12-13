@@ -7,8 +7,8 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F5 — Documentação, estabilização e fechamento do Beta 1
-- Ação: nenhuma ativa; F5.A3 concluída
-- Microação: F5.A3.M3 — Validar, registrar e encerrar a ação (concluída)
+- Ação: F5.A4 — Executar a validação final multiplataforma
+- Microação: F5.A4.M1 — Levantar build configurado, alvos e toolchains (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
 - Situação: F5.A0, F5.A1, F5.A8, F5.A9, F5.A10, F5.A11, F5.A13, F5.A14,
@@ -20,9 +20,11 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 - Última microação concluída: F5.A16.M1 — Ajustar `AGENTS.md` e `TODO.md`
 - Última microação concluída: F5.A2.M3 — Linkar, validar e encerrar a ação
 - Última microação concluída: F5.A3.M3 — Validar, registrar e encerrar a ação
+- Última microação concluída: F5.A4.M1 — Levantar build configurado, alvos e
+  toolchains
 - Última ação concluída: F5.A3 — Revisar licenças e proveniência
 - Última fase concluída e enviada: F4 — Apresentação, captura e dumping
-- Ação ativa: nenhuma
+- Ação ativa: F5.A4 — Executar a validação final multiplataforma
 
 ## Estado técnico
 
@@ -2580,6 +2582,28 @@ Concluída. A ação F5.A3 foi encerrada.
 
 Próxima ação: F5.A4 — executar a validação final multiplataforma, após
 confirmação do desenvolvedor.
+
+## Histórico da ação F5.A4
+
+Ação autorizada pelo desenvolvedor em 2026-12-13.
+
+### F5.A4.M1 — Levantar build configurado, alvos e toolchains
+
+Concluída.
+
+- Build Release existente em `/home/henrique/Projetos/build/epiphyllum` com
+  Qt, SDL2, testes, room, web service, Cubeb, OpenAL, libusb, scripting, Vulkan,
+  OpenGL e software renderer ativos.
+- FFmpeg, update checker, Discord RPC, libretro, microprofile, developer
+  options, LTO e ccache desativados nesta configuração.
+- Alvos disponíveis: `bin/Release/epiphyllum`, `bin/Release/epiphyllum-room` e
+  `bin/Release/tests`.
+- Toolchain de validação disponível: Fedora Linux x86_64, compilador,
+  `glxinfo` e `vulkaninfo`.
+- Limitações de ambiente mapeadas: sem SDK/NDK Android, sem adb e sem
+  toolchain macOS.
+
+Próxima microação: F5.A4.M2 — compilar alvos aplicáveis e executar a suíte.
 
 ## Problemas conhecidos
 
