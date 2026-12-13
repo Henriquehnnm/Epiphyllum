@@ -7,8 +7,8 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F5 — Documentação, estabilização e fechamento do Beta 1
-- Ação: nenhuma ativa; F5.A2 concluída
-- Microação: F5.A2.M3 — Linkar, validar e encerrar a ação (concluída)
+- Ação: F5.A3 — Revisar licenças e proveniência
+- Microação: F5.A3.M1 — Inventariar licenças, proveniência e incorporação do FSR 1 (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
 - Situação: F5.A0, F5.A1, F5.A8, F5.A9, F5.A10, F5.A11, F5.A13, F5.A14,
@@ -19,9 +19,11 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 - Última microação concluída: F5.A16.M1 — Ajustar `AGENTS.md` e `TODO.md`
 - Última microação concluída: F5.A2.M3 — Linkar, validar e encerrar a ação
+- Última microação concluída: F5.A3.M1 — Inventariar licenças, proveniência e
+  incorporação do FSR 1
 - Última ação concluída: F5.A2 — Atualizar a documentação de desenvolvimento
 - Última fase concluída e enviada: F4 — Apresentação, captura e dumping
-- Ação ativa: nenhuma
+- Ação ativa: F5.A3 — Revisar licenças e proveniência
 
 ## Estado técnico
 
@@ -2518,6 +2520,33 @@ Concluída. A ação F5.A2 foi encerrada.
 
 Próxima ação: F5.A3 — revisar licenças e proveniência, após confirmação do
 desenvolvedor.
+
+## Histórico da ação F5.A3
+
+Ação autorizada pelo desenvolvedor em 2026-12-13.
+
+### F5.A3.M1 — Inventariar licenças, proveniência e incorporação do FSR 1
+
+Concluída.
+
+- FidelityFX FSR 1 vendorizado em `externals/fidelityfx-fsr1/`, licença MIT,
+  copyright AMD 2021, arquivos `ffx_a.h`, `ffx_fsr1.h` e `license.txt`.
+- Commit fixado documentado em `externals/fidelityfx-fsr1/README.md`:
+  `a21ffb8f6c13233ba336352bdff293894c706575`.
+- SHA-256 dos arquivos vendorizados conferidos e idênticos aos valores
+  documentados.
+- `src/video_core/host_shaders/CMakeLists.txt` incorpora os cabeçalhos oficiais
+  no fonte gerado em tempo de build, sem dependência dinâmica.
+- Shaders derivados de FSR encontrados: EASU e RCAS em OpenGL e Vulkan. Eles
+  declaram origem upstream e GPLv2+.
+- Shaders fallback bilinear são próprios do Epiphyllum e não são derivados de
+  AMD.
+- Projeto: `LICENSE.txt` traz GPLv3; árvore `src/` tem 912 arquivos com aviso
+  GPLv2+ e 298 com GPLv3. Isso é uma divergência legal a registrar, não a
+  resolver nesta ação.
+- Nenhum arquivo legal ou vendorizado foi alterado.
+
+Próxima microação: F5.A3.M2 — criar `docs/licenses.md` e linkar a documentação.
 
 ## Problemas conhecidos
 
