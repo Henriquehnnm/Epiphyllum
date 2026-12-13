@@ -7,20 +7,19 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F5 — Documentação, estabilização e fechamento do Beta 1
-- Ação: nenhuma ativa; F5.A12 cancelada a pedido do desenvolvedor
-- Microação: nenhuma em execução
+- Ação: nenhuma ativa; F5.A13 concluída
+- Microação: F5.A13.M1 — Gerar assets, adicionar seção e nota ao README (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: F5.A0, F5.A1, F5.A8, F5.A9, F5.A10 e F5.A11 concluídas. A ação
-  F5.A12 foi cancelada antes da microação de build `.3dsx`; a demo original em
-  `homebrew/first_light/` foi removida do repositório e o desenvolvedor usará
-  uma demo pronta. F5.A2 e as demais ações da F5 seguem pendentes.
+- Situação: F5.A0, F5.A1, F5.A8, F5.A9, F5.A10, F5.A11 e F5.A13 concluídas.
+  F5.A12 foi cancelada antes do build `.3dsx` e a demo original foi removida.
+  F5.A2 e as demais ações da F5 seguem pendentes.
 
 ## Progresso
 
-- Última microação concluída: F5.A11.M3 — Validar, documentar e encerrar a ação
-- Última ação concluída: F5.A11 — Reescrever o README com as informações reais
-  do projeto
+- Última microação concluída: F5.A13.M1 — Gerar assets, adicionar seção e nota
+  ao README
+- Última ação concluída: F5.A13 — Publicar capturas de demonstração no README
 - Última fase concluída e enviada: F4 — Apresentação, captura e dumping
 - Ação ativa: nenhuma
 
@@ -2270,6 +2269,32 @@ Concluída. A ação F5.A11 foi encerrada.
 
 Próxima ação: F5.A2 — atualizar a documentação de desenvolvimento, após
 confirmação do desenvolvedor.
+
+## Histórico da ação F5.A13
+
+Ação autorizada pelo desenvolvedor em 2026-12-13.
+
+### F5.A13.M1 — Gerar assets, adicionar seção e nota ao README
+
+Concluída.
+
+- Criadas três imagens em `docs/screenshots/` a partir das capturas fornecidas
+  pelo desenvolvedor, reduzidas para 1400 px de largura e exportadas em JPEG
+  quality 88: `sonic-generations-forest.jpg`, `sonic-generations-city.jpg` e
+  `sonic-lost-world-hills.jpg`.
+- O `README.md` ganhou a seção **Screenshots**, com as três imagens e uma nota
+  explícita em inglês:
+  - as capturas são material de demonstração;
+  - direitos, personagens, logos e marcas pertencem aos respectivos donos;
+  - não há incentivo à pirataria;
+  - o emulador deve ser usado apenas com jogos obtidos legalmente e backups
+    criados pelo próprio usuário.
+- A nota não descreve as imagens como de uso livre, porque elas são material de
+  terceiros usado apenas para ilustração e relato de compatibilidade.
+- Nenhum dado de jogo, ROM, áudio ou código de terceiro foi versionado nesta
+  ação; apenas as capturas de tela reduzidas.
+- Validação: links relativos para os três arquivos conferidos, todos existentes;
+  regra de espaços em branco do CI sem ocorrências.
 
 ## Problemas conhecidos
 

@@ -313,6 +313,13 @@ proveniência, executar a validação final e preparar o fechamento da fase.
   - Validar links relativos e conferir os fatos contra o código antes de
     encerrar; registrar em `STATE.md`.
 
+- [x] **F5.A13 — Publicar capturas de demonstração no README**
+  - Adicionar capturas reais do emulador ao `README.md`, com nota explícita de
+    que o material é apenas de demonstração e não incentiva pirataria.
+  - Declarar que o emulador deve ser usado apenas com jogos obtidos
+    legalmente e backups criados pelo próprio usuário.
+  - Validar os links dos assets e registrar o resultado em `STATE.md`.
+
 ## F6 — Qualidade visual avançada — início do Beta 2
 
 **Objetivo:** elevar a qualidade visual de assets estáticos no backend

@@ -43,6 +43,24 @@ from the same source tree.
 - **Multiplayer rooms** through `citra_room`, plus a `citra_cli` command-line
   frontend for headless runs and compression utilities.
 
+## Screenshots
+
+<div align="center">
+
+<img src="docs/screenshots/sonic-generations-forest.jpg" width="32%" alt="Epiphyllum running Sonic Generations" />
+<img src="docs/screenshots/sonic-generations-city.jpg" width="32%" alt="Epiphyllum running Sonic Generations in a city stage" />
+<img src="docs/screenshots/sonic-lost-world-hills.jpg" width="32%" alt="Epiphyllum running Sonic Lost World" />
+
+</div>
+
+> **Demonstration material.** These screenshots are included strictly to
+> demonstrate emulator output. The games, characters, logos and trademarks shown
+> are copyrighted property of their respective owners and are used here only for
+> illustration and compatibility reporting. They do not imply endorsement,
+> licensing or affiliation. They do not distribute game data, code, audio or ROMs
+> and do not encourage piracy: use Epiphyllum Emulator only with games you legally
+> own and backups you created yourself.
+
 ## Supported platforms
 
 | Platform | Architecture | Notes |
