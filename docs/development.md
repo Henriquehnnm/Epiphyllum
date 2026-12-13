@@ -13,7 +13,9 @@ Ele complementa, e não substitui:
 - [`docs/presentation_pipeline.md`](presentation_pipeline.md): auditoria
   detalhada do pipeline de apresentação;
 - [`docs/azahar_sync.md`](azahar_sync.md): política de sincronização com o
-  upstream Azahar.
+  upstream Azahar;
+- [`docs/licenses.md`](licenses.md): licenças, proveniência e revisão do
+  FidelityFX FSR 1.
 
 ## 1. O que o Epiphyllum é, tecnicamente
 
@@ -385,6 +387,9 @@ uma verificação de presença de submódulos quando o código-fonte vem do Git.
 O Epiphyllum é um fork derivado. A política de branches, remotes, cadência,
 merge, conflitos, versionamento e rollback está em
 [`docs/azahar_sync.md`](azahar_sync.md).
+
+O estado legal e a proveniência de código vendorizado, incluindo o FidelityFX
+FSR 1, estão em [`docs/licenses.md`](licenses.md).
 
 Regras permanentes:
 

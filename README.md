@@ -177,6 +177,9 @@ notices.
 The codebase derives from the Citra and Azahar emulators, and their copyright,
 license and attribution notices are preserved wherever their code remains.
 
+The licensing and provenance of vendored code, including FidelityFX FSR 1, are
+recorded in [Licenses and provenance](docs/licenses.md).
+
 ## Thanks
 
 Epiphyllum Emulator is built on the Azahar codebase, and it would not exist

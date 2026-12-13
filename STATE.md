@@ -8,7 +8,7 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 - Fase: F5 — Documentação, estabilização e fechamento do Beta 1
 - Ação: F5.A3 — Revisar licenças e proveniência
-- Microação: F5.A3.M1 — Inventariar licenças, proveniência e incorporação do FSR 1 (concluída)
+- Microação: F5.A3.M2 — Criar `docs/licenses.md` e linkar a documentação (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
 - Situação: F5.A0, F5.A1, F5.A8, F5.A9, F5.A10, F5.A11, F5.A13, F5.A14,
@@ -19,8 +19,8 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 - Última microação concluída: F5.A16.M1 — Ajustar `AGENTS.md` e `TODO.md`
 - Última microação concluída: F5.A2.M3 — Linkar, validar e encerrar a ação
-- Última microação concluída: F5.A3.M1 — Inventariar licenças, proveniência e
-  incorporação do FSR 1
+- Última microação concluída: F5.A3.M2 — Criar `docs/licenses.md` e linkar a
+  documentação
 - Última ação concluída: F5.A2 — Atualizar a documentação de desenvolvimento
 - Última fase concluída e enviada: F4 — Apresentação, captura e dumping
 - Ação ativa: F5.A3 — Revisar licenças e proveniência
@@ -2547,6 +2547,23 @@ Concluída.
 - Nenhum arquivo legal ou vendorizado foi alterado.
 
 Próxima microação: F5.A3.M2 — criar `docs/licenses.md` e linkar a documentação.
+
+### F5.A3.M2 — Criar `docs/licenses.md` e linkar a documentação
+
+Concluída.
+
+- Criado `docs/licenses.md` com licença do projeto, origem e licença MIT do
+  FidelityFX FSR 1, SHA-256 conferidos, forma de incorporação em build, lista
+  dos shaders derivados, compatibilidade de licença, proveniência Azahar/Citra
+  e revisão executada.
+- O documento registra como dívida a divergência entre `LICENSE.txt` em GPLv3
+  e os muitos avisos GPLv2+ preservados na árvore.
+- `README.md` passou a linkar `docs/licenses.md` na seção de licença.
+- `docs/development.md` passou a linkar o documento na lista inicial e na seção
+  de proveniência.
+- Nenhum texto legal ou arquivo vendorizado foi alterado.
+
+Próxima microação: F5.A3.M3 — validar, registrar e encerrar a ação.
 
 ## Problemas conhecidos
 
