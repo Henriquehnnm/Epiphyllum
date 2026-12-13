@@ -7,20 +7,21 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F5 — Documentação, estabilização e fechamento do Beta 1
-- Ação: F5.A11 — Reescrever o README com as informações reais do projeto
-- Microação: F5.A11.M1 — Escrever o novo README (concluída)
+- Ação: nenhuma ativa; F5.A11 concluída
+- Microação: F5.A11.M3 — Validar, documentar e encerrar a ação (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: F5.A0, F5.A1, F5.A8, F5.A9 e F5.A10 concluídas. F5.A11 foi
-  autorizada pelo desenvolvedor: o README herdado do Azahar foi substituído por
-  um texto próprio. F5.A2 e as demais ações da F5 seguem pendentes.
+- Situação: F5.A0, F5.A1, F5.A8, F5.A9, F5.A10 e F5.A11 concluídas. F5.A2 e as
+  demais ações da F5 seguem pendentes; aguardando confirmação do desenvolvedor
+  para iniciar F5.A2.
 
 ## Progresso
 
-- Última microação concluída: F5.A11.M1 — Escrever o novo README
-- Última ação concluída: F5.A1 — Atualizar a documentação de usuário
+- Última microação concluída: F5.A11.M3 — Validar, documentar e encerrar a ação
+- Última ação concluída: F5.A11 — Reescrever o README com as informações reais
+  do projeto
 - Última fase concluída e enviada: F4 — Apresentação, captura e dumping
-- Ação ativa: F5.A11 — Reescrever o README com as informações reais do projeto
+- Ação ativa: nenhuma
 
 ## Estado técnico
 
@@ -2225,6 +2226,40 @@ Concluída.
   registrada como pendência desde a F0.A2.
 
 Próxima microação: F5.A11.M3 — validar, documentar e encerrar a ação.
+
+### F5.A11.M3 — Validar, documentar e encerrar a ação
+
+Concluída. A ação F5.A11 foi encerrada.
+
+- `TODO.md` marca F5.A11 como concluída; F5.A2 e as demais ações da F5 seguem
+  pendentes.
+- Validação de conteúdo: a seção de plataformas foi corrigida para
+  `arm64-v8a` e `x86-64` no Android, conforme `abiFilters` em
+  `src/android/app/build.gradle.kts`; `minSdk = 29` confirma Android 10+ e as
+  variantes `vanilla`/`googleplay` existem no Gradle.
+- Requisitos conferidos contra o código: SSE 4.2 é obrigatório em x86-64
+  (`src/common/x64/cpu_detect.cpp`, opções de compile em `CMakeLists.txt`),
+  GLSL 430 confirma OpenGL 4.3 e o caminho Vulkan exige 1.1.
+- Dependências conferidas contra `CMakeLists.txt`, `src/citra_qt/CMakeLists.txt`
+  e os scripts de `.ci/`: CMake 3.25+, Qt 6 (Widgets, Multimedia, Concurrent,
+  DBus no Linux, LinguistTools), SDL 2, Boost (container, locale, serialization,
+  iostreams), SoundTouch, libusb, OpenAL-Soft; opcionais FFmpeg, Cubeb e
+  Discord RPC.
+- A linha de build do README foi verificada localmente em um build já
+  configurado; `ctest` permanece em 97/97 aprovados (suíte executada na
+  F5.A1.M3, sem alteração de código desde então).
+- Checagem de links relativos cobrindo todos os `.md` versionados fora de
+  `externals/` e regra de espaços em branco do CI passaram sem pendências
+  próprias desta ação.
+- Nenhum badge, URL externa que não seja o repositório do próprio projeto e
+  nenhuma menção a "legado" do Azahar permanece no README; as únicas menções a
+  Azahar ficam no campo de licença/proveniência e nos nomes internos de código
+  (`citra_qt`, `citra_libretro`, `citra_room`, `citra_cli`), preservados por
+  `AGENTS.md`.
+- Nenhum push foi feito; o fechamento da fase F5 permanece pendente.
+
+Próxima ação: F5.A2 — atualizar a documentação de desenvolvimento, após
+confirmação do desenvolvedor.
 
 ## Problemas conhecidos
 

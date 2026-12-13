@@ -50,7 +50,7 @@ from the same source tree.
 | Windows | x86-64 | Qt frontend and the room host |
 | macOS | Apple Silicon and x86-64 | Universal bundles are produced by the CI |
 | Linux | x86-64 and ARM64 | AppImage bundles are produced by the CI |
-| Android | arm64 | Vanilla and Google Play build variants |
+| Android | arm64-v8a, x86-64 | Vanilla and Google Play build variants |
 | libretro | x86-64, ARM64 | Built on demand with `-DENABLE_LIBRETRO=ON` |
 
 There are no official release builds yet. The project is in Beta, and the
