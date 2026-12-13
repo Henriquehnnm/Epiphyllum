@@ -297,6 +297,13 @@ proveniência, executar a validação final e preparar o fechamento da fase.
     empacotado no recurso `:/icons`.
   - Validar claro/escuro e registrar em `STATE.md`.
 
+- [ ] **F5.A10 — Substituir os logos do projeto pela arte definitiva**
+  - Substituir a arte provisória e os vetores remanescentes do Azahar pelos
+    logos Epiphyllum colorido e simbólico fornecidos pelo desenvolvedor.
+  - Gerar PNGs, SVG, ICO, ICNS, ícones do tema Qt e recursos do Android a
+    partir das duas fontes, preservando nomes internos e caminhos existentes.
+  - Validar o build, a janela Sobre e a suíte; registrar em `STATE.md`.
+
 ## F6 — Qualidade visual avançada — início do Beta 2
 
 **Objetivo:** elevar a qualidade visual de assets estáticos no backend

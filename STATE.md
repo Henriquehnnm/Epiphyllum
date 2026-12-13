@@ -7,19 +7,20 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F5 — Documentação, estabilização e fechamento do Beta 1
-- Ação: nenhuma ativa; F5.A9 concluída
-- Microação: F5.A9.M3 — Encerrar a ação e atualizar o roadmap (concluída)
+- Ação: F5.A10 — Substituir os logos do projeto pela arte definitiva
+- Microação: F5.A10.M1 — Gerar os assets da identidade e atualizar o desktop
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: F5.A0, F5.A8 e F5.A9 concluídas. F5.A1 e as demais ações da F5
-  seguem pendentes; aguardando confirmação do desenvolvedor para iniciar F5.A1.
+- Situação: F5.A0, F5.A8 e F5.A9 concluídas. F5.A10 foi autorizada pelo
+  desenvolvedor para substituir a arte provisória e os vetores remanescentes do
+  Azahar pelos logos Epiphyllum definitivos. F5.A1 e F5.A7 seguem pendentes.
 
 ## Progresso
 
 - Última microação concluída: F5.A9.M3 — Encerrar a ação e atualizar o roadmap
 - Última ação concluída: F5.A9 — Corrigir o tema de ícones da interface
 - Última fase concluída e enviada: F4 — Apresentação, captura e dumping
-- Ação ativa: nenhuma
+- Ação ativa: F5.A10 — Substituir os logos do projeto pela arte definitiva
 
 ## Estado técnico
 
@@ -2018,6 +2019,44 @@ Concluída. A ação F5.A9 foi encerrada.
   pendente).
 - Próxima ação: F5.A1 — atualizar a documentação de usuário, após confirmação
   do desenvolvedor.
+
+## Histórico da ação F5.A10
+
+Ação autorizada pelo desenvolvedor em 2026-12-13. As fontes entregues são
+`epiphyllum.png` e `epiphyllum_symbolic.png`, ambas 1024×1024 RGBA, com o mesmo
+desenho de duas folhas: a colorida usa `#00A1B3` e `#31D1DF`; a simbólica usa
+branco sólido com o vão entre as folhas e o olho vazados.
+
+Decisões:
+
+- O SVG foi vetorizado com `potrace` a partir dos canais alfa/cores das fontes;
+  não é um raster embutido em SVG.
+- A arte colorida atende desktop, tema Qt `default`, Android colorido, ICO e
+  ICNS. A simbólica atende `icons_light`, o layer `monochrome` do Android e o
+  ícone de notificação.
+- Os nomes internos existentes foram preservados (`ic_citra`, `azahar.icns`,
+  `azahar_icon`), porque a renomeação de distribuição do Android e do macOS
+  continua em F5.A7.
+- O preenchimento do desenho no canvas foi normalizado: 88% no desktop e no
+  tema Qt; 85% em `ic_citra_full`; 47,3% no foreground adaptativo e no
+  monochrome do Android, mantendo a área segura do ícone adaptativo.
+
+### F5.A10.M1 — Gerar os assets da identidade e atualizar o desktop
+
+Concluída.
+
+- `dist/epiphyllum.svg` e `dist/epiphyllum.png` (512×512) atualizados com a
+  arte colorida. O SVG é vetorial, com viewBox 512×512.
+- `dist/doc-icon.png` (72×72), `dist/apple/launch_logo.png` (512×512),
+  `dist/epiphyllum.ico` (16–256 px), `dist/apple/azahar.icns` (16–1024 px) e
+  os ícones 256×256 do tema Qt atualizados.
+- `icons_light/256x256/epiphyllum.png` usa a arte simbólica branca.
+- Validação: `identify` confirmou formatos, dimensões e alfa; `icotool -l`
+  listou os sete tamanhos do ICO; o ICNS foi verificado por leitura direta dos
+  chunks (`icp4` a `ic14`); o SVG foi renderizado e comparado ao raster de
+  origem por RMSE.
+
+Próxima microação: F5.A10.M2 — atualizar os ícones do Android.
 
 ## Problemas conhecidos
 
