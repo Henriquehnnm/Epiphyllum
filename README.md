@@ -14,6 +14,12 @@ The project continues the legacy of **Azahar** and **Citra** and is actively dev
 
 *Epiphyllum Emulator is not affiliated with or endorsed by Nintendo.*
 
+# Documentation
+
+The [user guide](docs/user_guide.md) explains the graphics settings: texture
+filtering, window adaptation filters (including FSR 1 and its sharpness),
+ambient blur, post-processing, internal resolution and scaling.
+
 # Installation
 
 ### Windows

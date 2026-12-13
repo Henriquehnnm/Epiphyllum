@@ -8,16 +8,16 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 - Fase: F5 — Documentação, estabilização e fechamento do Beta 1
 - Ação: F5.A1 — Atualizar a documentação de usuário
-- Microação: F5.A1.M1 — Escrever o guia de usuário de gráficos (concluída)
+- Microação: F5.A1.M2 — Linkar o guia no README (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: F5.A0, F5.A8, F5.A9 e F5.A10 concluídas. F5.A1 foi autorizada pelo
-  desenvolvedor; o guia de usuário de gráficos foi criado em inglês. F5.A2 e as
-  demais ações da F5 seguem pendentes.
+- Situação: F5.A0, F5.A8, F5.A9 e F5.A10 concluídas. F5.A1 em execução: o guia
+  de usuário de gráficos foi criado e linkado no README. F5.A2 e as demais
+  ações da F5 seguem pendentes.
 
 ## Progresso
 
-- Última microação concluída: F5.A1.M1 — Escrever o guia de usuário de gráficos
+- Última microação concluída: F5.A1.M2 — Linkar o guia no README
 - Última ação concluída: F5.A10 — Substituir os logos do projeto pela arte
   definitiva
 - Última fase concluída e enviada: F4 — Apresentação, captura e dumping
@@ -2140,6 +2140,18 @@ Concluída.
   opções internas nem a identidade do projeto.
 
 Próxima microação: F5.A1.M2 — linkar o guia no README.
+
+### F5.A1.M2 — Linkar o guia no README
+
+Concluída.
+
+- O `README.md` ganhou a seção **Documentation** logo após a nota de
+  não afiliação com a Nintendo, com link relativo para `docs/user_guide.md`.
+- Nenhum link, badge, atribuição, URL upstream ou texto de instalação existente
+  foi removido ou alterado.
+- O alvo do link foi conferido e o arquivo existe no caminho indicado.
+
+Próxima microação: F5.A1.M3 — validar, documentar e encerrar a ação.
 
 ## Problemas conhecidos
 
