@@ -8,7 +8,7 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 - Fase: F5 — Documentação, estabilização e fechamento do Beta 1
 - Ação: F5.A10 — Substituir os logos do projeto pela arte definitiva
-- Microação: F5.A10.M1 — Gerar os assets da identidade e atualizar o desktop
+- Microação: F5.A10.M2 — Atualizar os ícones do Android (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
 - Situação: F5.A0, F5.A8 e F5.A9 concluídas. F5.A10 foi autorizada pelo
@@ -2056,7 +2056,28 @@ Concluída.
   chunks (`icp4` a `ic14`); o SVG foi renderizado e comparado ao raster de
   origem por RMSE.
 
-Próxima microação: F5.A10.M2 — atualizar os ícones do Android.
+### F5.A10.M2 — Atualizar os ícones do Android
+
+Concluída.
+
+- `drawable/ic_citra.xml` e `drawable/ic_citra_full.xml` passaram a ser vetores
+  Epiphyllum coloridos; o primeiro mantém o preenchimento de 47,3% para a área
+  segura do ícone adaptativo e o segundo usa 85% para a imagem da janela Sobre.
+- `drawable/ic_citra_monochrome.xml` usa a arte simbólica com o mesmo
+  preenchimento de 47,3% do foreground.
+- `drawable-{hdpi,xhdpi,xxhdpi}/ic_stat_notification_logo.png` foram gerados a
+  partir da arte simbólica em 72, 96 e 144 px, com alfa e RGB de 8 bits.
+- Os nomes internos `ic_citra`, `ic_citra_full` e `ic_citra_monochrome` foram
+  preservados; `ic_launcher.xml`, `themes.xml` e o manifesto continuam
+  referenciando os mesmos recursos.
+- Validação: `xmllint --noout` passou nos três vetores; cada vetor foi
+  renderizado e conferido (foreground 244×228, full 436×410, monochrome
+  244×229, todos centrados em 512×512); as notificações foram conferidas em
+  `identify`.
+- Limitação: não há SDK/NDK Android no ambiente, então o APK não foi compilado.
+  A validação foi feita sobre os recursos e a geometria dos vetores.
+
+Próxima microação: F5.A10.M3 — validar, documentar e encerrar a ação.
 
 ## Problemas conhecidos
 
