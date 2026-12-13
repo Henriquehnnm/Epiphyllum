@@ -1,154 +1,164 @@
-# Epiphyllum Emulator
+<div align="center">
 
-![Current Release](https://img.shields.io/github/v/release/azahar-emu/azahar?label=Current%20Release)
-![Current Prerelease](https://img.shields.io/github/v/release/azahar-emu/azahar?include_prereleases&label=Current%20Prerelease)
+<img src="dist/epiphyllum.png" width="180" alt="Epiphyllum Emulator" />
 
-![GitHub Downloads](https://img.shields.io/github/downloads/azahar-emu/azahar/total?logo=github&label=GitHub%20Downloads)
-![Google Play Downloads](https://playbadges.pavi2410.com/badge/downloads?id=io.github.lime3ds.android&pretty&label=Play%20Store%20Downloads)
-![Flathub Downloads](https://img.shields.io/flathub/downloads/org.azahar_emu.Azahar?logo=flathub&label=Flathub%20Downloads)
-![CI Build Status](https://github.com/azahar-emu/azahar/actions/workflows/build.yml/badge.svg)
+**A free and open-source high-level emulator for the Nintendo 3DS.**
 
-**Epiphyllum Emulator** is a free and open-source high level Nintendo 3DS emulator for PC and mobile devices. Our goal is to give 3DS owners a place to enjoy their library of titles with improvements to the original hardware, such as higher resolutions, modern controllers or save states. The emulator also serves as a debugging hub for homebrew developers and as a research and preservation platform for the 3DS ecosystem.
+Desktop, Android and libretro.
 
-The project continues the legacy of **Azahar** and **Citra** and is actively developed by a community of contributors.
-
-*Epiphyllum Emulator is not affiliated with or endorsed by Nintendo.*
-
-# Documentation
-
-The [user guide](docs/user_guide.md) explains the graphics settings: texture
-filtering, window adaptation filters (including FSR 1 and its sharpness),
-ambient blur, post-processing, internal resolution and scaling.
-
-# Installation
-
-### Windows
-
-Epiphyllum Emulator is available as both an installer and a zip archive.
-
-Download the latest release in your preferred format from the [Releases](https://github.com/azahar-emu/azahar/releases) page.
-
-If you are unsure of whether you want to use MSVC or MXE, use MXE.
+</div>
 
 ---
 
-### MacOS
+## What is this
 
-To download a build that will work on all Macs, you can download the `macos-universal` build on the [Releases](https://github.com/azahar-emu/azahar/releases) page.
+Epiphyllum Emulator is a free, open-source, high-level emulator (HLE) for the
+Nintendo 3DS. It emulates the system at the level of the operating system and
+its APIs, so games run without a copy of the original firmware and can benefit
+from the host machine: higher internal resolutions, modern controllers and
+configurable scaling.
 
-Alternatively, if you wish to download a build specifically for your Mac, you can choose either:
+It is written in C++20 and is built for desktop, Android and libretro frontends
+from the same source tree.
 
-- `macos-arm64` for Apple Silicon Macs
-- `macos-x86_64` for Intel Macs
+## Highlights
 
----
+- **Three renderers**: OpenGL, Vulkan (experimental) and a CPU reference
+  renderer.
+- **Window adaptation filters**: Nearest, Bilinear, Bicubic, Lanczos and
+  AMD FidelityFX Super Resolution 1 (EASU + RCAS), applied per 3DS screen while
+  the layout is composed.
+- **Texture filters** for guest textures: None, Anime4K, Bicubic, ScaleForce,
+  xBRZ and MMPX.
+- **Internal resolution** from native (400×240) up to 18×, with an option to
+  force integer scaling.
+- **Adjustable FSR sharpness**, ambient blur background, post-processing
+  shaders, stereoscopic 3D and anaglyph modes.
+- **Screenshots and video dumping** capture exactly the filtered composition
+  you see: the display filter is never applied a second time.
+- **Per-game configuration** with deterministic fallbacks, so an invalid or
+  missing value always resolves to a known behavior.
+- **Save states and game recording**, custom texture loading and dumping, and a
+  configurable disk shader cache.
+- **Multiplayer rooms** through `citra_room`, plus a `citra_cli` command-line
+  frontend for headless runs and compression utilities.
 
-### Android
+## Supported platforms
 
-There are two variants of Epiphyllum Emulator available on Android, those being the Vanilla and Google Play builds.
+| Platform | Architecture | Notes |
+|---|---|---|
+| Windows | x86-64 | Qt frontend and the room host |
+| macOS | Apple Silicon and x86-64 | Universal bundles are produced by the CI |
+| Linux | x86-64 and ARM64 | AppImage bundles are produced by the CI |
+| Android | arm64 | Vanilla and Google Play build variants |
+| libretro | x86-64, ARM64 | Built on demand with `-DENABLE_LIBRETRO=ON` |
 
-The Vanilla build is technically superior, as it uses an alternative method of file management which is faster, but isn't permitted on the Google Play store.
+There are no official release builds yet. The project is in Beta, and the
+[pull request](#contributing) and workflow runs produce artifacts that can be
+used for testing.
 
-For most users, we currently recommended downloading Epiphyllum Emulator on Android via the Google Play Store for ease of accessibility:
-
-<a href='https://play.google.com/store/apps/details?id=io.github.lime3ds.android'><img width='180' alt='Get it on Google Play' src='https://raw.githubusercontent.com/pioug/google-play-badges/06ccd9252af1501613da2ca28eaffe31307a4e6d/svg/English.svg'/></a>
-
-Alternatively, you can install the app using Obtainium, allowing you to use the Vanilla variant:
-1. Download and install Obtainium from [here](https://github.com/ImranR98/Obtainium/releases) (use the file named `app-release.apk`)
-2. Open Obtainium and click 'Add App'
-3. Type `https://github.com/azahar-emu/azahar` into the 'App Source URL' section
-4. Click 'Add'
-5. Click 'Install', and select the preferred variant
-
-If you wish, you can also simply install the latest APK from the [Releases](https://github.com/azahar-emu/azahar/releases) page.
-
-Keep in mind that you will not recieve automatic updates when installing via the APK.
-
----
-
-### Linux
-
-The recommended format for using Epiphyllum Emulator on Linux is the Flatpak available on Flathub:
-
-<a href='https://flathub.org/apps/org.azahar_emu.Azahar'><img width='180' alt='Download on Flathub' src='https://dl.flathub.org/assets/badges/flathub-badge-en.png'/></a>
-
-Epiphyllum Emulator is also available as an AppImage on the [Releases](https://github.com/azahar-emu/azahar/releases) page.
-
-There are two variants of the AppImage available, those being `azahar.AppImage` and `azahar-wayland.AppImage`.
-
-If you are unsure of which variant to use, we recommend using the default `azahar.AppImage`. This is because of upstream issues in the Wayland ecosystem which may cause problems when running the emulator (e.g. [#1162](https://github.com/azahar-emu/azahar/issues/1162)).
-
-Unless you explicitly require native Wayland support (e.g. you are running a system with no Xwayland), the non-Wayland variant is recommended.
-
-The Flatpak build of Epiphyllum Emulator also has native Wayland support disabled by default. If you require native Wayland support, it can be enabled using [Flatseal](https://flathub.org/en/apps/com.github.tchx84.Flatseal).
-
-# Build instructions
-
-Please refer this repository's [wiki](https://github.com/azahar-emu/azahar/wiki/Building-From-Source) for build instructions
-
-# How can I contribute?
-
-### Pull requests
-
-If you want to implement a change and have the technical capability to do so, we would be happy to accept your contributions.
-
-If you are contributing a new feature, it is highly suggested that you first make a Feature Request issue to discuss the addition before writing any code. This is to ensure that your time isn't wasted working on a feature which isn't deemed appropriate for the project.
-
-After creating a pull request, please don't repeatedly merge `master` into your branch. A maintainer will update the branch for you if/ when it is appropriate to do so.
-
-### Language translations
-
-Additionally, we are accepting language translations on [Transifex](https://app.transifex.com/azahar/azahar). If you know a non-english language listed on our Transifex page, please feel free to contribute.
-
-> [!NOTE]
-> We are not currently accepting new languages for translation. Please do not request for new languages or language variants to be added.
-
-### Compatibility reports
-
-Even if you don't wish to contribute code or translations, you can help the project by reporting game compatibility data to our compatibility list.
-
-To do so, simply read https://github.com/azahar-emu/compatibility-list/blob/master/CONTRIBUTING.md and follow the instructions.
-
-Contributing compatibility data helps more accurately reflect the current capabilities of the emulator, so it would be highly appreciated if you could go through the reporting process after completing a game.
-
-# Minimum requirements
-
-Below are the minimum requirements to run Epiphyllum Emulator:
+## Requirements
 
 ### Desktop
 
 ```
-Operating System: Windows 10 (64-bit), MacOS 13.4 (Ventura), or modern 64-bit Linux
-CPU: x86-64/ARM64 CPU (Windows for ARM not supported).
-     Single core performance higher than 1,800 on Passmark.
-     SSE4.2 required on x86_64.
-GPU: OpenGL 4.3 or Vulkan 1.1 support
-Memory: 2GB of RAM. 4GB is recommended
+Operating system: Windows 10 (64-bit), macOS 13.4 (Ventura) or modern 64-bit Linux
+CPU:               x86-64 or ARM64, SSE 4.2 required
+                   around 1,800 PassMark single-core points
+GPU:               OpenGL 4.3 or Vulkan 1.1
+Memory:            2 GB minimum, 4 GB recommended
 ```
+
 ### Android
 
 ```
-Operating System: Android 10.0+ (64-bit)
-CPU: Snapdragon 835 SoC or better
-GPU: OpenGL ES 3.2 or Vulkan 1.1 support
-Memory: 2GB of RAM. 4GB is recommended
+Operating system: Android 10.0+ (64-bit)
+CPU:               arm64, Snapdragon 835-class single-core performance
+GPU:               OpenGL ES 3.2 or Vulkan 1.1
+Memory:            2 GB minimum, 4 GB recommended
 ```
 
-# What's next?
+## Building from source
 
-We share public roadmaps for upcoming releases in the form of GitHub milestones.
+The build requires CMake 3.25 or newer, Ninja or Make, and a C++20-capable
+compiler. Most third-party libraries are vendored in `externals/` and are
+fetched automatically when the repository is cloned recursively.
 
-You can find these at https://github.com/azahar-emu/azahar/milestones.
+```bash
+git clone --recursive https://github.com/Henriquehnnm/Epiphyllum.git
+cd Epiphyllum
+cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+ctest --test-dir build
+```
 
-# Join the conversation
+External dependencies that are not vendored:
 
-We have a community Discord server where you can chat about the project, keep up to date with the latest announcements, or coordinate emulator development.
+- **Qt 6** (Widgets, Multimedia, Concurrent; DBus on Linux; LinguistTools when
+  translations are enabled) for the desktop frontend
+- **SDL 2**, **Boost** (container, locale, serialization, iostreams),
+  **SoundTouch**, **libusb**, **OpenAL-Soft**
+- **Vulkan headers and loader** for the Vulkan backend
+- Optional: **FFmpeg**, **Cubeb**, **Discord RPC**
 
-Join at https://discord.gg/4ZjMpAp3M6
+Platform-specific notes:
 
-# Attribution
+- **Windows**: use the vcpkg toolchain as shown in `.ci/win-msvc.sh`, or the
+  MXE cross build in `.ci/win-mxe.sh`.
+- **macOS**: `.ci/macos.sh` and `.ci/macos-universal.sh` show the working
+  configuration (Conan or Homebrew dependencies).
+- **Linux**: `.ci/linux.sh` builds the AppImage and runs the test suite.
+- **Android**: open `src/android/` in Android Studio, or run
+  `./gradlew assembleVanillaRelease` as done in `.ci/android.sh`.
 
-Epiphyllum Emulator continues the legacy of the Azahar and Citra projects.
-The upstream Azahar logo is preserved for attribution:
+The scripts under `.ci/` are the reference for the exact flags and dependency
+versions that the continuous integration uses.
 
-![Azahar Emulator](https://azahar-emu.org/resources/images/logo/azahar-name-and-logo.svg)
+## Documentation
+
+- [User guide: graphics and scaling settings](docs/user_guide.md) — texture
+  filters, window adaptation filters, FSR 1 and its sharpness, ambient blur,
+  post-processing, internal resolution and scaling.
+- [Presentation pipeline](docs/presentation_pipeline.md) — the canonical order
+  of the graphics stages, the backends and their integration points.
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `src/core/` | Emulation core, services, save states and recording |
+| `src/common/` | Common types, settings and platform utilities |
+| `src/video_core/` | Rasterizers, renderers and host shaders |
+| `src/citra_qt/` | Qt desktop frontend |
+| `src/android/` | Android frontend (Kotlin, JNI and Gradle) |
+| `src/citra_libretro/` | libretro core adapter |
+| `src/citra_room*` | Multiplayer room host and its standalone executable |
+| `src/tests/` | Unit test suite (Catch2) |
+| `dist/` | Packaging, icons and themes |
+
+## Contributing
+
+Bug reports and pull requests are welcome in the
+[issue tracker](https://github.com/Henriquehnnm/Epiphyllum/issues) of this
+repository. Please include the build configuration, the backend in use and, when
+possible, the steps needed to reproduce the problem.
+
+The Qt frontend is translatable; the `.ts` files under `dist/languages/` are the
+source for every supported language.
+
+## License and credits
+
+Epiphyllum Emulator is free software, distributed under the GNU General Public
+License. The full text is in [`LICENSE.txt`](LICENSE.txt) and the licenses of
+the third-party components are listed in [`misc/licenses/`](misc/licenses) and in
+the header of each source file; some files keep their original GPLv2-or-later
+notices.
+
+The codebase derives from the Citra and Azahar emulators, and their copyright,
+license and attribution notices are preserved wherever their code remains.
+
+## Disclaimer
+
+Epiphyllum Emulator is not affiliated with, and has not been reviewed or
+endorsed by, Nintendo. All trademarks are the property of their respective
+owners. Please only use the emulator with games you legally own.

@@ -7,20 +7,20 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F5 — Documentação, estabilização e fechamento do Beta 1
-- Ação: nenhuma ativa; F5.A1 concluída
-- Microação: F5.A1.M3 — Validar, documentar e encerrar a ação (concluída)
+- Ação: F5.A11 — Reescrever o README com as informações reais do projeto
+- Microação: F5.A11.M1 — Escrever o novo README (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: F5.A0, F5.A1, F5.A8, F5.A9 e F5.A10 concluídas. F5.A2 e as demais
-  ações da F5 seguem pendentes; aguardando confirmação do desenvolvedor para
-  iniciar F5.A2.
+- Situação: F5.A0, F5.A1, F5.A8, F5.A9 e F5.A10 concluídas. F5.A11 foi
+  autorizada pelo desenvolvedor: o README herdado do Azahar foi substituído por
+  um texto próprio. F5.A2 e as demais ações da F5 seguem pendentes.
 
 ## Progresso
 
-- Última microação concluída: F5.A1.M3 — Validar, documentar e encerrar a ação
+- Última microação concluída: F5.A11.M1 — Escrever o novo README
 - Última ação concluída: F5.A1 — Atualizar a documentação de usuário
 - Última fase concluída e enviada: F4 — Apresentação, captura e dumping
-- Ação ativa: nenhuma
+- Ação ativa: F5.A11 — Reescrever o README com as informações reais do projeto
 
 ## Estado técnico
 
@@ -2170,6 +2170,41 @@ Concluída. A ação F5.A1 foi encerrada.
 
 Próxima ação: F5.A2 — atualizar a documentação de desenvolvimento, após
 confirmação do desenvolvedor.
+
+## Histórico da ação F5.A11
+
+Ação autorizada pelo desenvolvedor em 2026-12-13, imediatamente após a F5.A1.
+
+Decisões:
+
+- O novo `README.md` fica em inglês, por ser o documento público do projeto.
+- Nenhum badge, escudo, link ou imagem do Azahar permanece no texto; a única
+  URL externa é o repositório público do próprio projeto.
+- Nenhuma afirmação sobre "seguir o legado" do Azahar. A proveniência aparece
+  apenas no campo da licença, de forma neutra e factual.
+- Nenhuma promessa de release: o README informa que não há builds oficiais e
+  aponta o build a partir do código-fonte e os scripts de CI.
+- Nomes internos (`citra_qt`, `citra_libretro`, `citra_room`, `citra_cli`) são
+  preservados, conforme `AGENTS.md`.
+- O logo do topo usa o asset do próprio projeto (`dist/epiphyllum.png`).
+
+### F5.A11.M1 — Escrever o novo README
+
+Concluída.
+
+- `README.md` foi reescrito do zero com: identidade e logo, descrição honesta do
+  emulador, recursos realmente implementados, plataformas, requisitos desktop e
+  Android, build a partir do código-fonte com dependências não vendorizadas,
+  ponteiros para `docs/user_guide.md` e `docs/presentation_pipeline.md`, mapa do
+  repositório, contribuição, licença/proveniência e isenção.
+- Os fatos foram conferidos contra o código: enumerações de
+  `src/common/settings.h`, `src/video_core/window_adaptation_filter.h`,
+  `src/video_core/host_shaders/`, os alvos em `src/`, as opções do
+  `CMakeLists.txt` e os scripts de `.ci/`.
+- Nenhum badge, nenhum link externo além do repositório do próprio projeto e
+  nenhuma menção a "legado" do Azahar permanece no arquivo.
+
+Próxima microação: F5.A11.M2 — conferir referências internas ao README.
 
 ## Problemas conhecidos
 

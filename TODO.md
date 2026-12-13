@@ -304,6 +304,15 @@ proveniência, executar a validação final e preparar o fechamento da fase.
     partir das duas fontes, preservando nomes internos e caminhos existentes.
   - Validar o build, a janela Sobre e a suíte; registrar em `STATE.md`.
 
+- [ ] **F5.A11 — Reescrever o README com as informações reais do projeto**
+  - Reescrever o `README.md` do zero, sem badges, links ou identidade do
+    Azahar, e sem afirmar que segue o legado do Azahar.
+  - Documentar o que o projeto é, os recursos realmente implementados, as
+    plataformas, os requisitos, o build, a documentação, a estrutura do
+    repositório, a contribuição, a licença e a isenção.
+  - Validar links relativos e conferir os fatos contra o código antes de
+    encerrar; registrar em `STATE.md`.
+
 ## F6 — Qualidade visual avançada — início do Beta 2
 
 **Objetivo:** elevar a qualidade visual de assets estáticos no backend
