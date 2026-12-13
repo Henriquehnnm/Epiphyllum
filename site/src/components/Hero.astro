@@ -1,0 +1,148 @@
+---
+import { Image } from "astro:assets";
+import HeroConsole from "../assets/hero-console.jpg";
+import HeroArt from "../assets/hero-art.jpg";
+
+const trustItems = [
+  "OpenGL 4.3+",
+  "Vulkan 1.1",
+  "Windows",
+  "macOS",
+  "Linux",
+  "Android",
+];
+---
+
+<main id="inicio" class="mx-auto max-w-[1600px] border-x border-line">
+  <div class="grid h-12 grid-cols-4 border-b border-line" aria-hidden="true">
+    <span class="border-r border-line"></span>
+    <span class="border-r border-line"></span>
+    <span class="border-r border-line"></span>
+    <span></span>
+  </div>
+
+  <div
+    class="relative overflow-hidden border-b border-line px-4 pb-4 pt-6 lg:px-[4.2%]"
+    aria-hidden="true"
+  >
+    <div class="relative">
+      <span class="absolute left-0 top-0 h-2 w-2 bg-aqua"></span>
+      <span class="absolute right-0 top-0 h-2 w-2 bg-aqua"></span>
+      <div
+        class="text-balance font-display text-[clamp(45px,7.4vw,116px)] font-bold leading-none tracking-tight"
+      >
+        EPIPHYLLUM
+      </div>
+    </div>
+    <div class="mt-4 flex flex-wrap justify-between gap-4 text-[11px] uppercase tracking-[0.1em] text-muted">
+      <span class="before:mr-2 before:inline-block before:h-2 before:w-2 before:bg-aqua before:align-middle">
+        Emulação / código aberto
+      </span>
+      <span>Desktop + Android</span>
+    </div>
+  </div>
+
+  <section class="grid border-b border-line lg:grid-cols-[42%_58%] xl:grid-cols-[36%_44%_20%]">
+    <div class="flex flex-col items-start justify-between gap-8 px-5 py-8 lg:px-7">
+      <div>
+        <span class="mb-4 inline-block border border-line px-2 py-2 text-[11px] uppercase tracking-[0.09em] text-aqua">
+          Beta 1 em desenvolvimento • Código aberto
+        </span>
+        <h1 class="mt-4 text-balance font-display text-[clamp(32px,3.1vw,48px)] font-semibold leading-tight tracking-tight">
+          A experiência 3DS, refinada.
+        </h1>
+        <p class="mt-4 max-w-[460px] text-base text-muted">
+          Um emulador gratuito de Nintendo 3DS para desktop e Android. Qualidade
+          visual, fidelidade de captura e desempenho consistente, em um projeto
+          aberto.
+        </p>
+      </div>
+
+      <div class="flex w-full flex-wrap gap-2">
+        <a
+          href="#status"
+          class="inline-flex min-h-[48px] items-center bg-aqua px-5 text-[12px] font-semibold uppercase tracking-wider text-background transition hover:opacity-80"
+        >
+          Acompanhar desenvolvimento ↗
+        </a>
+        <a
+          href="#qualidade"
+          class="inline-flex min-h-[48px] items-center border border-line px-5 text-[12px] font-semibold uppercase tracking-wider text-text transition hover:border-aqua hover:text-aqua"
+        >
+          Conheça o projeto ↓
+        </a>
+      </div>
+
+      <p class="max-w-[450px] text-[12px] leading-relaxed text-muted">
+        Use seus próprios jogos e arquivos obtidos legalmente. Compatibilidade e
+        desempenho variam conforme o título e o dispositivo.
+      </p>
+    </div>
+
+    <div class="relative flex min-h-[330px] items-center justify-center border-line bg-panel px-5 py-8 lg:border-l lg:border-r">
+      <span class="absolute left-5 top-5 text-[11px] uppercase tracking-[0.1em] text-muted">
+        EPIPHYLLUM / EMULATOR
+      </span>
+      <Image
+        src={HeroConsole}
+        alt="Render de um console de duas telas em ambiente escuro"
+        width={1152}
+        height={864}
+        loading="eager"
+        fetchpriority="high"
+        format="jpg"
+        quality={82}
+        class="h-[min(64vh,460px)] w-auto max-w-full object-contain"
+      />
+      <span class="absolute bottom-5 right-5 text-[11px] uppercase tracking-[0.1em] text-muted">
+        Visualização / em breve
+      </span>
+    </div>
+
+    <aside class="hidden flex-col justify-between bg-panel xl:flex">
+      <div class="p-6">
+        <span class="text-[11px] uppercase tracking-[0.09em] text-aqua">
+          [ O QUE IMPORTA ]
+        </span>
+        <p class="mt-4 text-[15px] font-medium leading-relaxed text-text">
+          Um projeto aberto e honesto, construído com foco na experiência de quem
+          joga e de quem pesquisa.
+        </p>
+        <ul class="mt-6 flex flex-col gap-2">
+          <li class="border border-softline px-3 py-2 text-[13px] text-text">FSR 1</li>
+          <li class="border border-softline px-3 py-2 text-[13px] text-text">
+            Fidelidade de captura
+          </li>
+          <li class="border border-softline px-3 py-2 text-[13px] text-text">
+            Migração de dados
+          </li>
+        </ul>
+      </div>
+      <div class="flex aspect-square items-center justify-center border-t border-line bg-black">
+        <Image
+          src={HeroArt}
+          alt="Arte abstrata com duas folhas"
+          width={1152}
+          height={864}
+          loading="lazy"
+          format="jpg"
+          quality={80}
+          class="w-[88%] object-contain"
+        />
+      </div>
+      <div class="border-t border-line p-5 text-[11px] uppercase tracking-[0.08em] text-muted">
+        OpenGL 4.3+ / Vulkan 1.1
+      </div>
+    </aside>
+  </section>
+
+  <div class="grid grid-cols-2 border-b border-line md:grid-cols-3 lg:grid-cols-6" aria-label="Tecnologias e plataformas">
+    {
+      trustItems.map((item) => (
+        <div class="flex min-h-[80px] items-center justify-center border-r border-line px-2 text-center text-[clamp(11px,1.1vw,16px)] font-semibold last:border-r-0 lg:min-h-[80px]">
+          {item}
+        </div>
+      ))
+    }
+  </div>
+</main>

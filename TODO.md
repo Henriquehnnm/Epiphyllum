@@ -320,6 +320,24 @@ proveniência, executar a validação final e preparar o fechamento da fase.
     legalmente e backups criados pelo próprio usuário.
   - Validar os links dos assets e registrar o resultado em `STATE.md`.
 
+- [ ] **F5.A14 — Criar a landing page do projeto com Astro e Tailwind**
+  - Estruturar `site/` como projeto Astro + Tailwind CSS, preservando o design
+    escuro em frama recebido do desenvolvedor.
+  - Adaptar o conteúdo ao escopo real do projeto: qualidade visual, filtros,
+    desempenho, captura, plataformas, status, comunidade e legalidade.
+  - Usar apenas assets do próprio projeto e material de demonstração com nota
+    de direito autoral clara.
+  - Validar build estático e links do site; registrar em `STATE.md`.
+
+- [ ] **F5.A15 — Corrigir links externos hardcoded**
+  - Substituir links herdados do Azahar, Citra ou Lime3DS em interfaces e
+    recursos do produto, como os links de *Website*, *Source Code*,
+    *Contributors* e *License* da janela Sobre.
+  - Auditar também Android, Qt, empacotamento, documentação e demais arquivos
+    de recurso antes de encerrar.
+  - Preservar apenas URLs exigidas por licença, atribuição ou proveniência.
+  - Validar build, janela Sobre e suíte; registrar em `STATE.md`.
+
 ## F6 — Qualidade visual avançada — início do Beta 2
 
 **Objetivo:** elevar a qualidade visual de assets estáticos no backend

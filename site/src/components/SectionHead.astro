@@ -1,0 +1,30 @@
+---
+import "../styles/global.css";
+
+interface Props {
+  kicker: string;
+  title: string;
+  description?: string;
+  id?: string;
+}
+
+const { kicker, title, description, id } = Astro.props;
+---
+
+<div
+  id={id}
+  class="grid border-b border-softline lg:grid-cols-[25%_75%]"
+>
+  <div class="border-b border-softline px-5 py-7 lg:border-r lg:border-b-0 lg:px-6">
+    <span class="text-[11px] font-medium uppercase tracking-[0.09em] text-aqua">
+      {kicker}
+    </span>
+  </div>
+
+  <div class="flex flex-col items-start gap-5 px-5 py-7 lg:flex-row lg:items-end lg:justify-between lg:gap-7 lg:px-9">
+    <h2 class="text-balance font-display text-[clamp(27px,3.3vw,48px)] font-semibold leading-[1.1] tracking-tight">
+      {title}
+    </h2>
+    {description && <p class="max-w-[620px] text-sm text-muted">{description}</p>}
+  </div>
+</div>

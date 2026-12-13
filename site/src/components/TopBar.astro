@@ -1,0 +1,118 @@
+---
+import LogoMark from "../assets/logo-mark.png";
+
+const navItems = [
+  { label: "Recursos", href: "#recursos" },
+  { label: "Qualidade visual", href: "#qualidade" },
+  { label: "Plataformas", href: "#plataformas" },
+  { label: "Status", href: "#status" },
+  { label: "FAQ", href: "#faq" },
+];
+---
+
+<header class="sticky top-0 z-50 border-b border-line bg-background/95 backdrop-blur">
+  <div class="mx-auto flex min-h-[76px] max-w-[1600px] items-stretch px-4 lg:px-[4.2%]">
+    <a
+      href="#inicio"
+      class="flex min-w-0 items-center gap-3 pr-4 lg:w-1/4 lg:min-w-[235px] lg:border-r lg:border-line lg:px-7"
+      aria-label="Epiphyllum Emulator, início"
+    >
+      <img
+        src={LogoMark.src}
+        alt="Marca do Epiphyllum"
+        class="h-10 w-10 lg:h-11 lg:w-11 object-contain"
+        width={44}
+        height={44}
+      />
+      <span class="font-display text-sm font-bold tracking-tight lg:text-base">
+        EPIPHYLLUM
+        <small class="mt-1 block text-[10px] font-normal uppercase tracking-[0.2em] text-muted lg:text-[11px]">
+          Emulador / Código aberto
+        </small>
+      </span>
+    </a>
+
+    <button
+      id="menu-toggle"
+      type="button"
+      class="ml-auto inline-flex items-center rounded-none p-2 text-2xl leading-none text-text lg:hidden"
+      aria-label="Abrir menu"
+      aria-expanded="false"
+      aria-controls="primary-nav"
+    >
+      ☰
+    </button>
+
+    <nav
+      id="primary-nav"
+      class="hidden flex-1 items-center justify-center gap-4 px-4 lg:flex xl:gap-7"
+      aria-label="Navegação principal"
+    >
+      {
+        navItems.map((item) => (
+          <a
+            href={item.href}
+            class="whitespace-nowrap text-sm text-text/85 transition hover:text-aqua"
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="hidden items-center lg:flex lg:border-l lg:border-line lg:px-5">
+      <a
+        href="#status"
+        class="inline-flex min-h-[48px] items-center justify-center bg-aqua px-5 text-[12px] font-semibold uppercase tracking-wider text-background transition hover:opacity-80"
+      >
+        Acompanhar desenvolvimento ↗
+      </a>
+    </div>
+
+    <div class="flex items-center lg:hidden">
+      <a
+        href="#status"
+        class="inline-flex min-h-[40px] items-center bg-aqua px-3 text-[11px] font-semibold uppercase text-background"
+        aria-label="Acompanhar desenvolvimento"
+      >
+        Acompanhar
+      </a>
+    </div>
+  </div>
+</header>
+
+<script is:inline>
+  const menuToggle = document.getElementById("menu-toggle");
+  const nav = document.getElementById("primary-nav");
+
+  if (menuToggle && nav) {
+    menuToggle.addEventListener("click", () => {
+      const open = nav.classList.toggle("hidden") === false;
+      menuToggle.setAttribute("aria-expanded", String(open));
+      menuToggle.setAttribute("aria-label", open ? "Fechar menu" : "Abrir menu");
+      nav.classList.toggle("flex", open);
+      nav.classList.toggle("absolute", open);
+      nav.classList.toggle("inset-x-0", open);
+      nav.classList.toggle("top-[76px]", open);
+      nav.classList.toggle("border-b", open);
+      nav.classList.toggle("border-line", open);
+      nav.classList.toggle("bg-background", open);
+      nav.classList.toggle("py-6", open);
+      nav.classList.toggle("flex-col", open);
+      nav.classList.toggle("items-start", open);
+      nav.classList.toggle("lg:flex", true);
+    });
+
+    nav.addEventListener("click", (event) => {
+      if (!event.target.closest("a")) {
+        return;
+      }
+
+      nav.classList.add("hidden");
+      nav.classList.remove("flex", "absolute", "inset-x-0", "top-[76px]", "border-b", "border-line", "bg-background", "py-6", "flex-col", "items-start");
+      nav.classList.add("lg:flex");
+      menuToggle.setAttribute("aria-expanded", "false");
+      menuToggle.setAttribute("aria-label", "Abrir menu");
+    });
+  }
+</script>

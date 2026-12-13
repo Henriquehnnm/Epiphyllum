@@ -1,0 +1,19 @@
+---
+interface Props {
+  mark: string;
+  title: string;
+  description: string;
+}
+
+const { mark, title, description } = Astro.props;
+---
+
+<article
+  class="min-h-0 border-b border-softline px-5 py-7 lg:min-h-[190px] lg:border-b-0 lg:border-r lg:[&:nth-child(3n)]:border-r-0 lg:last:border-b-0"
+>
+  <div class="mb-5 text-xl leading-none text-aqua" aria-hidden="true">
+    {mark}
+  </div>
+  <h3 class="mb-2 text-[15px] font-semibold leading-snug text-text">{title}</h3>
+  <p class="max-w-[390px] text-sm text-muted">{description}</p>
+</article>

@@ -7,21 +7,23 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F5 — Documentação, estabilização e fechamento do Beta 1
-- Ação: nenhuma ativa; F5.A13 concluída
-- Microação: F5.A13.M1 — Gerar assets, adicionar seção e nota ao README (concluída)
+- Ação: F5.A14 — Criar a landing page do projeto com Astro e Tailwind
+- Microação: F5.A14.M1 — Estruturar Astro, Tailwind e layout base (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
 - Situação: F5.A0, F5.A1, F5.A8, F5.A9, F5.A10, F5.A11 e F5.A13 concluídas.
   F5.A12 foi cancelada antes do build `.3dsx` e a demo original foi removida.
-  F5.A2 e as demais ações da F5 seguem pendentes.
+  F5.A14 foi autorizada para criar a landing page. F5.A15 foi adicionada à fila
+  por decisão do desenvolvedor para corrigir links externos hardcoded. F5.A2 e
+  as demais ações da F5 seguem pendentes.
 
 ## Progresso
 
-- Última microação concluída: F5.A13.M1 — Gerar assets, adicionar seção e nota
-  ao README
+- Última microação concluída: F5.A14.M1 — Estruturar Astro, Tailwind e layout
+  base
 - Última ação concluída: F5.A13 — Publicar capturas de demonstração no README
 - Última fase concluída e enviada: F4 — Apresentação, captura e dumping
-- Ação ativa: nenhuma
+- Ação ativa: F5.A14 — Criar a landing page do projeto com Astro e Tailwind
 
 ## Estado técnico
 
@@ -2295,6 +2297,28 @@ Concluída.
   ação; apenas as capturas de tela reduzidas.
 - Validação: links relativos para os três arquivos conferidos, todos existentes;
   regra de espaços em branco do CI sem ocorrências.
+
+## Histórico da ação F5.A14
+
+Ação autorizada pelo desenvolvedor em 2026-12-13.
+
+### F5.A14.M1 — Estruturar Astro, Tailwind e layout base
+
+Concluída.
+
+- Criado `site/` como projeto Astro 5.18 + Tailwind CSS 3.4, separado do build
+  do emulador.
+- Configurados `package.json`, `astro.config.mjs`, `tailwind.config.cjs`,
+  `tsconfig.json`, `.gitignore` e tokens do design em `src/styles/global.css`.
+- Criados `BaseLayout.astro`, `TopBar.astro`, `SectionHead.astro`,
+  `FeatureCard.astro`, `Hero.astro` e a página inicial com o frame escuro, o
+  topo, o hero e a barra de confiança.
+- Assets visuais do design fornecidos pelo desenvolvedor foram otimizados e
+  versionados em `site/src/assets/`.
+- Validação: `npm install` concluído e `npm run build` gerou a saída estática em
+  `site/dist/`. Nenhum artefato de build foi versionado.
+
+Próxima microação: F5.A14.M2 — implementar o conteúdo completo da landing page.
 
 ## Problemas conhecidos
 
