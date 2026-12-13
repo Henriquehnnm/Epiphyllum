@@ -11,9 +11,10 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 - Microação: F5.A11.M3 — Validar, documentar e encerrar a ação (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: F5.A0, F5.A1, F5.A8, F5.A9, F5.A10 e F5.A11 concluídas. F5.A2 e as
-  demais ações da F5 seguem pendentes; aguardando confirmação do desenvolvedor
-  para iniciar F5.A2.
+- Situação: F5.A0, F5.A1, F5.A8, F5.A9, F5.A10 e F5.A11 concluídas. F5.A12 —
+  criar uma demo original do projeto para capturas de tela — foi adicionada ao
+  roadmap por decisão do desenvolvedor e aguarda planejamento (plan mode).
+  F5.A2 e as demais ações da F5 seguem pendentes.
 
 ## Progresso
 

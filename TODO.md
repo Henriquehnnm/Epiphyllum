@@ -313,6 +313,20 @@ proveniência, executar a validação final e preparar o fechamento da fase.
   - Validar links relativos e conferir os fatos contra o código antes de
     encerrar; registrar em `STATE.md`.
 
+- [ ] **F5.A12 — Criar uma demo original do projeto para capturas de tela**
+  - Produzir uma demonstração própria, extremamente curta e visualmente
+    impressionante, que execute no emulador, para gerar capturas de tela sem
+    depender de jogos de terceiros nem de propriedade intelectual alheia.
+  - Usar apenas arte, áudio e código autorais do projeto, com licença clara e
+    sem referências a marcas, personagens, músicas ou conteúdo protegido da
+    Nintendo ou de outras desenvolvedoras.
+  - Manter a mecânica simples e a duração curta: poucas cenas, loop fácil de
+    entender, estética marcante; nada de sistemas complexos.
+  - Definir como a demo é construída e versionada (alvo homebrew 3DS nativo ou
+    alvo interno de teste) e como as capturas são geradas de forma reprodutível.
+  - Registrar dependências de toolchain, limitações e resultado das capturas em
+    `STATE.md`.
+
 ## F6 — Qualidade visual avançada — início do Beta 2
 
 **Objetivo:** elevar a qualidade visual de assets estáticos no backend
