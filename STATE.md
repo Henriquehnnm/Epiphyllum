@@ -7,22 +7,22 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F5 — Documentação, estabilização e fechamento do Beta 1
-- Ação: F5.A15 — Corrigir links externos hardcoded em produto e recursos
+- Ação: nenhuma ativa; F5.A15 concluída
 - Microação: F5.A15.M2 — Corrigir os links do Qt e do Android (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
 - Situação: F5.A0, F5.A1, F5.A8, F5.A9, F5.A10, F5.A11 e F5.A13 concluídas.
   F5.A12 foi cancelada antes do build `.3dsx` e a demo original foi removida.
   F5.A14 foi autorizada para criar a landing page e foi concluída. F5.A15 foi
-  autorizada pelo desenvolvedor para corrigir links externos hardcoded. F5.A2 e
-  as demais ações da F5 seguem pendentes.
+  autorizada e está concluída: os links herdados em Qt, Android e traduções foram
+  substituídos. F5.A2 e as demais ações da F5 seguem pendentes.
 
 ## Progresso
 
 - Última microação concluída: F5.A15.M2 — Corrigir os links do Qt e do Android
 - Última ação concluída: F5.A13 — Publicar capturas de demonstração no README
 - Última fase concluída e enviada: F4 — Apresentação, captura e dumping
-- Ação ativa: F5.A15 — Corrigir links externos hardcoded em produto e recursos
+- Ação ativa: nenhuma
 
 ## Estado técnico
 
@@ -2417,6 +2417,29 @@ Concluída.
   `citra_meta` concluído com sucesso.
 
 Próxima microação: F5.A15.M3 — validar build, Sobre e documentar.
+
+### F5.A15.M3 — Validar build, Sobre e documentar
+
+Concluída. A ação F5.A15 foi encerrada.
+
+- `cmake --build ... --target citra_meta -j$(nproc)` concluído sem erros após as
+  correções.
+- Captura da janela Sobre via `QWidget::grab()` com preload de `action_About`
+  confirmou os links novos: **Website**, **Source Code**, **Contributors** e
+  **License** apontando para o repositório do Epiphyllum.
+- `ctest --output-on-failure -j$(nproc)`: 97/97 entradas aprovadas, com as
+  mesmas 5 puladas de DSP/áudio e 0 falhas.
+- XML dos resources Android e `aboutdialog.ui` parseado sem erro; as 27
+  traduções `.ts` versionadas também parsearam sem erro.
+- Verificação final: nenhum link herdado de produto restou em `src` e
+  `dist/languages`, exceto o comentário de proveniência preservado em
+  `src/video_core/pica/shader_unit.h`.
+- `dist/compatibility_list` continua um submódulo intacto: suas mudanças
+  exigiriam uma decisão de submódulo, fora do escopo desta ação.
+- `TODO.md` marca F5.A15 como concluída.
+
+Próxima ação: F5.A2 — atualizar a documentação de desenvolvimento, após
+confirmação do desenvolvedor.
 
 ## Problemas conhecidos
 
