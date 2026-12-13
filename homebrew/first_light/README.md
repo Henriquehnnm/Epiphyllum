@@ -17,6 +17,16 @@ logo supplied by the developer for Epiphyllum Emulator.
 
 The SMDH icon is generated from that logo at build time.
 
+## Controls
+
+- **A**: start the demo, or play again after the bloom scene.
+- **D-pad / Circle Pad**: move the light.
+- **Select**: enter the three frozen photo framings; press again to cycle them.
+- **Start**: pause or resume outside the photo framings.
+
+The framings are deterministic: they rebuild the same state every time, so the
+capture procedure does not depend on wall-clock timing.
+
 ## Structure
 
 - `src/` — demo code, shared between the 3DS build and the host preview

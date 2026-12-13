@@ -107,6 +107,76 @@ int main(void) {
         }
     }
 
+    // Pausing must stop the fixed update loop, and resuming must advance it again.
+    game_state_t gameplay_state;
+    input_state_t pause_input = smoke_no_input;
+    pause_input.resume = true;
+
+    game_init(&gameplay_state, 20260213u);
+    game_update(&gameplay_state, &pause_input);
+    assert(gameplay_state.paused == true);
+
+    const u32 paused_tick = gameplay_state.tick;
+    game_update(&gameplay_state, &smoke_no_input);
+    assert(gameplay_state.tick == paused_tick);
+
+    game_update(&gameplay_state, &pause_input);
+    assert(gameplay_state.paused == false);
+    game_update(&gameplay_state, &smoke_no_input);
+    assert(gameplay_state.tick == paused_tick + 1u);
+
+    // Selecting the photo action enters the frozen framings, moves through
+    // them, and the resume action returns to play.
+    input_state_t photo_input = smoke_no_input;
+    photo_input.photo = true;
+    game_update(&gameplay_state, &photo_input);
+    assert(gameplay_state.photo_mode == true);
+    assert(gameplay_state.selected_photo == 0u);
+
+    game_update(&gameplay_state, &photo_input);
+    assert(gameplay_state.selected_photo == 1u);
+    assert(gameplay_state.tick == 174u);
+
+    input_state_t resume_input = smoke_no_input;
+    resume_input.resume = true;
+    game_update(&gameplay_state, &resume_input);
+    assert(gameplay_state.photo_mode == false);
+    assert(gameplay_state.scene == SCENE_PLAY);
+
+    // Directional input starts the interactive game and moves the light.
+    input_state_t move_right = smoke_no_input;
+    move_right.right = true;
+    input_state_t start_input = smoke_no_input;
+    start_input.confirm = true;
+
+    game_init(&gameplay_state, 20260213u);
+    game_update(&gameplay_state, &start_input);
+    assert(gameplay_state.scene == SCENE_PLAY);
+    assert(gameplay_state.interactive == true);
+
+    const float start_x = gameplay_state.player.x;
+    for (u32 i = 0; i < 20u; ++i) {
+        game_update(&gameplay_state, &move_right);
+    }
+    assert(gameplay_state.player.x > start_x);
+    assert(gameplay_state.player.x <= (float)FIRST_LIGHT_TOP_WIDTH);
+
+    // Teleporting the light to each seed deterministically collects all five
+    // seeds, spends their particles, and reaches the bloom scene.
+    game_init(&gameplay_state, 20260213u);
+    gameplay_state.scene = SCENE_PLAY;
+    gameplay_state.interactive = true;
+    for (u32 seed = 0; seed < FIRST_LIGHT_SEED_COUNT; ++seed) {
+        gameplay_state.player.x = gameplay_state.seeds[seed].x;
+        gameplay_state.player.y = gameplay_state.seeds[seed].y;
+        game_update(&gameplay_state, &smoke_no_input);
+    }
+
+    assert(gameplay_state.collected == FIRST_LIGHT_SEED_COUNT);
+    assert(gameplay_state.scene == SCENE_BLOOM);
+    assert(gameplay_state.bloom == 1.0f);
+    assert(gameplay_state.particle_count <= 256u);
+
     // The first photo framing must stay frozen and reproducible. Rebuilding
     // the same photo state has to produce exactly the same rendered pixels.
     const u32 photo_checksum_first = smoke_render_checksum(&state, 1u);

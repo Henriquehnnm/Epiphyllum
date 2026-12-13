@@ -200,6 +200,18 @@ static void render_dust(const game_state_t* state, surface_t* surface) {
     }
 }
 
+static void render_particles(const game_state_t* state, surface_t* surface) {
+    for (u32 i = 0; i < state->particle_count; ++i) {
+        const particle_t* particle = &state->particles[i];
+        if (particle->life <= 0.0f) {
+            continue;
+        }
+
+        render_fill_circle(surface, particle->position.x, particle->position.y,
+                           particle->size, particle->color);
+    }
+}
+
 static void render_horizon(surface_t* surface) {
     render_glow(surface, 200.0f, 236.0f, 52.0f, FIRST_LIGHT_TEAL, 0.24f);
     render_glow(surface, 70.0f, 228.0f, 20.0f, FIRST_LIGHT_CYAN, 0.14f);
@@ -268,7 +280,9 @@ static void render_bottom_hud(const game_state_t* state, surface_t* surface) {
                            collected ? FIRST_LIGHT_GOLD : FIRST_LIGHT_TEAL);
     }
 
-    if (state->photo_mode) {
+    if (state->paused) {
+        render_center_text(surface, "PAUSED", 26u, 2u, FIRST_LIGHT_LIGHT);
+    } else if (state->photo_mode) {
         char photo_text[16];
         photo_text[0] = 'P';
         photo_text[1] = 'H';
@@ -294,6 +308,7 @@ void render_frame(const game_state_t* state, surface_t* top, surface_t* bottom) 
     render_stars(state, top);
     render_dust(state, top);
     render_horizon(top);
+    render_particles(state, top);
 
     if (state->scene == SCENE_TITLE) {
         render_flower(top, center_x, center_y, state->collected,

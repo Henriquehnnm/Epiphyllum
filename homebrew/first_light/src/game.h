@@ -31,6 +31,7 @@ typedef struct game_state {
     u32 selected_photo;
 
     bool photo_mode;
+    bool paused;
     bool interactive;
 
     scene_t scene;
@@ -44,6 +45,7 @@ typedef struct game_state {
     float bloom;
     float title_time;
     float attract_time;
+    float reset_timer;
     u32 seed;
 
     vec2_t stars[FIRST_LIGHT_STAR_COUNT];

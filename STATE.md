@@ -8,7 +8,7 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 - Fase: F5 — Documentação, estabilização e fechamento do Beta 1
 - Ação: F5.A12 — Criar uma demo original do projeto para capturas de tela
-- Microação: F5.A12.M2 — Implementar renderer determinístico e enquadramentos (concluída)
+- Microação: F5.A12.M3 — Implementar gameplay e controles (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
 - Situação: F5.A0, F5.A1, F5.A8, F5.A9, F5.A10 e F5.A11 concluídas. F5.A12 foi
@@ -2350,6 +2350,39 @@ Validações executadas em `homebrew/first_light/`:
 - Nenhum artefato de build foi versionado.
 
 Próxima microação: F5.A12.M3 — implementar gameplay e controles.
+
+### F5.A12.M3 — Implementar gameplay e controles
+
+Concluída.
+
+- Movimento interativo com aceleração, amortecimento, velocidade máxima e
+  limitação de posição nas duas telas.
+- Modo atração sem input: a luz segue a semente livre mais próxima e prova o
+  laço completo sem interação.
+- Coleta das cinco sementes, explosão de partículas, floração e retorno ao
+  estado inicial depois de um tempo determinado.
+- Controles implementados no estado lógico: `A` inicia ou reinicia,
+  direcionais movem, `Select` entra e percorre os três enquadramentos
+  fotográficos, `Start` pausa ou retoma.
+- Partículas passaram a ser renderizadas e a tela inferior passou a mostrar
+  o estado de pausa.
+- Smoke test ampliado cobrindo pausa, congelamento em modo fotográfico,
+  ciclo dos enquadramentos, movimento, coleta determinística das cinco
+  sementes e limite de partículas.
+
+Validações executadas em `homebrew/first_light/`:
+
+- `make all`: build e smoke test sem warnings.
+- `make sanitize`: build e smoke test com `-fsanitize=address,undefined`,
+  sem erros.
+- `make run-preview`: 12 frames de movimento gerados.
+- Verificação visual do preview host nos ticks 40, 60 e 220: título, título
+  e cena de jogo com a luz em movimento.
+- Nenhuma alocação foi introduzida no caminho de atualização; as partículas
+  usam array fixo e contador limitado a 256.
+- Nenhum artefato de build foi versionado.
+
+Próxima microação: F5.A12.M4 — construir `.3dsx` e executar no emulador.
 
 ## Problemas conhecidos
 
