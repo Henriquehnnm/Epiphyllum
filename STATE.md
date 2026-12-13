@@ -2206,6 +2206,26 @@ Concluída.
 
 Próxima microação: F5.A11.M2 — conferir referências internas ao README.
 
+### F5.A11.M2 — Conferir referências internas ao README
+
+Concluída.
+
+- Nenhum arquivo do repositório referencia seções do README herdado; as únicas
+  referências internas ao README estão em `docs/user_guide.md`, `AGENTS.md` e em
+  registros históricos do próprio `STATE.md`.
+- A frase do `docs/user_guide.md` foi ajustada para o novo README: passou a
+  citar requisitos, atribuição e build, em vez de "installation".
+- A verificação de links relativos cobriu todos os `.md` versionados (exceto
+  `externals/`): todos os destinos existem. A única pendência apontada é
+  preexistente em `.github/PULL_REQUEST_TEMPLATE.md`, que usa URL relativa do
+  GitHub (`../blob/master/.github/ignore_unless_human.png?raw=true`); o arquivo
+  existe, o link é válido na renderização do GitHub e não foi alterado.
+- `dist/languages/README.md` continua citando Transifex/Citra como canal de
+  sincronização; a política de tradução não foi alterada nesta ação e segue
+  registrada como pendência desde a F0.A2.
+
+Próxima microação: F5.A11.M3 — validar, documentar e encerrar a ação.
+
 ## Problemas conhecidos
 
 ### 2026-12-13 — Direção do FSR Sharpness divergente entre comentário e shader

@@ -10,7 +10,7 @@ frontend. The Android frontend exposes the same settings with the same
 semantics.
 
 > Epiphyllum Emulator is not affiliated with or endorsed by Nintendo. See the
-> [README](../README.md) for installation, requirements and attribution.
+> [README](../README.md) for requirements, attribution and building from source.
 
 ## 1. Three stages that are often confused
 
