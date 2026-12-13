@@ -7,14 +7,13 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F5 — Documentação, estabilização e fechamento do Beta 1
-- Ação: nenhuma ativa; F5.A11 concluída
-- Microação: F5.A11.M3 — Validar, documentar e encerrar a ação (concluída)
+- Ação: F5.A12 — Criar uma demo original do projeto para capturas de tela
+- Microação: F5.A12.M1 — Estruturar o projeto homebrew e o preview host (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: F5.A0, F5.A1, F5.A8, F5.A9, F5.A10 e F5.A11 concluídas. F5.A12 —
-  criar uma demo original do projeto para capturas de tela — foi adicionada ao
-  roadmap por decisão do desenvolvedor e aguarda planejamento (plan mode).
-  F5.A2 e as demais ações da F5 seguem pendentes.
+- Situação: F5.A0, F5.A1, F5.A8, F5.A9, F5.A10 e F5.A11 concluídas. F5.A12 foi
+  iniciada após planejamento explícito com o desenvolvedor. F5.A2 e as demais
+  ações da F5 seguem pendentes.
 
 ## Progresso
 
@@ -22,7 +21,7 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 - Última ação concluída: F5.A11 — Reescrever o README com as informações reais
   do projeto
 - Última fase concluída e enviada: F4 — Apresentação, captura e dumping
-- Ação ativa: nenhuma
+- Ação ativa: F5.A12 — Criar uma demo original do projeto para capturas de tela
 
 ## Estado técnico
 
@@ -2270,6 +2269,56 @@ Concluída. A ação F5.A11 foi encerrada.
 
 Próxima ação: F5.A2 — atualizar a documentação de desenvolvimento, após
 confirmação do desenvolvedor.
+
+## Histórico da ação F5.A12
+
+Ação autorizada pelo desenvolvedor em 2026-12-13 após planejamento explícito.
+Entregável principal: homebrew nativo `.3dsx`, fora do código do emulador.
+
+Decisões registradas no `.local_todo.md`:
+
+- Conteúdo e código autorais; nenhum asset, fonte, música, modelo, ROM,
+  firmware, chave ou marca de terceiros.
+- Stack do homebrew: C11 + libctru 2D, sem citro3d, shaders PICA, ROMFS,
+  áudio, `.cia` ou chaves.
+- Preview host sem SDL, compartilhando lógica e renderer.
+- Determinismo com seed fixa, ticks fixos e futuros enquadramentos
+  fotográficos via `SELECT`.
+- Toolchain `.3dsx` isolado em container; nada vendorizado no repositório.
+
+### F5.A12.M1 — Estruturar o projeto homebrew e o preview host
+
+Concluída.
+
+- Criado `homebrew/first_light/` com Makefile host, preview headless, smoke
+  test, README e `.gitignore` de artefatos.
+- Criados `platform.h`, `game.h/c`, `render.h/c`, `font.h/c` e
+  `platform_host.c`; o renderer inicial já produz as telas superior e inferior.
+- Criada a fonte 3x5 original usada pelos textos do demo.
+- Nenhum arquivo do emulador foi alterado.
+
+Problema encontrado e corrigido na própria microação:
+
+- A primeira renderização exibia texto trocado porque a tabela de glifos
+  começava com uma entrada a menos que o necessário, deslocando o alfabeto em
+  uma posição.
+- Adicionado teste de regressão no smoke test comparando o glifo `A` pixel a
+  pixel com o padrão autoral, e um segundo teste de métrica do texto.
+- Ambas as verificações passaram após a correção.
+
+Validações executadas em `homebrew/first_light/`:
+
+- `make clean && make -j$(nproc)`: build host sem warnings.
+- `make sanitize`: build e smoke test com `-fsanitize=address,undefined`,
+  sem erros.
+- `./build-host/smoke-test`: smoke test aprovado.
+- `make run-preview`: 12 frames PPM gerados para as duas telas.
+- Determinismo inicial: `compare -metric RMSE` entre duas execuções do mesmo
+  tick retornou `0 (0)`.
+- Nenhum artefato de build foi versionado.
+
+Próxima microação: F5.A12.M2 — implementar renderer determinístico e
+enquadramentos.
 
 ## Problemas conhecidos
 

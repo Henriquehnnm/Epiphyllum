@@ -1,0 +1,6 @@
+build-host/
+build-3ds/
+*.3dsx
+*.smdh
+*.elf
+*.bin
