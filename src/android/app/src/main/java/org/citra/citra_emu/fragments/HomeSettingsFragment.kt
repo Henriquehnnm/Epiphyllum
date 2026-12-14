@@ -258,8 +258,12 @@ class HomeSettingsFragment : Fragment() {
             requireContext(),
             PermissionsHandler.citraDirectory
         )?.findFile("log")
-        val currentLog = logDirectory?.findFile("azahar_log.txt")
-        val oldLog = logDirectory?.findFile("azahar_log.old.txt")
+        // Prefer the current log name and fall back to the pre-rename names so
+        // logs written by earlier builds can still be shared.
+        val currentLog = logDirectory?.findFile("epiphyllum_log.txt")
+            ?: logDirectory?.findFile("azahar_log.txt")
+        val oldLog = logDirectory?.findFile("epiphyllum_log.old.txt")
+            ?: logDirectory?.findFile("azahar_log.old.txt")
 
         val intent = Intent().apply {
             action = Intent.ACTION_SEND

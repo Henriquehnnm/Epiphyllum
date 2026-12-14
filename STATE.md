@@ -8,7 +8,7 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 - Fase: F5.P1 — Distribuição pós-Beta 1
 - Ação: F5.A7 — Concluir a renomeação de distribuição no Android e macOS
-- Microação: F5.A7.M4 — Renomear `LOG_FILE` com compatibilidade de leitura (em execução)
+- Microação: F5.A7.M5 — Renomear a identidade do bundle macOS (em execução)
 - Branch: `master`
 - Upstream: `origin/master`
 - Situação: F5.A0, F5.A1, F5.A2, F5.A3, F5.A4, F5.A6, F5.A8, F5.A9, F5.A10,
@@ -2846,6 +2846,25 @@ Concluída.
   mostra `application-label: 'Epiphyllum'`.
 
 Próxima microação: F5.A7.M4 — renomear `LOG_FILE` com compatibilidade.
+
+### F5.A7.M4 — Renomear `LOG_FILE` com compatibilidade de leitura
+
+Concluída.
+
+- `src/common/common_paths.h`: `LOG_FILE` passou de `azahar_log.txt` para
+  `epiphyllum_log.txt`. A rotação existente continua gerando
+  `epiphyllum_log.old.txt`.
+- `HomeSettingsFragment.shareLog()` procura primeiro os nomes novos e usa os
+  nomes antigos como fallback, para logs gerados por builds anteriores.
+- `DocumentsTree.kt`: comentário atualizado para o novo nome.
+- Build `assembleVanillaDebug` concluído em 49s.
+- Verificação no APK: `lib/arm64-v8a/libcitra-android.so` contém
+  `epiphyllum_log.txt` e não contém `azahar_log.txt`.
+- Efeito colateral documentado: o nome do log muda em todas as plataformas,
+  porque `LOG_FILE` é compartilhado; não há documento do projeto citando o
+  nome antigo.
+
+Próxima microação: F5.A7.M5 — renomear a identidade do bundle macOS.
 
 ## Problemas conhecidos
 
