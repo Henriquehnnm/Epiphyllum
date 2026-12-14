@@ -271,7 +271,7 @@ proveniência, executar a validação final e preparar o fechamento da fase.
   - Confirmar atribuições e avisos legais preservados.
   - Registrar a revisão em `STATE.md`.
 
-- [ ] **F5.A4 — Executar a validação final multiplataforma**
+- [x] **F5.A4 — Executar a validação final multiplataforma**
   - Compilar os alvos aplicáveis e executar a suíte de testes.
   - Validar OpenGL, Vulkan, GLES e caminhos de fallback disponíveis.
   - Registrar resultados e limitações em `STATE.md`.

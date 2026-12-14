@@ -7,8 +7,8 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F5 — Documentação, estabilização e fechamento do Beta 1
-- Ação: F5.A4 — Executar a validação final multiplataforma
-- Microação: F5.A4.M2 — Compilar alvos aplicáveis e executar a suíte (concluída)
+- Ação: nenhuma ativa; F5.A4 concluída
+- Microação: F5.A4.M3 — Validar backends/fallbacks disponíveis e documentar (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
 - Situação: F5.A0, F5.A1, F5.A8, F5.A9, F5.A10, F5.A11, F5.A13, F5.A14,
@@ -20,11 +20,11 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 - Última microação concluída: F5.A16.M1 — Ajustar `AGENTS.md` e `TODO.md`
 - Última microação concluída: F5.A2.M3 — Linkar, validar e encerrar a ação
 - Última microação concluída: F5.A3.M3 — Validar, registrar e encerrar a ação
-- Última microação concluída: F5.A4.M2 — Compilar alvos aplicáveis e executar a
-  suíte
-- Última ação concluída: F5.A3 — Revisar licenças e proveniência
+- Última microação concluída: F5.A4.M3 — Validar backends/fallbacks disponíveis
+  e documentar
+- Última ação concluída: F5.A4 — Executar a validação final multiplataforma
 - Última fase concluída e enviada: F4 — Apresentação, captura e dumping
-- Ação ativa: F5.A4 — Executar a validação final multiplataforma
+- Ação ativa: nenhuma
 
 ## Estado técnico
 
@@ -2620,6 +2620,33 @@ Concluída.
 
 Próxima microação: F5.A4.M3 — validar backends/fallbacks disponíveis e
 documentar.
+
+### F5.A4.M3 — Validar backends/fallbacks disponíveis e documentar
+
+Concluída. A ação F5.A4 foi encerrada.
+
+- Binário validado: `bin/Release/epiphyllum --version` retornou
+  `Epiphyllum 7d88fd9`.
+- OpenGL validado por `glxinfo -B`: Mesa Intel Iris Xe, direct rendering Yes,
+  OpenGL Core Profile 4.6, atendendo o requisito de OpenGL 4.3.
+- Vulkan validado por `vulkaninfo --summary`: API 1.4.354, Mesa 26.2.8,
+  dispositivos Intel Iris Xe e llvmpipe, atendendo o requisito de Vulkan 1.1.
+- Conjunto `[video_core]` executado diretamente em `bin/Release/tests`:
+  1024 asserts em 64 casos, todos aprovados.
+- Backend software e caminhos de fallback continuam cobertos pelos testes de
+  adaptação, composição, transporte final, screenshot e video dumping.
+- `TODO.md` marca F5.A4 como concluída.
+
+Limitações registradas:
+
+- Android e GLES não foram validados: sem SDK/NDK e sem adb no ambiente.
+- macOS e iOS não foram validados: sem toolchain Apple no ambiente.
+- Windows e engine de empacotamento não foram validados localmente; a CI cobre
+  esses caminhos, mas a validação local atual é Linux.
+- O ambiente Vulkan tem avisos do loader sobre extensões de display do ICD;
+  isso foi registrado, não tratado como falha do emulador.
+
+Próxima ação: F5.A5 — encerrar o Beta 1 e preparar o push.
 
 ## Problemas conhecidos
 
