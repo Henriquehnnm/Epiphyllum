@@ -7,14 +7,15 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F5 — Documentação, estabilização e fechamento do Beta 1
-- Ação: F5.A17 — Publicar a release Beta 1 no GitHub
-- Microação: F5.A17.M2 — Atualizar README e roadmap/estado (concluída)
+- Ação: nenhuma ativa; F5.A17 concluída
+- Microação: F5.A17.M3 — Publicar release no GitHub e registrar o resultado
+  (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
 - Situação: F5.A0, F5.A1, F5.A2, F5.A3, F5.A4, F5.A6, F5.A8, F5.A9, F5.A10,
-  F5.A11, F5.A13, F5.A14, F5.A15 e F5.A16 concluídas. F5.A12 foi cancelada e a
-  demo original removida. F5.A7 foi movida para F5.P1. F5.A5 está concluída: o push do fechamento foi executado e a fase F5 do
-  Beta 1 está fechada.
+  F5.A11, F5.A13, F5.A14, F5.A15, F5.A16, F5.A5 e F5.A17 concluídas. F5.A12 foi
+  cancelada e a demo original removida. F5.A7 foi movida para F5.P1. O Beta 1
+  está fechado e a pré-release `epi-v0.1.0-beta.1` está publicada no GitHub.
 
 ## Progresso
 
@@ -22,8 +23,11 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 - Última fase concluída e enviada: F5 — Documentação, estabilização e fechamento do Beta 1
 - Push do fechamento do Beta 1 executado: `origin/master` de
   `15ece98a6..6fce3b218`.
-- Ação ativa: F5.A17 — Publicar a release Beta 1 no GitHub
-- Última microação concluída: F5.A17.M2 — Atualizar README e roadmap/estado
+- Ação ativa: nenhuma
+- Última microação concluída: F5.A17.M3 — Publicar release no GitHub e registrar
+  o resultado
+- Release publicada: `epi-v0.1.0-beta.1` (pré-release, somente código-fonte)
+  em `https://github.com/Henriquehnnm/Epiphyllum/releases/tag/epi-v0.1.0-beta.1`
 
 ## Estado técnico
 
@@ -2728,6 +2732,25 @@ Concluída.
 
 Próxima microação: F5.A17.M3 — publicar release no GitHub e registrar o
 resultado.
+
+### F5.A17.M3 — Publicar release no GitHub e registrar o resultado
+
+Concluída.
+
+- Commit das notas e do README enviado a `origin/master`
+  (`3ab02fd26..d6a9ab3b6`).
+- Release criada com `gh release create`:
+  - tag: `epi-v0.1.0-beta.1`;
+  - título: `Epiphyllum Emulator Beta 1`;
+  - alvo: `master`;
+  - tipo: pré-release (`--prerelease --latest=false`);
+  - anexos: nenhum (somente código-fonte).
+- Verificação por `gh release view`: `isPrerelease: true`, publicado em
+  `2026-12-14T11:56:15Z`.
+- URL: `https://github.com/Henriquehnnm/Epiphyllum/releases/tag/epi-v0.1.0-beta.1`
+- Nenhuma tag existente foi reescrita e nenhum binário foi anexado.
+
+Ação F5.A17 concluída. `TODO.md` marca a ação como concluída.
 
 ## Problemas conhecidos
 

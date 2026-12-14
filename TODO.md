@@ -344,16 +344,16 @@ proveniência, executar a validação final e preparar o fechamento da fase.
   - Validar build, janela Sobre e suíte; registrar em `STATE.md`.
 
 - [x] **F5.A16 — Realinhar governança ao escopo atual**
-
-- [ ] **F5.A17 — Publicar a release Beta 1 no GitHub**
-  - Criar a pré-release `epi-v0.1.0-beta.1` no `origin`, sem binários.
-  - Versionar as notas em `docs/release-notes/beta-1.md`.
-  - Registrar base upstream Azahar `2127.0.1`, divergências e limitações.
-  - Atualizar `README.md`, `TODO.md` e `STATE.md`; publicar e registrar a URL.
   - Registrar o modelo macro de Betas 1 a 4, RC, stable e canais.
   - Adicionar a regra de escopo essencial durante o fechamento do Beta 1.
   - Confirmar que as pendências da F5 seguem sendo o foco do projeto.
   - Validar consistência entre `AGENTS.md`, `TODO.md` e `STATE.md`.
+
+- [x] **F5.A17 — Publicar a release Beta 1 no GitHub**
+  - Criar a pré-release `epi-v0.1.0-beta.1` no `origin`, sem binários.
+  - Versionar as notas em `docs/release-notes/beta-1.md`.
+  - Registrar base upstream Azahar `2127.0.1`, divergências e limitações.
+  - Atualizar `README.md`, `TODO.md` e `STATE.md`; publicar e registrar a URL.
 
 ## F5.P1 — Distribuição pós-Beta 1
 
@@ -473,3 +473,5 @@ proveniência, executar a validação final e encerrar a fase com push.
 | F2.A1–F2.A6 | Concluídas e enviadas | Push `21b59c564..d5f0e9547`; detalhes em STATE.md |
 | F2 (fase) | Concluída e enviada | Push `21b59c564..d5f0e9547`; detalhes em STATE.md |
 | F3–F7 | Pendentes | F3 concluída e enviada; F4.A0 concluída; F5 passou a ser o fechamento do Beta 1, F6 o início do Beta 2 e F7 o fechamento do Beta 2 |
+| F5 (fase) | Concluída e enviada | Push `15ece98a6..6fce3b218`; F5.A7 movida para F5.P1; detalhes em STATE.md |
+| F5.A17 | Concluída | Pré-release `epi-v0.1.0-beta.1` publicada em 2026-12-14; somente código-fonte |
