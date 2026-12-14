@@ -8,7 +8,7 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 - Fase: F5.P1 — Distribuição pós-Beta 1
 - Ação: F5.A7 — Concluir a renomeação de distribuição no Android e macOS
-- Microação: F5.A7.M3 — Renomear a identidade visível do Android (em execução)
+- Microação: F5.A7.M4 — Renomear `LOG_FILE` com compatibilidade de leitura (em execução)
 - Branch: `master`
 - Upstream: `origin/master`
 - Situação: F5.A0, F5.A1, F5.A2, F5.A3, F5.A4, F5.A6, F5.A8, F5.A9, F5.A10,
@@ -2831,6 +2831,21 @@ Concluída.
 - Label do app ainda `Azahar` (alvo do M3).
 
 Próxima microação: F5.A7.M3 — renomear a identidade visível do Android.
+
+### F5.A7.M3 — Renomear a identidade visível do Android
+
+Concluída.
+
+- Substituído `Azahar` por `Epiphyllum` nos 20 arquivos
+  `src/android/app/src/main/res/values*/strings.xml` que continham a marca;
+  495 linhas alteradas em cada direção.
+- Nenhuma chave de recurso, comentário de copyright ou URL foi alterada; as
+  URLs usam `azahar` minúsculo e não casaram com a substituição.
+- `grep` final não encontra `Azahar` em `src/android/app/src/main/res`.
+- Build `assembleVanillaDebug` concluído em 10s; `aapt2 dump badging` agora
+  mostra `application-label: 'Epiphyllum'`.
+
+Próxima microação: F5.A7.M4 — renomear `LOG_FILE` com compatibilidade.
 
 ## Problemas conhecidos
 
