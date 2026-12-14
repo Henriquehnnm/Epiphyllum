@@ -256,6 +256,18 @@ static const char* android_config_default_file_content = (BOOST_HANA_STRING(R"(
 # 0 disables sharpening, 200 is maximum
 )") DECLARE_KEY(fsr_sharpness) BOOST_HANA_STRING(R"(
 
+# Whether to fill the area around the screens with a blurred copy of the frame
+# true: Enable ambient blur, false (default): Disable
+)") DECLARE_KEY(ambient_blur) BOOST_HANA_STRING(R"(
+
+# Ambient blur dimming percentage
+# 35 - 55 (default 45)
+)") DECLARE_KEY(ambient_blur_dim) BOOST_HANA_STRING(R"(
+
+# Ambient blur temporal smoothing percentage
+# 0 - 100 (default 90)
+)") DECLARE_KEY(ambient_blur_temporal) BOOST_HANA_STRING(R"(
+
 # Delays the game render thread by the specified amount of microseconds
 # Set to 0 for no delay, only useful in dynamic-fps games to simulate GPU delay.
 )") DECLARE_KEY(delay_game_render_thread_us) BOOST_HANA_STRING(R"(

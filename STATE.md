@@ -9,6 +9,9 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 - Fase: F5.P1 — Distribuição pós-Beta 1
 - Ação: F5.A7 — Concluir a renomeação de distribuição no Android e macOS
 - Microação: F5.A7.M6 — Validar Android localmente e macOS no CI (em execução)
+- Ponto de parada: APK debug corrigido instalado no moto g15, aguardando o
+  desenvolvedor concluir o setup (pasta de dados); validação macOS e do build
+  Android Release no CI aguarda autorização de push.
 - Branch: `master`
 - Upstream: `origin/master`
 - Situação: F5.A0, F5.A1, F5.A2, F5.A3, F5.A4, F5.A6, F5.A8, F5.A9, F5.A10,
@@ -2893,6 +2896,45 @@ Concluída.
   toolchain Apple local.
 
 Próxima microação: F5.A7.M6 — validar Android localmente e macOS no CI.
+
+### F5.A7.M6 — Validar Android localmente e macOS no CI
+
+Em execução.
+
+**Android — defeito encontrado e corrigido:**
+
+- No primeiro start do APK debug, o app abortava em `Config::Reload`
+  (`Java_..._createConfigFile`) com `ASSERT_MSG`: `Validation of default config
+  content (jni/default_ini.h) failed: Missing declaration for key
+  'ambient_blur'`.
+- Causa: as chaves `ambient_blur`, `ambient_blur_dim` e `ambient_blur_temporal`
+  existiam em `Settings::values` e na lista de
+  `CMakeModules/GenerateSettingKeys.cmake`, mas não estavam declaradas no
+  `jni/default_ini.h` do Android. Os asserts só existem em builds debug; o
+  defeito não aparecia em release.
+- Correção: declaradas as três chaves na seção `[Renderer]`, com os mesmos
+  defaults e faixas de `settings.h`: `false`; `45` (35–55); `90` (0–100).
+- Validação estática: cruzamento de todas as chaves Android (compartilhadas e
+  exclusivas) com `DECLARE_KEY`/`android_config_omitted_keys` não encontrou
+  nenhuma outra chave ausente.
+- Build: `assembleVanillaDebug` com `CMAKE_BUILD_PARALLEL_LEVEL=1`,
+  `nice -n 15` e `--max-workers=2` concluído em 1m04s; APK de 63.712.676 bytes,
+  `arm64-v8a`, chaves presentes em `libcitra-android.so`.
+- Instalação: `adb install -r` no moto g15 (`ZF525DDBHB`) OK; o app abriu em
+  `MainActivity` sem crash, com o buffer de crash vazio, e exibiu a tela de
+  seleção de pastas de dados.
+- Regra de ambiente adotada após dois congelamentos da máquina: builds Android
+  locais sempre fracionados (`CMAKE_BUILD_PARALLEL_LEVEL=1`, `nice`, no máximo
+  2 workers do Gradle) e nunca em paralelo com outro trabalho pesado.
+
+**Pendências:**
+
+- Concluir o setup no aparelho (selecionar a pasta de dados via SAF) e executar
+  um título para confirmar o log `epiphyllum_log.txt` (F5.A7.M7).
+- Validar no GitHub Actions o job `macos` e o build Android Release: exige push
+  do branch de validação, aguardando autorização explícita do desenvolvedor.
+
+Continuação: F5.A7.M6 — concluir as pendências acima.
 
 ## Problemas conhecidos
 
