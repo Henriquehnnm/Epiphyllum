@@ -71,9 +71,11 @@ from the same source tree.
 | Android | arm64-v8a, x86-64 | Vanilla and Google Play build variants |
 | libretro | x86-64, ARM64 | Built on demand with `-DENABLE_LIBRETRO=ON` |
 
-There are no official release builds yet: the project is in Beta. Continuous
-integration builds every branch and pull request, and the artifacts of those
-workflow runs can be used for testing.
+The Beta 1 pre-release is published as a source-only release:
+[`epi-v0.1.0-beta.1`](https://github.com/Henriquehnnm/Epiphyllum/releases/tag/epi-v0.1.0-beta.1).
+There are no official prebuilt binaries yet. Continuous integration builds
+every branch and pull request, and the artifacts of those workflow runs can be
+used for testing.
 
 ## Requirements
 
@@ -141,6 +143,8 @@ versions that the continuous integration uses.
   of the graphics stages, the backends and their integration points.
 - [Development guide](docs/development.md) — architecture, renderer contracts,
   filtering fallbacks, build options, extension points and known limitations.
+- [Beta 1 release notes](docs/release-notes/beta-1.md) — published source-only
+  pre-release status, upstream base, validation and known limitations.
 
 ## Repository layout
 

@@ -8,7 +8,7 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 - Fase: F5 — Documentação, estabilização e fechamento do Beta 1
 - Ação: F5.A17 — Publicar a release Beta 1 no GitHub
-- Microação: F5.A17.M1 — Escrever e versionar as notas da release (concluída)
+- Microação: F5.A17.M2 — Atualizar README e roadmap/estado (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
 - Situação: F5.A0, F5.A1, F5.A2, F5.A3, F5.A4, F5.A6, F5.A8, F5.A9, F5.A10,
@@ -23,8 +23,7 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 - Push do fechamento do Beta 1 executado: `origin/master` de
   `15ece98a6..6fce3b218`.
 - Ação ativa: F5.A17 — Publicar a release Beta 1 no GitHub
-- Última microação concluída: F5.A17.M1 — Escrever e versionar as notas da
-  release
+- Última microação concluída: F5.A17.M2 — Atualizar README e roadmap/estado
 
 ## Estado técnico
 
@@ -2716,6 +2715,19 @@ Concluída.
 - Espaços em branco do CI sem ocorrências.
 
 Próxima microação: F5.A17.M2 — atualizar README e roadmap/estado.
+
+### F5.A17.M2 — Atualizar README e roadmap/estado
+
+Concluída.
+
+- README passou a informar que a pré-release Beta 1 é pública e somente código
+  -fonte, sem binários oficiais ainda.
+- README passou a linkar `docs/release-notes/beta-1`.
+- F5.A17 continua registrada em `TODO.md`.
+- Validação de whitespace sem ocorrências.
+
+Próxima microação: F5.A17.M3 — publicar release no GitHub e registrar o
+resultado.
 
 ## Problemas conhecidos
 
