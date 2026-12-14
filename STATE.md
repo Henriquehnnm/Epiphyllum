@@ -9,9 +9,10 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 - Fase: F5.P1 — Distribuição pós-Beta 1
 - Ação: F5.A7 — Concluir a renomeação de distribuição no Android e macOS
 - Microação: F5.A7.M6 — Validar Android localmente e macOS no CI (em execução)
-- Ponto de parada: APK debug corrigido instalado no moto g15, aguardando o
-  desenvolvedor concluir o setup (pasta de dados); validação macOS e do build
-  Android Release no CI aguarda autorização de push.
+- Ponto de parada: pausa solicitada pelo desenvolvedor em 2026-12-14, com
+  retomada prevista para a semana seguinte. O setup foi concluído no moto g15,
+  mas ainda falta abrir um título (M7). O build Android Release passou no CI; o
+  job `macos` estava em execução na pausa (M6).
 - Branch: `master`
 - Upstream: `origin/master`
 - Situação: F5.A0, F5.A1, F5.A2, F5.A3, F5.A4, F5.A6, F5.A8, F5.A9, F5.A10,
@@ -2927,14 +2928,39 @@ Em execução.
   locais sempre fracionados (`CMAKE_BUILD_PARALLEL_LEVEL=1`, `nice`, no máximo
   2 workers do Gradle) e nunca em paralelo com outro trabalho pesado.
 
-**Pendências:**
+**CI — Android Release e macOS:**
 
-- Concluir o setup no aparelho (selecionar a pasta de dados via SAF) e executar
-  um título para confirmar o log `epiphyllum_log.txt` (F5.A7.M7).
-- Validar no GitHub Actions o job `macos` e o build Android Release: exige push
-  do branch de validação, aguardando autorização explícita do desenvolvedor.
+- O push do branch de validação foi autorizado pelo desenvolvedor. O branch
+  `ci/a7-macos-validation` foi criado, mas o filtro `branches: ["*"]` do
+  workflow não casa com `/`; o CI foi disparado pelo branch
+  `ci-a7-macos-validation` (com hífen), no mesmo commit `815ad1ff9`.
+- `android (vanilla)`: **success** no run `49293937941` — o CI executou
+  `assembleVanillaRelease` e `bundleVanillaRelease`.
+- `macos`: as tentativas 1 e 2 ficaram ~15 min na fila e foram canceladas sem
+  runner atribuído (`runner_name` vazio, zero steps). É uma limitação de
+  capacidade dos runners macOS do GitHub, relatada publicamente desde nov/2026;
+  não é um defeito do workflow nem da renomeação.
+- A tentativa 3 (job `151713851738`) recebeu runner às 14:17:20Z e estava
+  `in_progress` quando a sessão foi pausada. Resultado pendente.
+- Jobs Linux e Windows MXE falharam por um defeito pré-existente em
+  `.ci/linux.sh` (o mesmo `if [ "$GITHUB_REF_TYPE" == "tag" ]; then fi` vazio
+  corrigido no `macos.sh` na M5), fora do escopo desta ação.
+- A inspeção do artefato `android-vanilla` do CI ficou pendente: o download do
+  artefato foi interrompido na pausa.
 
-Continuação: F5.A7.M6 — concluir as pendências acima.
+**Aparelho (M7):**
+
+- O setup foi concluído no moto g15 (`FirstApplicationLaunch=false`) e dois
+  jogos já aparecem indexados na biblioteca.
+- Ainda não há `epiphyllum_log.txt` na pasta compartilhada; falta abrir um
+  título e confirmar a execução.
+
+**Pausa:**
+
+- O desenvolvedor solicitou a pausa do projeto em 2026-12-14, com retomada
+  prevista para a semana seguinte. Nenhuma microação foi iniciada depois disso.
+
+Continuação: F5.A7.M6 — verificar o resultado do job `macos`; depois M7 e M8.
 
 ## Problemas conhecidos
 
