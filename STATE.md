@@ -8,7 +8,7 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 - Fase: F5.P1 — Distribuição pós-Beta 1
 - Ação: F5.A7 — Concluir a renomeação de distribuição no Android e macOS
-- Microação: F5.A7.M5 — Renomear a identidade do bundle macOS (em execução)
+- Microação: F5.A7.M6 — Validar Android localmente e macOS no CI (em execução)
 - Branch: `master`
 - Upstream: `origin/master`
 - Situação: F5.A0, F5.A1, F5.A2, F5.A3, F5.A4, F5.A6, F5.A8, F5.A9, F5.A10,
@@ -2865,6 +2865,34 @@ Concluída.
   nome antigo.
 
 Próxima microação: F5.A7.M5 — renomear a identidade do bundle macOS.
+
+### F5.A7.M5 — Renomear a identidade do bundle macOS
+
+Concluída.
+
+- `dist/apple/azahar.icns` → `dist/apple/epiphyllum.icns` (`git mv`, histórico
+  preservado).
+- `src/citra_meta/CMakeLists.txt`: nome do bundle `Epiphyllum`, identificador
+  `org.epiphyllum.emu`, arquivo de ícone `epiphyllum.icns`.
+- `.ci/macos.sh`: renomeia o bundle gerado de `epiphyllum.app` para
+  `Epiphyllum.app`, coerente com o `OUTPUT_NAME` já existente.
+- `.ci/macos-universal.sh`: caminhos do binário e do bundle atualizados para
+  `Epiphyllum.app/Contents/MacOS/epiphyllum`.
+- `src/citra_qt/citra_qt.cpp`: mensagem de execução direta do bundle agora cita
+  `epiphyllum` e `Epiphyllum.app`.
+- Corrigido um erro de sintaxe pré-existente em `.ci/macos.sh`: havia um
+  `if [ "$GITHUB_REF_TYPE" == "tag" ]; then fi` vazio, que faria o script
+  falhar com `bash -n` e, portanto, quebraria o job macOS antes de qualquer
+  compilação.
+- Validação estática: `bash -n` passa nos dois scripts e não resta referência a
+  `Azahar.app`/`azahar.icns` fora de `dist/languages/`, `STATE.md` e `TODO.md`.
+- `dist/languages/*.ts` não foram editados à mão: são artefatos gerados e
+  gerenciados pelo fluxo de tradução. A mensagem alterada ficará em inglês até
+  a próxima atualização de traduções; registrado como pendência de documentação.
+- A validação real do bundle macOS depende do CI e ocorre no M6; não há
+  toolchain Apple local.
+
+Próxima microação: F5.A7.M6 — validar Android localmente e macOS no CI.
 
 ## Problemas conhecidos
 

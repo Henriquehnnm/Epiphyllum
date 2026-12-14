@@ -519,12 +519,12 @@ GMainWindow::GMainWindow(Core::System& system_)
     if (AppleUtils::IsRunningFromTerminal()) {
         QMessageBox::warning(
             this, tr("Warning"),
-            tr("The `azahar` executable is being run directly rather than via the Azahar.app "
-               "bundle.\n\n"
+            tr("The `epiphyllum` executable is being run directly rather than via the "
+               "Epiphyllum.app bundle.\n\n"
                "When run this way, the app may be missing certain functionality such as camera "
                "emulation.\n\n"
-               "It is recommended to instead run Azahar using the `open` command, e.g.:\n"
-               "`open ./Azahar.app`"));
+               "It is recommended to instead run Epiphyllum using the `open` command, e.g.:\n"
+               "`open ./Epiphyllum.app`"));
     }
 #endif
 

@@ -13,7 +13,7 @@ cp -a $BUILD_DIR/arm64/bundle $UNIVERSAL_DIR # ARM64 has some extra libraries, s
                                              # use it as a base.
 
 # Executable binary paths that need to be combined.
-BIN_PATHS=(Azahar.app/Contents/MacOS/azahar)
+BIN_PATHS=(Epiphyllum.app/Contents/MacOS/epiphyllum)
 
 # Dylib paths that need to be combined.
 IFS=$'\n'
@@ -41,7 +41,7 @@ done
 rm -rf "${BUNDLE_DIR}/libs"
 
 # Re-sign executables and bundles after combining.
-APP_PATHS=(Azahar.app)
+APP_PATHS=(Epiphyllum.app)
 for APP_PATH in "${APP_PATHS[@]}"; do
     codesign --deep -fs - $BUNDLE_DIR/$APP_PATH
 done

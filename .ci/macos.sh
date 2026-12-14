@@ -1,8 +1,5 @@
 #!/bin/bash -ex
 
-if [ "$GITHUB_REF_TYPE" == "tag" ]; then
-fi
-
 if [ "$BUILD_ARCH" == "x86_64" ]; then
     export EXTRA_CMAKE_FLAGS=("${EXTRA_CMAKE_FLAGS[@]}" -DENABLE_FFMPEG=OFF)
 fi
@@ -20,7 +17,7 @@ cmake ../.. -GNinja \
 	"${EXTRA_CMAKE_FLAGS[@]}"
 ninja
 ninja bundle
-mv ./bundle/azahar.app ./bundle/Azahar.app # TODO: Can this be done in CMake?
+mv ./bundle/epiphyllum.app ./bundle/Epiphyllum.app # TODO: Can this be done in CMake?
 
 
 CURRENT_ARCH=`arch`
