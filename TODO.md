@@ -288,15 +288,6 @@ proveniência, executar a validação final e preparar o fechamento da fase.
   - Documento: `docs/azahar_sync.md`.
   - Executada antecipadamente por decisão do desenvolvedor durante a F4.
 
-- [ ] **F5.A7 — Concluir a renomeação de distribuição no Android e macOS**
-  - Adiada na F5.A0 por ausência de NDK/SDK e de toolchain macOS no ambiente.
-  - Android: `applicationId`, `app_name`, recursos de marca e `LOG_FILE`
-    (`azahar_log.txt`) com migração dos dados existentes.
-  - macOS: identificador de bundle, `Azahar.app`/`azahar.icns`, scripts
-    `.ci/macos*.sh` e mensagem de execução direta do bundle.
-  - Preservar código interno, `EmulatorIDs`, `LEGACY_*_DATA_DIR`, copyrights,
-    licenças e URLs upstream válidas.
-
 - [x] **F5.A8 — Corrigir a interposição do LibreSSL no seletor de arquivos**
   - Ocultar os símbolos do LibreSSL estático exportados pelos executáveis
     Linux e pelo core libretro, que interpõem a OpenSSL dinâmica do Qt/KIO.
@@ -357,6 +348,21 @@ proveniência, executar a validação final e preparar o fechamento da fase.
   - Adicionar a regra de escopo essencial durante o fechamento do Beta 1.
   - Confirmar que as pendências da F5 seguem sendo o foco do projeto.
   - Validar consistência entre `AGENTS.md`, `TODO.md` e `STATE.md`.
+
+## F5.P1 — Distribuição pós-Beta 1
+
+**Objetivo:** concluir a renomeação de distribuição do Android e do macOS,
+movida para fora do fechamento do Beta 1 por decisão explícita do
+desenvolvedor.
+
+- [ ] **F5.A7 — Concluir a renomeação de distribuição no Android e macOS**
+  - Retirada da fase F5 em 2026-12-13 para permitir o fechamento do Beta 1.
+  - Android: `applicationId`, `app_name`, recursos de marca e `LOG_FILE`
+    (`azahar_log.txt`) com migração dos dados existentes.
+  - macOS: identificador de bundle, `Azahar.app`/`azahar.icns`, scripts
+    `.ci/macos*.sh` e mensagem de execução direta do bundle.
+  - Preservar código interno, `EmulatorIDs`, `LEGACY_*_DATA_DIR`, copyrights,
+    licenças e URLs upstream válidas.
 
 ## F6 — Qualidade visual avançada — início do Beta 2
 

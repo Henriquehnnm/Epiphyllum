@@ -8,7 +8,7 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 - Fase: F5 — Documentação, estabilização e fechamento do Beta 1
 - Ação: F5.A5 — Encerrar o Beta 1 e preparar o push
-- Microação: F5.A5.M1 — Auditar pendências, worktree e upstream (concluída)
+- Microação: F5.A5.M2 — Decidir o bloqueio ou concluir o fechamento (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
 - Situação: F5.A0, F5.A1, F5.A8, F5.A9, F5.A10, F5.A11, F5.A13, F5.A14,
@@ -22,7 +22,8 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 - Última microação concluída: F5.A3.M3 — Validar, registrar e encerrar a ação
 - Última microação concluída: F5.A4.M3 — Validar backends/fallbacks disponíveis
   e documentar
-- Última microação concluída: F5.A5.M1 — Auditar pendências, worktree e upstream
+- Última microação concluída: F5.A5.M2 — Decidir o bloqueio ou concluir o
+  fechamento
 - Última fase concluída e enviada: F4 — Apresentação, captura e dumping
 - Ação ativa: F5.A5 — Encerrar o Beta 1 e preparar o push
 
@@ -2672,6 +2673,21 @@ Concluída.
 - Nenhum push foi executado.
 
 Próxima microação: F5.A5.M2 — decidir o bloqueio ou concluir o fechamento.
+
+### F5.A5.M2 — Decidir o bloqueio ou concluir o fechamento
+
+Concluída.
+
+- Decisão explícita do desenvolvedor: retirar **F5.A7** do escopo do Beta 1.
+- `TODO.md` passou a ter F5.A7 na seção **F5.P1 — Distribuição pós-Beta 1**,
+  fora do fechamento da F5.
+- Com essa decisão, a auditoria de fechamento mostra que todas as ações
+  restantes da F5 estão concluídas, restando apenas a execução e o registro do
+  push em F5.A5.M3.
+- Nenhuma ação foi removida do roadmap: F5.A7 continua pendente, apenas fora
+  da fase de fechamento do Beta 1.
+
+Próxima microação: F5.A5.M3 — executar push e registrar o resultado.
 
 ## Problemas conhecidos
 
