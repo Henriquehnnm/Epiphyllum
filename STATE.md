@@ -7,8 +7,8 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F5 — Documentação, estabilização e fechamento do Beta 1
-- Ação: nenhuma ativa; F5.A5 concluída
-- Microação: F5.A5.M3 — Executar push e registrar o resultado (concluída)
+- Ação: F5.A17 — Publicar a release Beta 1 no GitHub
+- Microação: F5.A17.M1 — Escrever e versionar as notas da release (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
 - Situação: F5.A0, F5.A1, F5.A2, F5.A3, F5.A4, F5.A6, F5.A8, F5.A9, F5.A10,
@@ -22,7 +22,9 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 - Última fase concluída e enviada: F5 — Documentação, estabilização e fechamento do Beta 1
 - Push do fechamento do Beta 1 executado: `origin/master` de
   `15ece98a6..6fce3b218`.
-- Ação ativa: nenhuma
+- Ação ativa: F5.A17 — Publicar a release Beta 1 no GitHub
+- Última microação concluída: F5.A17.M1 — Escrever e versionar as notas da
+  release
 
 ## Estado técnico
 
@@ -2698,6 +2700,22 @@ Concluída. A fase F5 do Beta 1 foi fechada e enviada.
 - `TODO.md` marca F5.A5 como concluída.
 - O registro final desta microação será comitado e enviado ao remote para
   alinhar o `STATE.md` remoto ao push já executado.
+
+## Histórico da ação F5.A17
+
+Ação autorizada pelo desenvolvedor em 2026-12-14.
+
+### F5.A17.M1 — Escrever e versionar as notas da release
+
+Concluída.
+
+- Criado `docs/release-notes/beta-1.md` com a pré-release `epi-v0.1.0-beta.1`,
+  base Azahar `2127.0.1`, 189 commits desde a base, limitações, proveniência,
+  licenças, instruções de build e aviso legal.
+- Decisões registradas: release somente código-fonte, sem binários e sem anexos.
+- Espaços em branco do CI sem ocorrências.
+
+Próxima microação: F5.A17.M2 — atualizar README e roadmap/estado.
 
 ## Problemas conhecidos
 

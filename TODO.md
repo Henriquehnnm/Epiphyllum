@@ -344,6 +344,12 @@ proveniência, executar a validação final e preparar o fechamento da fase.
   - Validar build, janela Sobre e suíte; registrar em `STATE.md`.
 
 - [x] **F5.A16 — Realinhar governança ao escopo atual**
+
+- [ ] **F5.A17 — Publicar a release Beta 1 no GitHub**
+  - Criar a pré-release `epi-v0.1.0-beta.1` no `origin`, sem binários.
+  - Versionar as notas em `docs/release-notes/beta-1.md`.
+  - Registrar base upstream Azahar `2127.0.1`, divergências e limitações.
+  - Atualizar `README.md`, `TODO.md` e `STATE.md`; publicar e registrar a URL.
   - Registrar o modelo macro de Betas 1 a 4, RC, stable e canais.
   - Adicionar a regra de escopo essencial durante o fechamento do Beta 1.
   - Confirmar que as pendências da F5 seguem sendo o foco do projeto.
