@@ -8,24 +8,21 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 - Fase: F5 — Documentação, estabilização e fechamento do Beta 1
 - Ação: F5.A5 — Encerrar o Beta 1 e preparar o push
-- Microação: F5.A5.M2 — Decidir o bloqueio ou concluir o fechamento (concluída)
+- Microação: F5.A5.M3 — Executar push e registrar o resultado (push executado; registro final pendente)
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: F5.A0, F5.A1, F5.A8, F5.A9, F5.A10, F5.A11, F5.A13, F5.A14,
-  F5.A15 e F5.A16 concluídas. F5.A12 foi cancelada antes do build `.3dsx` e a
-  demo original foi removida. F5.A2 e as demais ações da F5 seguem pendentes.
+- Situação: F5.A0, F5.A1, F5.A2, F5.A3, F5.A4, F5.A6, F5.A8, F5.A9, F5.A10,
+  F5.A11, F5.A13, F5.A14, F5.A15 e F5.A16 concluídas. F5.A12 foi cancelada e a
+  demo original removida. F5.A7 foi movida para F5.P1. F5.A5 está em pausa: o
+  push do fechamento foi executado, mas o registro final ainda não foi commitado.
 
 ## Progresso
 
-- Última microação concluída: F5.A16.M1 — Ajustar `AGENTS.md` e `TODO.md`
-- Última microação concluída: F5.A2.M3 — Linkar, validar e encerrar a ação
-- Última microação concluída: F5.A3.M3 — Validar, registrar e encerrar a ação
-- Última microação concluída: F5.A4.M3 — Validar backends/fallbacks disponíveis
-  e documentar
-- Última microação concluída: F5.A5.M2 — Decidir o bloqueio ou concluir o
-  fechamento
+- Última ação concluída: F5.A4 — Executar a validação final multiplataforma
 - Última fase concluída e enviada: F4 — Apresentação, captura e dumping
-- Ação ativa: F5.A5 — Encerrar o Beta 1 e preparar o push
+- Push do fechamento do Beta 1 executado: `origin/master` de
+  `15ece98a6..6fce3b218`.
+- Ação ativa: F5.A5 — Encerrar o Beta 1 e preparar o push (pausada)
 
 ## Estado técnico
 
@@ -2688,6 +2685,21 @@ Concluída.
   da fase de fechamento do Beta 1.
 
 Próxima microação: F5.A5.M3 — executar push e registrar o resultado.
+
+### F5.A5.M3 — Executar push e registrar o resultado (pausada)
+
+Push executado com sucesso:
+
+- comando: `git push origin master`;
+- resultado: `15ece98a6..6fce3b218 master -> master`;
+- sem `--force` e sem reescrita de histórico.
+
+Parada solicitada pelo desenvolvedor antes do registro final:
+
+- o próximo passo é concluir o registro da F5.A5.M3, marcar F5.A5 como
+  concluída em `TODO.md`, limpar `.local_todo.md` e commitar esse registro;
+- depois disso, o registro final ainda precisa ser enviado ao remote para
+  deixar `STATE.md` remoto alinhado ao push já executado.
 
 ## Problemas conhecidos
 
