@@ -8,8 +8,8 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 - Fase: F5.P1 — Distribuição pós-Beta 1
 - Ação: F5.A7 — Concluir a renomeação de distribuição no Android e macOS
-- Microação: F5.A7.M1 — Validar o ambiente Android e registrar o baseline de
-  build (em execução)
+- Microação: F5.A7.M2 — Trocar o `applicationId` do flavor vanilla para
+  `org.epiphyllum.emu` (em execução)
 - Branch: `master`
 - Upstream: `origin/master`
 - Situação: F5.A0, F5.A1, F5.A2, F5.A3, F5.A4, F5.A6, F5.A8, F5.A9, F5.A10,
@@ -2787,8 +2787,37 @@ Ação da fase F5.P1, autorizada pelo desenvolvedor em 2026-12-14.
 - Renomear `LOG_FILE` (`azahar_log.txt`) afeta todas as plataformas, não só o
   Android; a leitura dos nomes antigos será preservada para depuração.
 
-Próxima microação: F5.A7.M1 — validar o ambiente Android e registrar o baseline
-de build.
+### F5.A7.M1 — Validar o ambiente Android e registrar o baseline de build
+
+Concluída.
+
+Comando: `./gradlew assembleVanillaDebug`.
+
+- Resultado: `BUILD SUCCESSFUL`, APK de 61 MB em
+  `app/build/outputs/apk/vanilla/debug/app-vanilla-debug.apk`.
+- Identidade antes da mudança: `package=org.azahar_emu.azahar.debug`,
+  `application-label=Azahar`, `native-code=arm64-v8a`.
+- Nenhum arquivo do repositório foi alterado nesta microação.
+
+Obstáculos encontrados e como foram resolvidos (ambiente, não código):
+
+1. `compileSdkVersion = "android-37"` não encontra a plataforma instalada pelo
+   `sdkmanager`, que publica o pacote como `platforms;android-37.0`. O CI do
+   Azahar funciona porque a imagem do runner tem o diretório `android-37`.
+   Solução local: symlink `platforms/android-37 -> android-37.0`.
+2. O caminho do repositório contém `C++`. Em
+   `externals/openal-soft/CMakeLists.txt:1357`, a construção
+   `IF (NOT ${obj} MATCHES "${CMAKE_BINARY_DIR}/default_hrtf.txt")` transforma
+   os `++` do caminho em regex inválida (`Nested *?+`). Solução local: clone
+   hardlink do repositório em `/home/henrique/Projetos/epiphyllum-android`,
+   caminho sem `+`. Nenhum patch em submódulo foi commitado.
+3. O build padrão compila `arm64-v8a` e `x86_64` com paralelismo total. Com
+   7,4 GiB de RAM e swap em zram, um `clang++` de 2,9 GB RSS levou o kernel a
+   `oom-kill` e a máquina congelou. Solução de iteração local: somente
+   `arm64-v8a`, `CMAKE_BUILD_PARALLEL_LEVEL=3` e `--max-workers=4`, no clone de
+   build. O build final de CI continua com as duas ABIs.
+
+Próxima microação: F5.A7.M2 — trocar o `applicationId` do flavor vanilla.
 
 ## Problemas conhecidos
 
