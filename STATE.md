@@ -6,10 +6,10 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 ## Posição atual
 
-- Fase: F5 — Documentação, estabilização e fechamento do Beta 1
-- Ação: nenhuma ativa; F5.A17 concluída
-- Microação: F5.A17.M3 — Publicar release no GitHub e registrar o resultado
-  (concluída)
+- Fase: F5.P1 — Distribuição pós-Beta 1
+- Ação: F5.A7 — Concluir a renomeação de distribuição no Android e macOS
+- Microação: F5.A7.M1 — Validar o ambiente Android e registrar o baseline de
+  build (em execução)
 - Branch: `master`
 - Upstream: `origin/master`
 - Situação: F5.A0, F5.A1, F5.A2, F5.A3, F5.A4, F5.A6, F5.A8, F5.A9, F5.A10,
@@ -23,7 +23,7 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 - Última fase concluída e enviada: F5 — Documentação, estabilização e fechamento do Beta 1
 - Push do fechamento do Beta 1 executado: `origin/master` de
   `15ece98a6..6fce3b218`.
-- Ação ativa: nenhuma
+- Ação ativa: F5.A7 — Concluir a renomeação de distribuição no Android e macOS
 - Última microação concluída: F5.A17.M3 — Publicar release no GitHub e registrar
   o resultado
 - Release publicada: `epi-v0.1.0-beta.1` (pré-release, somente código-fonte)
@@ -2751,6 +2751,44 @@ Concluída.
 - Nenhuma tag existente foi reescrita e nenhum binário foi anexado.
 
 Ação F5.A17 concluída. `TODO.md` marca a ação como concluída.
+
+## Histórico da ação F5.A7
+
+Ação da fase F5.P1, autorizada pelo desenvolvedor em 2026-12-14.
+
+### Preparação do ambiente (antes de M1)
+
+- Fedora 45 KDE. O `java` padrão do sistema é `openjdk 25`; o Gradle 8.14.5 do
+  wrapper não suporta esse runtime.
+- `cmdline-tools` do Android SDK em `~/Android/Sdk/cmdline-tools/latest`.
+- `sudo dnf install java-17-openjdk-devel ccache` não foi aplicado (sudo exige
+  senha no ambiente do agente). `ccache` continua ausente; o build funciona sem
+  ele, apenas mais lento.
+- JDK 17 Temurin `17.0.21.1+2` instalado em `~/.local/opt/jdk17` a partir do
+  Adoptium, com SHA-256 conferido contra a API
+  (`0b0ac5eab6db6abaec68c9913bcddb31321e5da411c45073d520d9c125e6f7b4`).
+- Pacotes do SDK instalados via `sdkmanager`: `platform-tools`,
+  `platforms;android-37.0`, `build-tools;37.0.0`, `ndk;27.3.13750724`,
+  `cmake;3.30.3`. O pacote `platforms;android-37` não existe no repositório; a
+  plataforma da API 37 é publicada como `android-37.0`.
+- macOS não será validado em hardware local: o job `macos` do GitHub Actions é
+  o caminho aprovado pelo desenvolvedor.
+
+### Decisões de identidade
+
+- `applicationId` Android vanilla: `org.epiphyllum.emu`.
+- Flavor `googlePlay`: mantém `io.github.lime3ds.android` até a fase RC, quando
+  a distribuição na Play Store for decidida.
+- `MACOSX_BUNDLE_GUI_IDENTIFIER`: `org.epiphyllum.emu`.
+- Custo aceito da troca de `applicationId`: o Android cria um app novo e o
+  diretório privado antigo fica inacessível. Os dados que vivem na pasta de
+  usuário escolhida via SAF continuam no armazenamento externo, mas a concessão
+  de acesso à pasta é uma preferência do app e precisará ser refeita.
+- Renomear `LOG_FILE` (`azahar_log.txt`) afeta todas as plataformas, não só o
+  Android; a leitura dos nomes antigos será preservada para depuração.
+
+Próxima microação: F5.A7.M1 — validar o ambiente Android e registrar o baseline
+de build.
 
 ## Problemas conhecidos
 

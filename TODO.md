@@ -363,10 +363,15 @@ desenvolvedor.
 
 - [ ] **F5.A7 — Concluir a renomeação de distribuição no Android e macOS**
   - Retirada da fase F5 em 2026-12-13 para permitir o fechamento do Beta 1.
-  - Android: `applicationId`, `app_name`, recursos de marca e `LOG_FILE`
-    (`azahar_log.txt`) com migração dos dados existentes.
-  - macOS: identificador de bundle, `Azahar.app`/`azahar.icns`, scripts
-    `.ci/macos*.sh` e mensagem de execução direta do bundle.
+  - Android: `applicationId` vanilla `org.epiphyllum.emu`; flavor `googlePlay`
+    mantém `io.github.lime3ds.android` até a fase RC.
+  - Android: `app_name`, recursos de marca e `LOG_FILE`
+    (`azahar_log.txt` → `epiphyllum_log.txt`) com leitura compatível dos nomes
+    antigos.
+  - macOS: `MACOSX_BUNDLE_GUI_IDENTIFIER` `org.epiphyllum.emu`,
+    `Azahar.app`/`azahar.icns` e scripts `.ci/macos*.sh`.
+  - Validação macOS pelo job `macos` do GitHub Actions; celular do
+    desenvolvedor para o smoke test Android.
   - Preservar código interno, `EmulatorIDs`, `LEGACY_*_DATA_DIR`, copyrights,
     licenças e URLs upstream válidas.
 
