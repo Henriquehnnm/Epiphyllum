@@ -276,7 +276,7 @@ proveniência, executar a validação final e preparar o fechamento da fase.
   - Validar OpenGL, Vulkan, GLES e caminhos de fallback disponíveis.
   - Registrar resultados e limitações em `STATE.md`.
 
-- [ ] **F5.A5 — Encerrar o Beta 1 e preparar o push**
+- [x] **F5.A5 — Encerrar o Beta 1 e preparar o push**
   - Confirmar que todas as ações anteriores estão concluídas.
   - Conferir o worktree e o upstream configurado.
   - Fazer push do branch atual sem `--force` e registrar em `STATE.md`.
