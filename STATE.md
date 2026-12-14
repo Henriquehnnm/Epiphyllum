@@ -8,8 +8,7 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 - Fase: F5.P1 — Distribuição pós-Beta 1
 - Ação: F5.A7 — Concluir a renomeação de distribuição no Android e macOS
-- Microação: F5.A7.M2 — Trocar o `applicationId` do flavor vanilla para
-  `org.epiphyllum.emu` (em execução)
+- Microação: F5.A7.M3 — Renomear a identidade visível do Android (em execução)
 - Branch: `master`
 - Upstream: `origin/master`
 - Situação: F5.A0, F5.A1, F5.A2, F5.A3, F5.A4, F5.A6, F5.A8, F5.A9, F5.A10,
@@ -2818,6 +2817,20 @@ Obstáculos encontrados e como foram resolvidos (ambiente, não código):
    build. O build final de CI continua com as duas ABIs.
 
 Próxima microação: F5.A7.M2 — trocar o `applicationId` do flavor vanilla.
+
+### F5.A7.M2 — Trocar o `applicationId` do flavor vanilla
+
+Concluída.
+
+- `src/android/app/build.gradle.kts`: `applicationId = "org.epiphyllum.emu"` no
+  `defaultConfig`; o flavor `googlePlay` mantém `io.github.lime3ds.android` com
+  comentário explicando que a decisão da Play Store fica para a fase RC.
+- Build `assembleVanillaDebug` concluído em 12s.
+- APK inspecionado com `aapt2 dump badging`:
+  `package: name='org.epiphyllum.emu.debug'`, `native-code: arm64-v8a`.
+- Label do app ainda `Azahar` (alvo do M3).
+
+Próxima microação: F5.A7.M3 — renomear a identidade visível do Android.
 
 ## Problemas conhecidos
 

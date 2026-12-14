@@ -61,9 +61,7 @@ android {
     }
 
     defaultConfig {
-        // The application ID refers to Lime3DS to allow for
-        // the Play Store listing, which was originally set up for Lime3DS, to still be used.
-        applicationId = "org.azahar_emu.azahar"
+        applicationId = "org.epiphyllum.emu"
         minSdk = 29
         targetSdk = 37
         versionCode = autoVersion
@@ -180,6 +178,9 @@ android {
         register("googlePlay") {
             dimension = "version"
             versionNameSuffix = "-googleplay"
+            // Inherited from Lime3DS so the existing Play Store listing keeps
+            // working. The Google Play distribution is decided in the RC phase;
+            // do not change this without a new listing.
             applicationId = "io.github.lime3ds.android"
         }
     }
