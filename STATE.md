@@ -7,8 +7,8 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 ## Posição atual
 
 - Fase: F5 — Documentação, estabilização e fechamento do Beta 1
-- Ação: nenhuma ativa; F5.A4 concluída
-- Microação: F5.A4.M3 — Validar backends/fallbacks disponíveis e documentar (concluída)
+- Ação: F5.A5 — Encerrar o Beta 1 e preparar o push
+- Microação: F5.A5.M1 — Auditar pendências, worktree e upstream (concluída)
 - Branch: `master`
 - Upstream: `origin/master`
 - Situação: F5.A0, F5.A1, F5.A8, F5.A9, F5.A10, F5.A11, F5.A13, F5.A14,
@@ -22,9 +22,9 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 - Última microação concluída: F5.A3.M3 — Validar, registrar e encerrar a ação
 - Última microação concluída: F5.A4.M3 — Validar backends/fallbacks disponíveis
   e documentar
-- Última ação concluída: F5.A4 — Executar a validação final multiplataforma
+- Última microação concluída: F5.A5.M1 — Auditar pendências, worktree e upstream
 - Última fase concluída e enviada: F4 — Apresentação, captura e dumping
-- Ação ativa: nenhuma
+- Ação ativa: F5.A5 — Encerrar o Beta 1 e preparar o push
 
 ## Estado técnico
 
@@ -2647,6 +2647,31 @@ Limitações registradas:
   isso foi registrado, não tratado como falha do emulador.
 
 Próxima ação: F5.A5 — encerrar o Beta 1 e preparar o push.
+
+## Histórico da ação F5.A5
+
+Ação autorizada pelo desenvolvedor em 2026-12-13.
+
+### F5.A5.M1 — Auditar pendências, worktree e upstream
+
+Concluída.
+
+- Worktree antes da auditoria continha apenas `.local_todo.md` e `STATE.md`
+  modificados; nenhuma pendência de código ou documento necessário foi
+  encontrada.
+- Remotes conferidos:
+  - `origin`: `https://github.com/Henriquehnnm/Epiphyllum.git`
+  - `upstream`: `https://github.com/azahar-emu/azahar.git`
+- Auditoria de commits: 53 commits locais pendentes em relação a
+  `origin/master`.
+- Auditoria de fechamento: no roadmap, a fase F5 ainda tem **F5.A5** e
+  **F5.A7** pendentes. F5.A7 é obrigatória para o fechamento do Beta 1.
+- Conclusão da microação: o fechamento da fase está **bloqueado** até que
+  F5.A7 seja concluída ou até que o desenvolvedor decida explicitamente
+  retirá-la do escopo do Beta 1.
+- Nenhum push foi executado.
+
+Próxima microação: F5.A5.M2 — decidir o bloqueio ou concluir o fechamento.
 
 ## Problemas conhecidos
 
