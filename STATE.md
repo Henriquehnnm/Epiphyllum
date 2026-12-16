@@ -2960,7 +2960,19 @@ Em execução.
 - O desenvolvedor solicitou a pausa do projeto em 2026-12-14, com retomada
   prevista para a semana seguinte. Nenhuma microação foi iniciada depois disso.
 
-Continuação: F5.A7.M6 — verificar o resultado do job `macos`; depois M7 e M8.
+**Retomada em 2026-12-16 — M6 concluída:**
+
+- O job `macos` (`151713851738`) terminou **success**, iniciado às 14:17:20Z e
+  concluído às 15:28:15Z.
+- O log do job confirma os três artefatos (`arm64`, `universal` e `x86_64`)
+  com `Epiphyllum.app` e `epiphyllum.icns`.
+- A extração do `Info.plist` de dentro dos zips aninhados do artefato não foi
+  concluída: a URL assinada do GitHub expira antes do fim do download (344 MB)
+  e o plist está além dos primeiros 8 MB do pacote x86_64. O identificador
+  `org.epiphyllum.emu` é definido por `MACOSX_BUNDLE_GUI_IDENTIFIER` em
+  `src/citra_meta/CMakeLists.txt` e foi validado estaticamente na M5; o job
+  verde comprova a geração e o empacotamento do bundle.
+- Continuação: F5.A7.M7 — smoke test Android no celular.
 
 ## Problemas conhecidos
 
