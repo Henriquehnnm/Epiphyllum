@@ -1211,6 +1211,16 @@ void RendererVulkan::BuildLayouts() {
     adaptation_pipeline_layout =
         instance.GetDevice().createPipelineLayoutUnique(adaptation_layout_info);
 
+    const auto ambient_descriptor_set_layout = ambient_heap.Layout();
+    const vk::PipelineLayoutCreateInfo ambient_layout_info = {
+        .setLayoutCount = 1,
+        .pSetLayouts = &ambient_descriptor_set_layout,
+        .pushConstantRangeCount = 1,
+        .pPushConstantRanges = &push_range,
+    };
+    ambient_pipeline_layout =
+        instance.GetDevice().createPipelineLayoutUnique(ambient_layout_info);
+
     const vk::PipelineLayoutCreateInfo cursor_layout_info = {};
     cursor_pipeline_layout = instance.GetDevice().createPipelineLayoutUnique(cursor_layout_info);
 }

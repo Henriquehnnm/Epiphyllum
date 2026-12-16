@@ -2974,6 +2974,46 @@ Em execução.
   verde comprova a geração e o empacotamento do bundle.
 - Continuação: F5.A7.M7 — smoke test Android no celular.
 
+### F5.A7.M7 — Instalar no celular do desenvolvedor e validar execução
+
+Concluída em 2026-12-16, com um bloqueio de Vulkan encontrado e corrigido.
+
+**Defeito encontrado no primeiro boot:**
+
+- O APK debug instalado em 2026-12-14 crashava ao abrir qualquer título no
+  backend Vulkan (padrão do Android). O tombstone apontava
+  `Vulkan::RendererVulkan::BuildAmbientPipelines()+1940`, com
+  `SIGSEGV` em `libGLES_mali.so` e `fault addr 0x10`.
+- Causa: `BuildLayouts()` criava `present_pipeline_layout` e
+  `adaptation_pipeline_layout`, mas nunca criava `ambient_pipeline_layout`.
+  `BuildAmbientPipelines()` passava um handle nulo em
+  `vkCreateGraphicsPipelines` para os três pipelines de ambient. O Mesa
+  tolerava o estado inválido; o driver Mali do moto g15 dereferenciava o layout
+  nulo.
+- Correção: criar `ambient_pipeline_layout` em `BuildLayouts()` a partir de
+  `ambient_heap.Layout()`, com o mesmo `PresentUniformData` como push constant.
+  O pipeline de background continua usando `present_pipeline_layout`, que é o
+  layout correto para o render pass de apresentação.
+
+**Revalidação:**
+
+- `assembleVanillaDebug` com `CMAKE_BUILD_PARALLEL_LEVEL=1`, `nice -n 15` e
+  `--max-workers=2`: **BUILD SUCCESSFUL** em 1m21s.
+- APK instalado por `adb install -r` no moto g15 (`ZF525DDBHB`):
+  `versionName=cd5f358fa-vanilla-debug`, `lastUpdateTime=2026-12-16 07:29:56`.
+- Sonic Generations (`0004000000062300`) carregado pela biblioteca; o log
+  registrou `Renderer_GraphicsAPI: Vulkan`, `Program ID: 0004000000062300` e a
+  inicialização de DSP/CFG/FS. Nenhum `SIGSEGV` novo no buffer de crash.
+- A tela-título do jogo renderizou no aparelho (overlay de FPS em 6 FPS, com
+  resolução 1x e `TextureFilter: None` — baseline do Android registrado para o
+  Beta 2 de performance).
+- O arquivo `epiphyllum_log.txt` foi recriado e voltou a crescer com o nome
+  novo, confirmando a compatibilidade do M4 no aparelho.
+- Observação: o log C++ é escrito em blocos; o arquivo pode ficar defasado em
+  relação à sessão em andamento até o próximo flush.
+
+Continuação: F5.A7.M8 — documentação e fechamento da ação.
+
 ## Problemas conhecidos
 
 ### 2026-12-13 — Direção do FSR Sharpness divergente entre comentário e shader
