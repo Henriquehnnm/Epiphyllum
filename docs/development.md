@@ -28,9 +28,9 @@ copyrights, licenças, nomes internos, diretórios de código, alvos CMake,
 chaves de configuração persistidas e identificadores de compatibilidade do
 guest não são renomeados por causa da identidade externa do projeto.
 
-O escopo atual da fase F5 é fechar o **Beta 1**: base confiável, documentação
-verdadeira, validação, licença e proveniência. O escopo macro do projeto está
-registrado em [`TODO.md`](../TODO.md).
+O Beta 1 foi fechado e a distribuição pós-Beta 1 está concluída. O próximo
+bloco macro do roadmap é o Beta 2; o escopo detalhado está em
+[`TODO.md`](../TODO.md).
 
 ## 2. Compilação e build
 
@@ -402,9 +402,14 @@ Regras permanentes:
 
 ## 10. Dívidas e limitações conhecidas
 
-- Android e macOS não foram compilados no ambiente de desenvolvimento atual por
-  ausência de SDK/NDK e toolchain macOS;
-- a identidade de distribuição de Android e macOS segue pendente em F5.A7;
+- Android é compilado localmente (JDK 17, SDK e NDK) e no CI; o smoke test de
+  execução usa o moto g15 do desenvolvedor;
+- macOS não tem toolchain local; o bundle é compilado e validado pelo job
+  `macos` do GitHub Actions;
+- a identidade de distribuição foi concluída na F5.A7: Android vanilla
+  `org.epiphyllum.emu`, bundle macOS `Epiphyllum.app` com identifier
+  `org.epiphyllum.emu` e log `epiphyllum_log.txt`; o flavor `googlePlay` mantém
+  `io.github.lime3ds.android` até a fase RC;
 - `dist/compatibility_list` é um submódulo ligado ao Azahar;
 - o backend Vulkan é experimental;
 - o renderer software é referência e não possui paridade completa de captura ou
@@ -415,9 +420,11 @@ Regras permanentes:
 
 ## 11. Regra de escopo atual
 
-Até o Beta 1 fechar, trabalho cosmético, vitrine, demonstração e experimento
-não entram sem decisão explícita do desenvolvedor, conforme
-[`AGENTS.md`](../AGENTS.md) e [`TODO.md`](../TODO.md).
+Durante o fechamento de uma fase, apenas correção, documentação, validação,
+licença/proveniência, identidade de distribuição e fechamento entram sem
+decisão explícita do desenvolvedor. Trabalho cosmético, vitrine, demonstração e
+experimento continuam adiados, conforme [`AGENTS.md`](../AGENTS.md) e
+[`TODO.md`](../TODO.md).
 
 Este documento deve ser atualizado sempre que uma dessas afirmações deixar de
 ser verdadeira.

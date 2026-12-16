@@ -244,3 +244,21 @@ override returns the option to the global value.
 Screenshots and video dumping capture the same filtered composition that is
 shown in the window. They do not apply the window adaptation filter a second
 time, so the saved image matches what you see.
+
+## 10. Distribution identity and log files
+
+Epiphyllum keeps the Azahar/Citra names internally for provenance and
+compatibility, but the installed application uses the Epiphyllum identity:
+
+| Item | Current value |
+|---|---|
+| Android package (vanilla) | `org.epiphyllum.emu` (debug builds append `.debug`) |
+| Android package (Google Play flavor) | `io.github.lime3ds.android` until the release candidate |
+| macOS application bundle | `Epiphyllum.app` |
+| macOS bundle identifier | `org.epiphyllum.emu` |
+| Log file | `epiphyllum_log.txt` |
+
+The log is written inside the configured user directory. The Android log viewer
+also lists `azahar_log.txt` and `azahar_log.old.txt`, so logs written by older
+versions remain accessible. User data directories use the Epiphyllum names and
+keep read-compatible fallbacks to the Azahar, Citra and Lime3DS directories.

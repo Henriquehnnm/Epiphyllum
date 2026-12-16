@@ -3014,6 +3014,25 @@ Concluída em 2026-12-16, com um bloqueio de Vulkan encontrado e corrigido.
 
 Continuação: F5.A7.M8 — documentação e fechamento da ação.
 
+### F5.A7.M8 — Documentar, registrar e fechar a ação
+
+Concluída em 2026-12-16.
+
+- `docs/user_guide.md`: nova seção 10 com a identidade de distribuição
+  (Android vanilla e Google Play, bundle e identifier do macOS) e o arquivo de
+  log `epiphyllum_log.txt`, incluindo a compatibilidade de leitura de
+  `azahar_log.txt`/`azahar_log.old.txt` no visualizador Android.
+- `docs/development.md`: estado de build atualizado (Android local e CI, macOS
+  somente no CI), F5.A7 registrada como concluída e regra de escopo atualizada.
+- `TODO.md`: F5.A7 marcada como concluída.
+- Validação: `git diff --check` sem erros; revisão de links e referências dos
+  documentos; sem alteração de código nesta microação.
+
+**Ação F5.A7 concluída.** A distribuição do Beta 1 está validada no Android
+(APK debug no moto g15, título executando) e no macOS (job `macos` verde). O
+próximo bloco é a nova **Beta 2 — otimizações profundas de desempenho**; a
+reestruturação do roadmap depende da confirmação do desenvolvedor.
+
 ## Problemas conhecidos
 
 ### 2026-12-13 — Direção do FSR Sharpness divergente entre comentário e shader

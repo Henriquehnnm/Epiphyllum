@@ -361,7 +361,7 @@ proveniência, executar a validação final e preparar o fechamento da fase.
 movida para fora do fechamento do Beta 1 por decisão explícita do
 desenvolvedor.
 
-- [ ] **F5.A7 — Concluir a renomeação de distribuição no Android e macOS**
+- [x] **F5.A7 — Concluir a renomeação de distribuição no Android e macOS**
   - Retirada da fase F5 em 2026-12-13 para permitir o fechamento do Beta 1.
   - Android: `applicationId` vanilla `org.epiphyllum.emu`; flavor `googlePlay`
     mantém `io.github.lime3ds.android` até a fase RC.
