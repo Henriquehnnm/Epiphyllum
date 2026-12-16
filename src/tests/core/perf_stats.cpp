@@ -5,6 +5,7 @@
 #include <chrono>
 #include <filesystem>
 #include <fstream>
+#include <stdexcept>
 #include <string>
 #include <vector>
 #include <catch2/catch_test_macros.hpp>
@@ -29,8 +30,17 @@ public:
         const auto unique_id = std::chrono::steady_clock::now().time_since_epoch().count();
         temporary_path = std::filesystem::temp_directory_path() /
                          ("epiphyllum-perf-stats-" + std::to_string(unique_id));
-        FileUtil::CreateFullPath(temporary_path.string());
+        // CreateFullPath does not create the last component of the path, so use the standard
+        // library here; UpdateUserPath rejects paths that are not an existing directory.
+        std::error_code error;
+        std::filesystem::create_directories(temporary_path, error);
+        if (error) {
+            throw std::runtime_error("failed to create the temporary log directory");
+        }
         FileUtil::UpdateUserPath(FileUtil::UserPath::LogDir, temporary_path.string());
+        if (!std::filesystem::equivalent(LogDirectory(), temporary_path)) {
+            throw std::runtime_error("failed to redirect the log directory");
+        }
     }
 
     ~ScopedLogDirectory() {

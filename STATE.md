@@ -3124,10 +3124,16 @@ Concluída em 2026-12-16.
   evitando o `std::copy` com intervalo invertido em sessões curtas.
 - Regressão: `src/tests/core/perf_stats.cpp` cobre 4 frames (sem CSV) e 10
   frames (5 linhas, com o warmup descartado).
+- Isolamento do teste: `CreateFullPath` não cria o último componente do
+  caminho, então a primeira versão mantinha o `LogDir` real e passava por
+  falso positivo ao encontrar o CSV recém-gravado. O teste agora cria o
+  diretório temporário com `std::filesystem::create_directories`, confirma
+  que o `LogDir` foi redirecionado e não depende do log real.
 - Validação: alvos `citra_meta` e `assembleVanillaDebug` verdes; strings
   presentes no APK conferidas com `aapt2`; `RECORD_FRAME_TIMES` presente no
   dex; caso `[perf_stats]` com 14 asserções; suíte completa com
-  93 passed / 5 skipped.
+  93 passed / 5 skipped e 1410 asserções, executada também com um CSV
+  residual no log real para provar o isolamento.
 - O moto g15 estava desconectado durante a validação; a conferência visual do
   switch e a geração real do CSV no Android ficam para a M4.
 
