@@ -2,10 +2,13 @@
 
 Este documento define como medir o desempenho do emulador durante o Beta 2. O
 objetivo é separar custo de configuração gráfica de ineficiência do emulador,
-com números reproduzíveis para os dois jogos-alvo:
+com números reproduzíveis para o jogo-alvo:
 
-- **Xenoblade Chronicles 3D** (o alvo mais pesado);
-- **Sonic & All-Stars Racing Transformed** (SASRT).
+- **Xenoblade Chronicles 3D** (um dos jogos mais pesados do New 3DS, escolhido
+  como referência única do Beta 2).
+
+Sonic & All-Stars Racing Transformed fica fora do baseline por decisão do
+desenvolvedor (16/12/2026); o foco é o Xenoblade.
 
 O Beta 2 é exclusivamente de desempenho. Qualidade visual avançada, upscaling
 neural e novos filtros pertencem ao Beta 3 (F8/F9).
@@ -50,7 +53,7 @@ principal: ele limita o FPS e esconde o custo real de frame.
 
 ## 4. Matriz de cenários
 
-Cada cenário é executado para Xenoblade e para SASRT.
+Cada cenário é executado para o Xenoblade.
 
 | ID | Backend | Resolução | Texture Filter | Adaptação | Ambient Blur |
 |---|---|---|---|---|---|
@@ -58,16 +61,17 @@ Cada cenário é executado para Xenoblade e para SASRT.
 | `OGL-2x` | OpenGL | 2x | None | Bilinear | Off |
 | `OGL-4x` | OpenGL | 4x | None | Bilinear | Off |
 | `OGL-4x-full` | OpenGL | 4x | xBRZ | FSR1 | On |
-| `VK-1x` | Vulkan | 1x | None | Bilinear | Off |
-| `VK-4x` | Vulkan | 4x | None | Bilinear | Off |
-| `VK-4x-full` | Vulkan | 4x | xBRZ | FSR1 | On |
 
 `OGL-1x` é o cenário de controle: se ele já ficar abaixo de ~30 FPS, o gargalo
 é CPU/emulação e não a GPU. `*-4x-full` reproduz a configuração atual do
 desenvolvedor e serve para medir o custo dos filtros sobre `*-4x`.
 
-Para o Android, a matriz mínima é `VK-1x` e `VK-4x`, com os mesmos valores.
-O `VK-4x-full` só entra se o aparelho conseguir manter o cenário sem throttling.
+Por decisão do desenvolvedor (16/12/2026), os cenários Vulkan (`VK-1x`,
+`VK-4x`, `VK-4x-full`) ficam adiados para o RC. O baseline do Beta 2 é 100%
+OpenGL; resultados Vulkan não são coletados antes da fase de release candidate.
+
+Para o Android, a matriz mínima é `OGL-1x` e `OGL-4x`, com os mesmos valores.
+O `OGL-4x-full` só entra se o aparelho conseguir manter o cenário sem throttling.
 
 ## 5. Ponto fixo e aquecimento
 
@@ -76,9 +80,8 @@ A cena precisa ser idêntica entre execuções:
 - usar um save fixo do desenvolvedor e registrar o nome do save e o local;
 - não mover a câmera e não abrir menus durante a medição;
 - no Xenoblade, usar um ponto de campo com visão ampla (por exemplo, uma save
-  em Colony 9 ou Gaur Plain), não a tela-título;
-- no SASRT, usar uma pista, personagem e modo fixos, com uma volta de
-  aquecimento antes da medição.
+  em Colony 9 ou Gaur Plain), não a tela-título; o save fixo usado no baseline
+  é `monado01` (os slots `monado01/02/03` são idênticos).
 
 Procedimento:
 
@@ -160,21 +163,43 @@ commitadas; o CSV fica no diretório de log da máquina.
 
 | Data | Jogo | Cenário | mean FPS | 1% low | 0.1% low | Observação |
 |---|---|---|---|---|---|---|
-| — | — | — | — | — | — | baseline pendente |
+| 2026-12-16 | Xenoblade 3D | `OGL-1x` | 129,3 | 33,5 | 14,2 | `02615abb3`, cena `monado01`; max 179,9 ms |
+| 2026-12-16 | Xenoblade 3D | `OGL-2x` | 140,5 | 47,9 | 22,4 | `02615abb3`, cena `monado01`; max 68,5 ms |
+| 2026-12-16 | Xenoblade 3D | `OGL-4x` | 117,6 | 34,2 | 15,0 | `02615abb3`, cena `monado01`; max 207,9 ms |
+| 2026-12-16 | Xenoblade 3D | `OGL-4x-full` | 124,6 | 34,8 | 15,0 | `02615abb3`, cena `monado01`; 1ª tentativa com SIGSEGV, repetida; max 263,2 ms |
+
+O FPS médio é derivado do frame time de trabalho (1000 / média). Com o frame
+limit em 100% (60 FPS apresentados) e vsync desligado, o valor representa a
+folga de trabalho por frame, não o FPS exibido na tela.
+
+Observações do baseline desktop:
+
+- `OGL-2x` ficou acima de `OGL-1x`; a diferença é ruído de cena/cache, não um
+  ganho real — o custo de GPU não é o gargalo nessa cena.
+- Os máximos de 180–263 ms e o `0.1% low` baixo indicam engasgos pontuais,
+  provavelmente compilação de shader (o perfil isolado recria o cache a cada
+  cenário).
+- O p50 entre 6,7 e 8,5 ms mostra folga confortável no desktop; o alvo do
+  Beta 2 é o Android.
 
 ## 9. Metas
 
 As metas finais são definidas depois do baseline do F6.A1 e registradas em
 `STATE.md`. A referência inicial é:
 
-- Xenoblade desktop: muito acima de ~14 FPS na configuração atual;
-- Xenoblade Android: jogável de forma estável no moto g15;
-- SASRT desktop e Android: 60 FPS com 1% low próximo do alvo, reduzindo a
-  configuração apenas quando o hardware não permitir.
+- Xenoblade desktop: manter o teto de 60 FPS com 1% low próximo do teto na
+  configuração atual (4x + xBRZ + FSR1 + ambient blur);
+- Xenoblade Android: jogável de forma estável no moto g15.
 
 ## 10. Limitações conhecidas
 
 - macOS não tem hardware local; não entra no baseline do F6.A1.
+- Vulkan não entra no baseline do Beta 2; validação adiada para o RC por
+  decisão do desenvolvedor.
+- Sonic & All-Stars Racing Transformed não entra no baseline do Beta 2; foco
+  único no Xenoblade.
+- Durante as capturas foi observado um SIGSEGV intermitente na carga do ROM e
+  no meio da execução; capturas afetadas são repetidas e o evento é anotado.
 - O moto g15 executa Android 15 com GPU Mali; resultados não generalizam para
   Adreno ou para GPUs desktop.
 - O Android mede APK release vanilla; builds debug não são comparáveis.

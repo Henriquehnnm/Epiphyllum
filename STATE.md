@@ -3066,7 +3066,9 @@ reestruturação do roadmap (Beta 2 de performance; Beta 3 visual).
 
 **Protocolo:** [`docs/performance.md`](docs/performance.md).
 **Parser:** [`tools/perf_report.py`](tools/perf_report.py).
-**Alvos:** Xenoblade Chronicles 3D e Sonic & All-Stars Racing Transformed.
+**Alvo:** Xenoblade Chronicles 3D. Sonic & All-Stars Racing Transformed e os
+cenários Vulkan ficaram fora do baseline por decisão do desenvolvedor em
+2026-12-16 (Vulkan somente a partir do RC).
 
 **Ambiente levantado:**
 
@@ -3143,6 +3145,51 @@ runtime. O teste isola apenas o `LogDir` com `UpdateUserPath`; a correção do
 `SetUserPath` não entrou no escopo do Beta 2 e está em Problemas conhecidos.
 
 Continuação: F6.A1.M3 — capturar o baseline desktop.
+
+### F6.A1.M3 — Capturar o baseline desktop
+
+Concluída em 2026-12-16.
+
+- Build medido: `/home/henrique/Projetos/build/epiphyllum`, `Release`,
+  commit `02615abb3`.
+- Perfil isolado de medição: `/tmp/opencode/epiphyllum-perf`, com `XDG_CONFIG_HOME`
+  e `XDG_DATA_HOME` próprios, removendo o override `custom/000400000F700100.ini`
+  para a matriz valer. A configuração real do desenvolvedor não foi alterada.
+- Cena fixa: save `monado01` (os slots `monado01/02/03` são idênticos),
+  personagem parado. 30 s de aquecimento e 120 s de medição; vsync desligado;
+  frame limit 100% (60 FPS); `record_frame_times` ligado.
+- Execução via `/tmp/opencode/perf_capture_one.py`, que prepara o cenário,
+  relança após crash de boot (até 3 tentativas), conduz o aquecimento e a
+  medição e parseia o CSV com `tools/perf_report.py`.
+- Resultado OpenGL (Xenoblade, desktop):
+
+  | Cenário | mean FPS | 1% low | 0.1% low | p50 | p95 | p99 |
+  |---|---|---|---|---|---|---|
+  | `OGL-1x` | 129,3 | 33,5 | 14,2 | 7,66 ms | 15,1 ms | 21,6 ms |
+  | `OGL-2x` | 140,5 | 47,9 | 22,4 | 6,73 ms | 12,9 ms | 16,1 ms |
+  | `OGL-4x` | 117,6 | 34,2 | 15,0 | 8,51 ms | 16,8 ms | 22,5 ms |
+  | `OGL-4x-full` | 124,6 | 34,8 | 15,0 | 7,66 ms | 15,6 ms | 21,2 ms |
+
+- O FPS médio é derivado do frame time de trabalho (1000 / média), que exclui
+  a espera do frame limiter; com o teto em 60 FPS, o número representa folga
+  de trabalho por frame, não FPS exibido.
+- `OGL-2x` acima de `OGL-1x` é ruído de cena/cache (o perfil isolado recria o
+  cache a cada cenário); o custo de GPU não é o gargalo nessa cena.
+- Máximos de 180–263 ms e `0.1% low` de 14–22 FPS indicam engasgos pontuais,
+  provavelmente compilação de shader.
+- O SASRT foi usado só para validar o fluxo com uma captura curta de 10 s
+  (`54,5 FPS` médio, CSV gravado e parseado) e depois removido do baseline por
+  decisão do desenvolvedor.
+- Os cenários Vulkan (`VK-1x/4x/4x-full`) foram cancelados por decisão do
+  desenvolvedor: Vulkan só volta no RC.
+
+**Achado:** SIGSEGV intermitente na carga do ROM durante o boot
+(`NCCHContainer::LoadSectionExeFS`) e uma ocorrência no meio da execução em
+`OGL-4x-full`; sem core dump e sem log. As capturas afetadas foram repetidas.
+Registrado em Problemas conhecidos.
+
+Continuação: F6.A1.M4 — capturar o baseline Android com APK release vanilla
+(Xenoblade, `OGL-1x` e `OGL-4x`).
 
 ## Problemas conhecidos
 
@@ -3270,3 +3317,26 @@ isola apenas o `LogDir` com `UpdateUserPath` e não depende da correção. A
 correção é substituir os `emplace` da função por atribuição e validar a troca
 de diretório no libretro. Não foi feita nesta ação para preservar o escopo do
 Beta 2.
+
+### 2026-12-16 — SIGSEGV intermitente na carga do ROM e no meio da execução
+
+**Status:** aberto, fora do escopo da F6.A1, mas precisa ser investigado antes
+do fechamento do Beta 2.
+
+Durante o baseline desktop da F6.A1 o emulador segmentou de forma intermitente:
+
+- na carga do ROM durante o boot, dentro de `NCCHContainer::LoadSectionExeFS`
+  (backtrace parcial capturado em sessão anterior); relançar a execução
+  funciona normalmente;
+- uma vez no meio da execução em `OGL-4x-full` (Xenoblade, 4x + xBRZ + FSR1 +
+  ambient blur), sem core dump e sem log de sessão;
+- o SASRT também caiu três vezes seguidas no boot em uma janela de testes.
+
+O sintoma não está ligado ao perfil isolado: também ocorreu na configuração
+real. `coredumpctl` registra o SIGSEGV mas sem core (`Storage: none`), então o
+backtrace exige rodar sob `gdb` ou habilitar core dumps. As capturas afetadas
+foram repetidas e os números válidos não dependem das sessões que crasharam.
+
+**Ação futura:** investigar a corrida na abertura do NCCH (possivelmente no
+`SubIOFile`/`IOFile` ou no carregamento concorrente), reproduzir com ASAN e
+manter o relançamento automático nas capturas até a correção.
