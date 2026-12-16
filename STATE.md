@@ -6,19 +6,21 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 ## Posição atual
 
-- Fase: F5.P1 — Distribuição pós-Beta 1
-- Ação: F5.A7 — Concluir a renomeação de distribuição no Android e macOS
-- Microação: F5.A7.M6 — Validar Android localmente e macOS no CI (em execução)
-- Ponto de parada: pausa solicitada pelo desenvolvedor em 2026-12-14, com
-  retomada prevista para a semana seguinte. O setup foi concluído no moto g15,
-  mas ainda falta abrir um título (M7). O build Android Release passou no CI; o
-  job `macos` estava em execução na pausa (M6).
+- Fase: F6 — Desempenho profundo (Beta 2)
+- Ação: F6.A1 — Criar baseline reproduzível e instrumentação
+- Microação: F6.A1.M5 — Consolidar o baseline e as metas iniciais (em
+  andamento, interrompida pelo desenvolvedor)
+- Ponto de parada: pausa solicitada pelo desenvolvedor em 2026-12-16. O
+  protocolo de captura em movimento e o parser por frames estão prontos; a
+  captura determinística por movie está bloqueada por um defeito de playback do
+  próprio emulador, e o profiling com `perf` está bloqueado pelo
+  `perf_event_paranoid=2`. A retomada começa por liberar o `perf` e medir o
+  cenário de movimento manual na configuração real.
 - Branch: `master`
 - Upstream: `origin/master`
-- Situação: F5.A0, F5.A1, F5.A2, F5.A3, F5.A4, F5.A6, F5.A8, F5.A9, F5.A10,
-  F5.A11, F5.A13, F5.A14, F5.A15, F5.A16, F5.A5 e F5.A17 concluídas. F5.A12 foi
-  cancelada e a demo original removida. F5.A7 foi movida para F5.P1. O Beta 1
-  está fechado e a pré-release `epi-v0.1.0-beta.1` está publicada no GitHub.
+- Situação: F5.P1 concluída e enviada; o Beta 1 está fechado e a pré-release
+  `epi-v0.1.0-beta.1` está publicada. A F6.A1 tem M1–M3 concluídas e M4
+  cancelada (Android fora do Beta 2).
 
 ## Progresso
 
@@ -26,9 +28,8 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 - Última fase concluída e enviada: F5 — Documentação, estabilização e fechamento do Beta 1
 - Push do fechamento do Beta 1 executado: `origin/master` de
   `15ece98a6..6fce3b218`.
-- Ação ativa: F5.A7 — Concluir a renomeação de distribuição no Android e macOS
-- Última microação concluída: F5.A17.M3 — Publicar release no GitHub e registrar
-  o resultado
+- Ação ativa: F6.A1 — Criar baseline reproduzível e instrumentação
+- Última microação concluída: F6.A1.M3 — Capturar o baseline desktop
 - Release publicada: `epi-v0.1.0-beta.1` (pré-release, somente código-fonte)
   em `https://github.com/Henriquehnnm/Epiphyllum/releases/tag/epi-v0.1.0-beta.1`
 
@@ -3066,9 +3067,10 @@ reestruturação do roadmap (Beta 2 de performance; Beta 3 visual).
 
 **Protocolo:** [`docs/performance.md`](docs/performance.md).
 **Parser:** [`tools/perf_report.py`](tools/perf_report.py).
-**Alvo:** Xenoblade Chronicles 3D. Sonic & All-Stars Racing Transformed e os
-cenários Vulkan ficaram fora do baseline por decisão do desenvolvedor em
-2026-12-16 (Vulkan somente a partir do RC).
+**Alvo:** Xenoblade Chronicles 3D. Sonic & All-Stars Racing Transformed, os
+cenários Vulkan e o Android ficaram fora do baseline por decisão do
+desenvolvedor em 2026-12-16 (Vulkan somente a partir do RC; o Android saiu do
+Beta 2 porque o moto g15 não sustenta resolução nativa nos jogos-alvo).
 
 **Ambiente levantado:**
 
@@ -3189,7 +3191,111 @@ Concluída em 2026-12-16.
 Registrado em Problemas conhecidos.
 
 Continuação: F6.A1.M4 — capturar o baseline Android com APK release vanilla
-(Xenoblade, `OGL-1x` e `OGL-4x`).
+(Xenoblade, `OGL-1x` e `OGL-4x`). **Cancelada** — ver abaixo.
+
+### F6.A1.M4 — Capturar o baseline Android (cancelada em 2026-12-16)
+
+Cancelada por decisão do desenvolvedor, antes de qualquer captura.
+
+- O Android sai do Beta 2: o moto g15 não sustenta resolução nativa nos
+  jogos-alvo. O APK release vanilla deixa de ser necessário para o baseline.
+- O build Android **release** local falha no configure do `openal-soft`
+  (`externals/openal-soft/CMakeLists.txt:1357`): a expressão `MATCHES` usa
+  `CMAKE_BINARY_DIR` e o `C++` no caminho do projeto gera
+  "Nested *?+." / "RegularExpression::compile(): Error in compile". O defeito
+  é do upstream e não foi corrigido nesta ação; o workaround é buildar o
+  Android fora de um caminho com `C++`.
+- Registro mantido para rastreabilidade: os passos previstos estavam em
+  `.local_todo.md` e o baseline de referência do Android (APK release, bateria
+  40–80%, brilho fixo) permanece válido caso o Android volte em fase futura.
+
+### F6.A1.M5 — Consolidar o baseline e as metas iniciais (em andamento)
+
+Interrompida por pausa solicitada pelo desenvolvedor em 2026-12-16.
+
+**Feito nesta microação:**
+
+- Recaptura determinística `OGL-1x` com o protocolo antigo (cena parada,
+  120 s de medição): mean 169,3 FPS, 1% low 53,8, 0.1% low 22,5, p50 6,14 ms,
+  p95 11,14 ms, p99 13,49 ms, max 76,5 ms.
+- Recaptura `OGL-2x`: mean 135,4 FPS, 1% low 46,3, 0.1% low 21,4, p50 7,52 ms,
+  p95 13,03 ms, p99 16,07 ms, max 88,7 ms (16174 frames). `OGL-4x` e
+  `OGL-4x-full` ficaram pendentes.
+- O desenvolvedor apontou que a cena parada não representa o problema: as
+  quedas acontecem **em movimento**, na casa dos 10 FPS, mesmo em resolução
+  nativa e com folga de máquina. A cena estática foi descartada como cena de
+  medição.
+- Protocolo reescrito em `docs/performance.md` para um trajeto de movimento
+  gravado (movie TAS `.ctm`) com janela determinística por contagem de frames;
+  `tools/perf_report.py` ganhou `--last-frames N`, mutuamente exclusivo com
+  `--last-seconds`.
+- O perfil isolado (`/tmp/opencode/epiphyllum-perf`) passou a limpar `shaders/`
+  a cada reset de cenário, para a comparação entre cenários e builds ser
+  determinística em cache frio.
+- Preparado o perfil de profiling (`/tmp/opencode/epiphyllum-profile`) com a
+  configuração real do desenvolvedor (4x + xBRZ/ScaleForce + FSR1 + ambient
+  blur, vsync ligado) e `record_frame_times=true`, sem alterar a configuração
+  real.
+
+**Evidência preliminar da configuração real (56 s de jogo em movimento):**
+
+| Métrica | Valor |
+|---|---|
+| frames gravados | 3348 |
+| mean FPS (trabalho) | 310,0 |
+| 1% low | 32,8 FPS |
+| 0.1% low | 15,4 FPS |
+| p50 / p95 / p99 | 1,58 / 8,05 / 15,03 ms |
+| max | 71,4 ms |
+
+Com folga média grande de CPU (p50 de 1,6 ms), frames isolados de ~71 ms
+confirmam stall pontual, não falta de GPU — o que bate com a percepção de
+quedas para ~14 FPS. O alvo do Beta 2 passa a ser eliminar esses stalls.
+
+**Bloqueados:**
+
+- *Movie determinístico inviável no estado atual.* O trajeto foi gravado
+  (`xc-move.ctm`, 1,37 MB, ~5,5 min) e reproduzido: o `Movie::Play` começa a
+  falhar em ~1 s ("Expected to read type ..., but found ...", 108 mil linhas de
+  erro) e o trajeto diverge do gravado. Registrado em Problemas conhecidos; a
+  captura de movimento será manual até a correção.
+- *Profiling com `perf` bloqueado.* `perf` 7.3.9 instalado, mas
+  `perf_event_paranoid=2` e SELinux impedem abrir eventos de CPU (`cpu/cycles`,
+  `cpu-clock`). Retomar com
+  `sudo sysctl kernel.perf_event_paranoid=1` (ou `-1`) ou rodando o `perf`
+  sob `sudo`, e anotar a escolha.
+
+**Pendências da microação:**
+
+- Liberar o `perf` e perfilar o Xenoblade em movimento na configuração real,
+  cruzando o perfil com o CSV de frame times da mesma sessão.
+- Recapturar `OGL-4x` e `OGL-4x-full` com movimento manual (o par
+  `OGL-1x/OGL-2x` já tem números estáticos, a substituir).
+- Atualizar a tabela e as metas de `docs/performance.md` com os números de
+  movimento e concluir a F6.A1.
+
+## Epiphyllum Neo — programa paralelo de longo prazo
+
+Decisão do desenvolvedor em 2026-12-16, registrada por ocupar o roadmap dos
+próximos anos: **Epiphyllum Neo** é um rewrite moderno em Rust do emulador,
+mantido em paralelo — o Epiphyllum em C++ **não** é abandonado e segue como
+produto de distribuição.
+
+- Local: `~/Projetos/Rust/Epiphyllum_Neo`, com governança própria (modelo
+  `AGENTS.md`/`TODO.md`/`.local_todo.md`/`STATE.md`), inicializada em
+  2026-12-16.
+- Ritmo: "devagar e sempre" — cadência baixa e constante, sem bloquear as
+  fases do C++ (F6/F7 e seguintes). Nenhuma microação do Neo depende de Beta,
+  RC ou push do C++.
+- Objetivo de longo prazo: um dia o Neo substituir a codebase atual, com
+  migração de dados documentada (configurações, ajustes por jogo, cache de
+  shaders, save states, `EMU_DATA_DIR`, `applicationId` Android).
+- Ganho estratégico principal: liberdade de evolução e proveniência própria,
+  sem o lastro de compatibilidade obrigatória com o Azahar/Citra — a licença e
+  a disciplina de proveniência do Neo são decisões do charter do Neo, não deste
+  repositório.
+- O desenvolvimento do Neo acontece em sessão própria; este repositório
+  apenas registra a decisão e o ponto de contato entre os dois projetos.
 
 ## Problemas conhecidos
 
@@ -3340,3 +3446,28 @@ foram repetidas e os números válidos não dependem das sessões que crasharam.
 **Ação futura:** investigar a corrida na abertura do NCCH (possivelmente no
 `SubIOFile`/`IOFile` ou no carregamento concorrente), reproduzir com ASAN e
 manter o relançamento automático nas capturas até a correção.
+
+### 2026-12-16 — Playback de movie dessincroniza em relação à gravação
+
+**Status:** aberto, descoberto na F6.A1.M5; bloqueia a captura determinística
+por movie.
+
+Um trajeto de movimento de ~5,5 min foi gravado com `--movie-record`
+(`/tmp/opencode/perf-movies/xc-move.ctm`, 1,37 MB) e reproduzido com
+`--movie-play`. O `Movie::Play` grava "Expected to read type {}, but found {}.
+Your playback will be out of sync" desde o primeiro segundo de boot (mais de
+108 mil linhas de erro no log), e o trajeto executado diverge do gravado.
+
+A gravação aceita tipos de `ControllerState` além de `PadAndCircle` (por
+exemplo, touchscreen e estado do HID), enquanto o reprodutor trata qualquer
+tipo diferente como dessincronia e ignora a entrada. O sintoma é a
+dessincronia acumulada, não um arquivo corrompido — a gravação em si tem
+tamanho e contagem de inputs consistentes.
+
+**Impacto:** a captura de desempenho não pode usar movie como cena fixa; a
+medição de movimento é manual até a correção.
+
+**Ação futura:** distinguir estado de input de metadados de gravação (ou
+descartar os tipos não suportados na gravação), sincronizar a contagem de
+inputs por frame e validar o playback com o mesmo trajeto duas vezes,
+comparando o log de comandos.

@@ -21,8 +21,11 @@ neural e novos filtros pertencem ao Beta 3 (F8/F9).
 | Android | moto g15 (`lamu`), MediaTek MT6769V/CB, 3,6 GiB de RAM, Android 15, GPU Mali |
 
 O desktop é limitado por CPU e por memória: 7,4 GiB de RAM obrigam builds
-fracionados e evitam executar outras cargas durante a captura. O Android usa
-um aparelho real; emuladores Android e builds debug não servem como baseline.
+fracionados e evitam executar outras cargas durante a captura. O Android ficou
+fora do baseline do Beta 2 por decisão do desenvolvedor (2026-12-16): o moto
+g15 não sustenta resolução nativa nos jogos-alvo. A linha Android permanece
+como referência para fases futuras; emuladores Android e builds debug não
+servem como baseline.
 
 ## 2. Build de referência
 
@@ -42,11 +45,12 @@ Fora do que o cenário varia explicitamente, a captura usa:
 
 - frame limit `100` (60 FPS) e vsync **desligado**;
 - áudio ligado, New 3DS ligado e demais opções nos defaults;
-- nenhum outro programa pesado em execução no desktop;
-- Android sem carregador, com bateria entre 40% e 80%, brilho fixo em 50% e
-  Wi-Fi/Bluetooth desligados durante a medição;
-- 10 minutos de descanso entre capturas Android, para evitar throttling
-  térmico; a temperatura da bateria é registrada.
+- nenhum outro programa pesado em execução no desktop.
+
+A captura Android está fora do escopo do Beta 2. Se voltar em uma fase futura,
+ela deve usar APK release vanilla, bateria entre 40% e 80%, brilho fixo em 50%,
+Wi-Fi/Bluetooth desligados e 10 minutos de descanso entre capturas para evitar
+throttling térmico.
 
 Vsync ligado é um cenário de apresentação separado e não entra na matriz
 principal: ele limita o FPS e esconde o custo real de frame.
@@ -70,30 +74,58 @@ Por decisão do desenvolvedor (16/12/2026), os cenários Vulkan (`VK-1x`,
 `VK-4x`, `VK-4x-full`) ficam adiados para o RC. O baseline do Beta 2 é 100%
 OpenGL; resultados Vulkan não são coletados antes da fase de release candidate.
 
-Para o Android, a matriz mínima é `OGL-1x` e `OGL-4x`, com os mesmos valores.
-O `OGL-4x-full` só entra se o aparelho conseguir manter o cenário sem throttling.
+A captura Android está fora do escopo do Beta 2; a matriz acima é executada
+somente no desktop.
 
-## 5. Ponto fixo e aquecimento
+## 5. Movimento fixo e aquecimento
 
-A cena precisa ser idêntica entre execuções:
+O gargalo aparece em movimento: a cena parada esconde o travamento real. Por
+isso o ponto fixo é um **trajeto de movimento gravado** em um movie de TAS
+(`.ctm`):
 
-- usar um save fixo do desenvolvedor e registrar o nome do save e o local;
-- não mover a câmera e não abrir menus durante a medição;
-- no Xenoblade, usar um ponto de campo com visão ampla (por exemplo, uma save
-  em Colony 9 ou Gaur Plain), não a tela-título; o save fixo usado no baseline
-  é `monado01` (os slots `monado01/02/03` são idênticos).
+- save fixo: `monado01` (os slots `monado01/02/03` são idênticos), em um ponto
+  de campo do Xenoblade, não a tela-título;
+- o trajeto é gravado uma única vez com `--movie-record` e reproduzido com
+  `--movie-play` em todas as capturas, incluindo a carga do save;
+- durante a gravação, mova o personagem e a câmera de forma que o movimento
+  represente o jogo real (corridas, giros de câmera, mudança de área); evite
+  menus;
+- a gravação precisa ter pelo menos ~3 minutos de movimento depois da carga do
+  save.
 
-Procedimento:
+Procedimento de captura:
 
-1. Abrir o jogo e carregar o save fixo.
-2. Aguardar 30 segundos no ponto fixo para compilar shaders e estabilizar o
-   cache. A primeira execução depois de limpar o cache não é baseline.
-3. Medir 120 segundos sem interação.
-4. Encerrar a emulação imediatamente pelo menu do frontend.
-5. Rodar o parser sobre o CSV e registrar o resultado.
+1. Preparar o cenário no perfil isolado (limpa `shaders/` e aplica a matriz).
+2. Abrir o jogo com `--movie-play` apontando para o `.ctm` gravado; o movie
+   conduz boot, carga do save e movimento.
+3. Aguardar o diálogo **Playback Completed** (o emulador pausa sozinho).
+4. Fechar o emulador pelo caminho normal da janela (Alt+F4), para o
+   `PerfStats` gravar o CSV.
+5. Rodar o parser com `--last-frames 7200 --trim-tail-frames 5`: a janela são
+   os últimos 120 s de movimento do movie (7200 frames a 60 FPS), idênticos
+   entre cenários e builds.
 
-O CSV guarda o histórico da sessão inteira. O parser descarta o aquecimento e
-a cauda de encerramento com `--last-seconds 120 --trim-tail-frames 5`.
+O CSV guarda o histórico da sessão inteira, mas a janela é selecionada por
+**contagem de frames**, não por tempo de trabalho: assim a mesma sequência do
+movie é comparada mesmo quando o desempenho muda. A seleção por
+`--last-seconds` serve apenas para capturas manuais sem movie.
+
+**Limitação encontrada (2026-12-16): o playback de movie não é confiável.**
+Um trajeto de ~5,5 min foi gravado (`xc-move.ctm`, 1,37 MB) e reproduzido: o
+`Movie::Play` começa a registrar "Expected to read type ..., but found ..."
+desde os primeiros segundos (108 mil linhas de erro no log), porque o gravador
+aceita tipos de `ControllerState` que o reprodutor trata como dessincronia. O
+resultado é um trajeto que diverge do gravado, então a janela determinística
+não é reproduzível com movie até que o defeito de sincronização do movie seja
+corrigido. Até lá, a captura de movimento é **manual**: o desenvolvedor
+percorre a mesma rota fixa em todas as capturas e o parser usa
+`--last-seconds` para a janela de medição. A correção do movie fica registrada
+como problema conhecido.
+
+O perfil isolado limpa o diretório `shaders/` a cada reset de cenário. Toda
+captura parte de cache frio, o que mantém a comparação entre cenários e entre
+builds determinística. O boot e a carga do save já aquecem o cache; a janela
+final de movimento é medida com o cache quente, como no uso real.
 
 ## 6. Captura dos frame times
 
@@ -130,11 +162,12 @@ O parser é `tools/perf_report.py`:
 
 ```bash
 python3 tools/perf_report.py \
-  ~/.local/share/epiphyllum-emu/log/2026-12-16-10-00_000400000FFA0000.csv \
-  --last-seconds 120 --trim-tail-frames 5 --label OGL-4x-XC
+  ~/.local/share/epiphyllum-emu/log/2026-12-16-10-00_000400000F700100.csv \
+  --last-frames 7200 --trim-tail-frames 5 --label OGL-4x-XC
 ```
 
-Use `--json` para gerar um registro estruturado.
+Use `--last-seconds S` para capturas manuais sem movie e `--json` para gerar
+um registro estruturado.
 
 ## 7. Métricas
 
@@ -179,17 +212,31 @@ Observações do baseline desktop:
 - Os máximos de 180–263 ms e o `0.1% low` baixo indicam engasgos pontuais,
   provavelmente compilação de shader (o perfil isolado recria o cache a cada
   cenário).
-- O p50 entre 6,7 e 8,5 ms mostra folga confortável no desktop; o alvo do
-  Beta 2 é o Android.
+- O p50 entre 6,7 e 8,5 ms mostra folga confortável no desktop em cena parada.
+- O Android saiu do Beta 2 por decisão do desenvolvedor; o alvo do Beta 2 é
+  eliminar os engasgos em movimento no desktop, na configuração real.
+- Sessão preliminar de ~56 s na configuração real do desenvolvedor (4x + xBRZ
+  + FSR1 + ambient blur, vsync ligado, frame limit 100), com o jogo em
+  movimento: máximo de **71,4 ms** (~14 FPS), `0.1% low` de 15,4 FPS e 3348
+  frames gravados. O engasgo ocorre com folga média de CPU, o que aponta para
+  stall pontual (compilação de shader/textura, coerência de cache) e não para
+  falta de GPU. O profiling com `perf` ainda não foi executado
+  (`perf_event_paranoid=2`).
 
 ## 9. Metas
 
 As metas finais são definidas depois do baseline do F6.A1 e registradas em
-`STATE.md`. A referência inicial é:
+`STATE.md`. A referência inicial, com o baseline desktop:
 
-- Xenoblade desktop: manter o teto de 60 FPS com 1% low próximo do teto na
-  configuração atual (4x + xBRZ + FSR1 + ambient blur);
-- Xenoblade Android: jogável de forma estável no moto g15.
+- Xenoblade desktop: manter o teto de 60 FPS com 1% low alto na configuração
+  atual (4x + xBRZ + FSR1 + ambient blur); o 1% low do baseline fica entre 33
+  e 48 FPS, puxado por engasgos de compilação de shader em cache frio;
+- o custo de `OGL-4x-full` deve ficar próximo do `OGL-4x`, sem penalidade
+  relevante dos filtros;
+- Android: fora do escopo do Beta 2.
+- Xenoblade desktop, configuração real do desenvolvedor, em movimento: nenhum
+  frame acima de ~20 ms (fim das quedas para a casa dos 10 FPS observadas);
+  a sessão preliminar registrou máximo de 71,4 ms como referência do defeito.
 
 ## 10. Limitações conhecidas
 
@@ -198,14 +245,15 @@ As metas finais são definidas depois do baseline do F6.A1 e registradas em
   decisão do desenvolvedor.
 - Sonic & All-Stars Racing Transformed não entra no baseline do Beta 2; foco
   único no Xenoblade.
+- O Android não entra no baseline do Beta 2; o moto g15 não sustenta resolução
+  nativa nos jogos-alvo.
 - Durante as capturas foi observado um SIGSEGV intermitente na carga do ROM e
   no meio da execução; capturas afetadas são repetidas e o evento é anotado.
-- O moto g15 executa Android 15 com GPU Mali; resultados não generalizam para
-  Adreno ou para GPUs desktop.
-- O Android mede APK release vanilla; builds debug não são comparáveis.
 - O frame time gravado exclui a espera de vsync/frame limiter; o FPS exibido no
   overlay pode ser menor quando o vsync está ligado.
-- A captura é manual e depende de o desenvolvedor manter a cena e o save
+- A captura é manual e depende de o desenvolvedor manter a rota e o save
   fixos; qualquer desvio deve ser anotado.
+- A captura determinística por movie (`.ctm`) está indisponível: o playback
+  dessincroniza em relação à gravação (veja a seção 5).
 - A máquina de 7,4 GiB de RAM não deve compilar nem executar outras cargas
   durante a captura.

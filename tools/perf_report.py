@@ -57,7 +57,11 @@ def low_fps(sorted_values: list[float], fraction: float) -> float:
 
 
 def select_frames(
-    values: list[float], skip_frames: int, trim_tail_frames: int, last_seconds: float | None
+    values: list[float],
+    skip_frames: int,
+    trim_tail_frames: int,
+    last_seconds: float | None,
+    last_frames: int | None,
 ) -> list[float]:
     if skip_frames:
         values = values[skip_frames:]
@@ -73,6 +77,8 @@ def select_frames(
             selected.append(frame_time)
             total_ms += frame_time
         values = list(reversed(selected))
+    if last_frames is not None:
+        values = values[-last_frames:]
     if not values:
         raise SystemExit("no frames left after applying the selection options")
     return values
@@ -142,12 +148,20 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         metavar="N",
         help="drop the last N frames (shutdown)",
     )
-    parser.add_argument(
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument(
         "--last-seconds",
         type=float,
         default=None,
         metavar="S",
         help="keep only the last S seconds of recorded frame time",
+    )
+    selection.add_argument(
+        "--last-frames",
+        type=int,
+        default=None,
+        metavar="N",
+        help="keep only the last N frames (deterministic movie window)",
     )
     parser.add_argument("--json", action="store_true", help="print a JSON report")
     args = parser.parse_args(argv)
@@ -157,6 +171,8 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         parser.error("--trim-tail-frames must be zero or positive")
     if args.last_seconds is not None and args.last_seconds <= 0:
         parser.error("--last-seconds must be positive")
+    if args.last_frames is not None and args.last_frames <= 0:
+        parser.error("--last-frames must be positive")
     return args
 
 
@@ -164,7 +180,7 @@ def main(argv: list[str]) -> int:
     args = parse_args(argv)
     values = read_frame_times(args.csv)
     selected = select_frames(
-        values, args.skip_frames, args.trim_tail_frames, args.last_seconds
+        values, args.skip_frames, args.trim_tail_frames, args.last_seconds, args.last_frames
     )
     label = args.label if args.label is not None else args.csv.stem
     report = build_report(label, len(values), selected)
