@@ -3029,9 +3029,33 @@ Concluída em 2026-12-16.
   documentos; sem alteração de código nesta microação.
 
 **Ação F5.A7 concluída.** A distribuição do Beta 1 está validada no Android
-(APK debug no moto g15, título executando) e no macOS (job `macos` verde). O
-próximo bloco é a nova **Beta 2 — otimizações profundas de desempenho**; a
-reestruturação do roadmap depende da confirmação do desenvolvedor.
+(APK debug no moto g15, título executando) e no macOS (job `macos` verde).
+
+**Fechamento da fase F5.P1 (2026-12-16):**
+
+- Validações: F5.A7 concluída; worktree limpo; `origin` configurado em
+  `https://github.com/Henriquehnnm/Epiphyllum.git`.
+- Push: `git push origin master` — atualização
+  `a1f736164..b653b7448`, sem `--force`.
+- A fase F5.P1 está concluída. O commit de registro do push e da
+  reestruturação do roadmap é enviado em seguida, ainda no fechamento.
+
+**Reestruturação do roadmap (decisão do desenvolvedor, 2026-12-16):**
+
+- A antiga Beta 2 (qualidade visual avançada) foi movida para a Beta 3:
+  F6/F7 → F8/F9.
+- A nova Beta 2 é focada em desempenho: F6 (otimizações profundas) e F7
+  (fechamento).
+- Alvos: Xenoblade Chronicles 3D e Sonic & All-Stars Racing Transformed.
+- Baseline Android já observado: Sonic Generations a 6 FPS em 1x, sem filtro,
+  Vulkan, no moto g15 — porém em APK **debug**, sem valor de release; o
+  baseline oficial deve usar build release.
+- O baseline desktop anterior de ~14 FPS foi reportado a 4x com xBRZ; a matriz
+  do F6.A1 separa custo de configuração de ineficiência do emulador.
+
+**Próxima ação:** F6.A1 — baseline reproduzível e instrumentação. Primeira
+microação: levantar a instrumentação existente (`PerfStats`, overlay de FPS,
+`record_frame_times`, logs) e definir o formato de captura.
 
 ## Problemas conhecidos
 

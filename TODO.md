@@ -21,9 +21,10 @@ microações da ação ativa pertencem exclusivamente a `.local_todo.md`.
 ## Alinhamento macro de Betas
 
 - **Beta 1**: base confiável, identidade, documentação, validação, licença,
-  proveniência e fechamento.
-- **Beta 2 e Beta 3**: blocos macro de feature, definidos na fase certa, sem
-  microações cosméticas antecipadas.
+  proveniência e fechamento. **Concluído.**
+- **Beta 2**: otimizações profundas de desempenho para jogos 3DS pesados, com
+  baseline mensurável e metas por plataforma.
+- **Beta 3**: qualidade visual avançada (upscaling, filtros e apresentação).
 - **Beta 4**: estabilização, debug e endurecimento.
 - **RC**: candidato a release, após o Beta 4.
 - **Stable**: primeiro lançamento estável, após a RC.
@@ -361,6 +362,8 @@ proveniência, executar a validação final e preparar o fechamento da fase.
 movida para fora do fechamento do Beta 1 por decisão explícita do
 desenvolvedor.
 
+**Status:** concluída em 2026-12-16; push do `master` registrado em `STATE.md`.
+
 - [x] **F5.A7 — Concluir a renomeação de distribuição no Android e macOS**
   - Retirada da fase F5 em 2026-12-13 para permitir o fechamento do Beta 1.
   - Android: `applicationId` vanilla `org.epiphyllum.emu`; flavor `googlePlay`
@@ -375,55 +378,127 @@ desenvolvedor.
   - Preservar código interno, `EmulatorIDs`, `LEGACY_*_DATA_DIR`, copyrights,
     licenças e URLs upstream válidas.
 
-## F6 — Qualidade visual avançada — início do Beta 2
+## F6 — Desempenho profundo — início do Beta 2
+
+**Objetivo:** elevar o desempenho de jogos 3DS pesados no desktop e no Android,
+com foco em Xenoblade Chronicles 3D e Sonic & All-Stars Racing Transformed,
+partindo de um baseline reproduzível, sem sacrificar corretude, licença ou
+proveniência.
+
+- [ ] **F6.A1 — Criar baseline reproduzível e instrumentação**
+  - Medir frame time, FPS médio, 1% low, uso de CPU por thread e GPU em
+    cenários fixos: Xenoblade e Sonic, desktop OpenGL/Vulkan e Android Vulkan.
+  - Cobrir a matriz 1x/2x/4x, filtros desligados/xBRZ, ambient blur
+    desligado/ligado, vsync desligado e frame limit 100/turbo.
+  - Documentar comandos, versões e limitações; usar `perf`/`intel-gpu-tools`
+    quando disponíveis e tracing interno quando não.
+  - Registrar o baseline em `STATE.md` e em um relatório versionado em `docs/`.
+
+- [ ] **F6.A2 — Sincronizar as otimizações de performance do upstream**
+  - Integrar o `upstream/master` (Azahar) por merge, com prioridade para
+    half-precision de fragment shaders, áudio DSP, save states e hacks de
+    renderização recentes.
+  - Resolver conflitos preservando a identidade Epiphyllum, os filtros e as
+    configurações persistidas.
+  - Medir o delta no baseline e registrar o resultado.
+
+- [ ] **F6.A3 — Otimizar o caminho de CPU**
+  - Profile dos hot paths de kernel/HLE, PICA, shader JIT e áudio com `perf`.
+  - Reduzir locks, alocações e despachos desnecessários no caminho por frame.
+  - Metas: melhorar FPS médio e 1% low sem regressão nos testes.
+
+- [ ] **F6.A4 — Otimizar os backends gráficos**
+  - OpenGL: reduzir binds/estado redundante, uploads e passes; preservar o
+    mailbox e evitar `glFinish`.
+  - Vulkan: pipeline cache, descriptors, render passes e sincronização;
+    corrigir gargalos de apresentação e frames em voo.
+  - Medir cada mudança no harness do F6.A1.
+
+- [ ] **F6.A5 — Criar perfis de desempenho e defaults seguros**
+  - Definir perfis (Qualidade/Equilibrado/Desempenho) ou defaults por
+    plataforma, com foco em jogos pesados e GPUs móveis.
+  - Garantir migração de configuração, `/use_global` e paridade Qt/Android.
+  - Documentar os perfis e validar os fallbacks.
+
+- [ ] **F6.A6 — Validar os jogos-alvo e travar metas mensuráveis**
+  - Medir Xenoblade Chronicles 3D e Sonic & All-Stars Racing Transformed no
+    desktop e no Android contra o baseline.
+  - Travar metas finais de FPS médio e 1% low por cenário, após o baseline.
+  - Conferir ausência de regressão visual nos filtros e de filtragem duplicada.
+
+## F7 — Fechamento do Beta 2
+
+**Objetivo:** consolidar as métricas de desempenho, revisar licenças e
+proveniência, atualizar a documentação e encerrar o Beta 2 com push.
+
+- [ ] **F7.A1 — Documentar as otimizações e os perfis do Beta 2**
+  - Documentar hot paths otimizados, perfis, defaults e limitações por
+    plataforma.
+  - Atualizar `docs/development.md`, `docs/user_guide.md` e as notas de
+    release.
+
+- [ ] **F7.A2 — Revisar licenças e proveniência do Beta 2**
+  - Conferir licenças de código e shaders integrados do upstream.
+  - Confirmar atribuições e avisos legais; registrar em `STATE.md`.
+
+- [ ] **F7.A3 — Consolidar métricas e limitações do Beta 2**
+  - Reunir FPS médio, 1% low, frame time, CPU/GPU e limitações de hardware.
+  - Confirmar o roteiro reproduzível e a ausência de regressões visuais.
+
+- [ ] **F7.A4 — Encerrar o Beta 2 e preparar o push**
+  - Confirmar que todas as ações anteriores estão concluídas.
+  - Conferir o worktree e o upstream configurado.
+  - Fazer push do branch atual sem `--force` e registrar em `STATE.md`.
+
+## F8 — Qualidade visual avançada — início do Beta 3
 
 **Objetivo:** elevar a qualidade visual de assets estáticos no backend
 prioritário OpenGL, preservando compatibilidade com o Vulkan experimental,
 sem introduzir APIs proprietárias, dependências dinâmicas ou vetores de
 movimento.
 
-- [ ] **F6.A1 — Instrumentar upscaling e criar baseline de qualidade**
+- [ ] **F8.A1 — Instrumentar upscaling e criar baseline de qualidade**
   - Adicionar métricas assíncronas de GPU, fila, stales, VRAM e uploads.
   - Cachear temporários existentes por dimensões antes de ampliar o sistema.
   - Criar um corpus de referência com fontes, UI, texturas realistas, ETC1,
     alpha, normals maps e gradientes.
 
-- [ ] **F6.A2 — Adicionar fila assíncrona e versionamento no Texture Cache**
+- [ ] **F8.A2 — Adicionar fila assíncrona e versionamento no Texture Cache**
   - Versionar surfaces por geração e coalescer uploads sujos.
   - Preservar a surface nativa para compatibilidade e usar a surface
     ampliada somente para amostragem.
   - Publicar resultados completos com fallback imediato enquanto o job
     não estiver pronto, sem `glFinish` no caminho por frame.
 
-- [ ] **F6.A3 — Implementar o primeiro upscaler avançado**
+- [ ] **F8.A3 — Implementar o primeiro upscaler avançado**
   - Priorizar RAVU e ArtCNN para UI/line art; avaliar FSRCNNX para conteúdo
     realista sem usar variantes LineArt de forma geral.
   - Implementar passes em GLSL/OpenGL, com shared memory e fallback FP32.
   - Tratar fixed 2x, resampling até `res_scale`, alpha, mipmaps e wrap sem
     distorcer ou esticar.
 
-- [ ] **F6.A4 — Adicionar classificação, perfis e custom textures**
+- [ ] **F8.A4 — Adicionar classificação, perfis e custom textures**
   - Excluir depth, normal maps, shadow maps, render targets e texturas de
     dados do upscaling neural sem evidência explícita.
   - Criar roteamento conservador por jogo, hash e geração, sem classificação
     automática irreversível.
   - Permitir overrides por textura e prioridade para custom texture packs.
 
-- [ ] **F6.A5 — Refinar amostragem e apresentação**
+- [ ] **F8.A5 — Refinar amostragem e apresentação**
   - Adicionar anisotropic filtering por capacidade, com clamps e limites.
   - Avaliar negative LOD bias apenas por perfil, sem ajuste global agressivo.
   - Adicionar anti-ringing, deband conservador e SMAA opcional por perfil.
   - Evitar sharpen duplo: RCAS deve ser o último sharpening e ser reduzido
     quando outro upscaler estiver ativo.
 
-- [ ] **F6.A6 — Otimizar tempo real e evitar micro-stuttering**
+- [ ] **F8.A6 — Otimizar tempo real e evitar micro-stuttering**
   - Implementar time-slicing e orçamento por frame antes de múltiplos
     contextos OpenGL.
   - Avaliar worker com shared context apenas se os timers justificarem.
   - Garantir fences, rebind, lifetime, feedback loops e paridade Vulkan sem
     esperas ociosas.
 
-- [ ] **F6.A7 — Avaliar libplacebo de forma condicionada**
+- [ ] **F8.A7 — Avaliar libplacebo de forma condicionada**
   - Restringir o experimento ao estágio de apresentação OpenGL, sem dupla
     escala e sem substituir a pipeline atual automaticamente.
   - Medir ganho de EWA Lanczos, deband e shaders `.hook` sobre a pipeline
@@ -431,35 +506,35 @@ movimento.
   - Registrar licença, manutenção, estado OpenGL e riscos antes de qualquer
     integração.
 
-- [ ] **F6.A8 — Validar qualidade e performance do Beta 2**
+- [ ] **F8.A8 — Validar qualidade e performance do Beta 3**
   - Executar validações visuais em layouts simples, duplos, estéreo,
     rotacionados e com resize alternado.
   - Confirmar ausência de alocações por frame, stalls e dupla filtragem.
   - Registrar custos, limitações de hardware e roteiro reproduzível em
     `STATE.md`.
 
-## F7 — Fechamento do Beta 2
+## F9 — Fechamento do Beta 3
 
-**Objetivo:** consolidar a documentação e as métricas do Beta 2, revisar
+**Objetivo:** consolidar a documentação e as métricas do Beta 3, revisar
 proveniência, executar a validação final e encerrar a fase com push.
 
-- [ ] **F7.A1 — Atualizar a documentação do Beta 2**
+- [ ] **F9.A1 — Atualizar a documentação do Beta 3**
   - Documentar upscaling avançado, classificação de texturas, perfis e
     fallbacks.
   - Explicar a política de filtros para UI/fontes e conteúdo realista.
   - Preservar links, atribuições e identidade Epiphyllum.
 
-- [ ] **F7.A2 — Revisar licenças e proveniência do Beta 2**
+- [ ] **F9.A2 — Revisar licenças e proveniência do Beta 3**
   - Conferir licenças dos algoritmos e shaders derivados introduzidos.
   - Confirmar atribuições e avisos legais preservados.
   - Registrar a revisão em `STATE.md`.
 
-- [ ] **F7.A3 — Consolidar métricas e limitações do Beta 2**
+- [ ] **F9.A3 — Consolidar métricas e limitações do Beta 3**
   - Reunir medições de GPU, frame time, stuttering, VRAM e uploads.
   - Registrar limitações de hardware e roteiro reproduzível.
   - Confirmar ausência de stalls e de filtragem duplicada.
 
-- [ ] **F7.A4 — Encerrar o Beta 2 e preparar o push**
+- [ ] **F9.A4 — Encerrar o Beta 3 e preparar o push**
   - Confirmar que todas as ações anteriores estão concluídas.
   - Conferir o worktree e o upstream configurado.
   - Fazer push do branch atual sem `--force` e registrar em `STATE.md`.
@@ -477,6 +552,8 @@ proveniência, executar a validação final e encerrar a fase com push.
 | F1.R/F1.R2 | Concluídas e enviadas | Commits `fc667896e`; detalhes em STATE.md |
 | F2.A1–F2.A6 | Concluídas e enviadas | Push `21b59c564..d5f0e9547`; detalhes em STATE.md |
 | F2 (fase) | Concluída e enviada | Push `21b59c564..d5f0e9547`; detalhes em STATE.md |
-| F3–F7 | Pendentes | F3 concluída e enviada; F4.A0 concluída; F5 passou a ser o fechamento do Beta 1, F6 o início do Beta 2 e F7 o fechamento do Beta 2 |
+| F4.A0 | Concluída | Revisão de identidade documental; detalhes em STATE.md |
 | F5 (fase) | Concluída e enviada | Push `15ece98a6..6fce3b218`; F5.A7 movida para F5.P1; detalhes em STATE.md |
 | F5.A17 | Concluída | Pré-release `epi-v0.1.0-beta.1` publicada em 2026-12-14; somente código-fonte |
+| F5.P1 | Concluída e enviada | Push `a1f736164..b653b7448`; distribuição Android/macOS validada em 2026-12-16 |
+| F6–F9 | Pendentes | Beta 2 = desempenho profundo (F6/F7); Beta 3 = qualidade visual avançada (F8/F9) |
