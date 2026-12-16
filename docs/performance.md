@@ -100,8 +100,12 @@ A opção `record_frame_times` grava um CSV no diretório de log:
 <XDG_DATA_HOME>/epiphyllum-emu/log/<data>-<hora>_<title_id>.csv
 ```
 
-No desktop, a opção é lida de `[Debugging]` do `qt-config.ini`; a exposição
-nas interfaces (Qt e Android) é feita na M2 desta ação:
+No Android, o arquivo fica em `<pasta de dados configurada>/log/`, por exemplo
+`/storage/emulated/0/ROMs/3DS/log/`.
+
+No desktop, a opção fica em **Configure → Debug → Record frame times**. No
+Android, fica em **Settings → Debug → Record Frame Times**. Em ambos, a chave
+também pode ser ligada diretamente no arquivo de configuração:
 
 ```ini
 [Debugging]

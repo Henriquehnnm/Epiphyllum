@@ -1987,6 +1987,16 @@ class SettingsFragmentPresenter(
             add(
                 SwitchSetting(
                     editingSettings,
+                    BooleanSetting.RECORD_FRAME_TIMES,
+                    R.string.record_frame_times,
+                    R.string.record_frame_times_description,
+                    BooleanSetting.RECORD_FRAME_TIMES.key,
+                    BooleanSetting.RECORD_FRAME_TIMES.defaultValue
+                )
+            )
+            add(
+                SwitchSetting(
+                    editingSettings,
                     BooleanSetting.ENABLE_RPC_SERVER,
                     R.string.enable_rpc_server,
                     R.string.enable_rpc_server_desc,

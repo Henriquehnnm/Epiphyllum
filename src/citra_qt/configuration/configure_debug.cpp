@@ -162,6 +162,7 @@ void ConfigureDebug::SetConfiguration() {
     ui->clock_display_label->setText(
         QStringLiteral("%1%").arg(Settings::values.cpu_clock_percentage.GetValue()));
     ui->instant_debug_log->setChecked(Settings::values.instant_debug_log.GetValue());
+    ui->record_frame_times->setChecked(Settings::values.record_frame_times);
 
     if (Core::System::GetInstance().GetDebugNextProcessFlag()) {
         ui->debug_next_process->setChecked(true);
@@ -192,6 +193,7 @@ void ConfigureDebug::ApplyConfiguration() {
     Settings::values.pica_debugging = ui->toggle_pica_debugging->isChecked();
     Settings::values.dump_command_buffers = ui->toggle_dump_command_buffers->isChecked();
     Settings::values.instant_debug_log = ui->instant_debug_log->isChecked();
+    Settings::values.record_frame_times = ui->record_frame_times->isChecked();
 
     ConfigurationShared::ApplyPerGameSetting(
         &Settings::values.cpu_clock_percentage, ui->clock_speed_combo,

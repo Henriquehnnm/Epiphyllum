@@ -6,6 +6,7 @@ add_executable(tests
     common/settings_persistence.cpp
     common/slot_vector.cpp
     core/core_timing.cpp
+    core/perf_stats.cpp
     core/file_sys/path_parser.cpp
     core/hle/kernel/hle_ipc.cpp
     core/memory/memory.cpp

@@ -23,6 +23,7 @@ enum class BooleanSetting(
     ALLOW_PLUGIN_LOADER(SettingKeys.allow_plugin_loader(), CitraSettings.SECTION_SYSTEM, true),
     SWAP_SCREEN(SettingKeys.swap_screen(), CitraSettings.SECTION_LAYOUT, false),
     INSTANT_DEBUG_LOG(SettingKeys.instant_debug_log(), CitraSettings.SECTION_DEBUG, false),
+    RECORD_FRAME_TIMES(SettingKeys.record_frame_times(), CitraSettings.SECTION_DEBUG, false),
     ENABLE_RPC_SERVER(SettingKeys.enable_rpc_server(), CitraSettings.SECTION_DEBUG, false),
     TOGGLE_UNIQUE_DATA_CONSOLE_TYPE(
         SettingKeys.toggle_unique_data_console_type(),

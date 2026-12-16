@@ -395,6 +395,8 @@
     <string name="renderer_debug_description">Log additional graphics related debug information. When enabled, game performance will be significantly reduced.</string>
     <string name="instant_debug_log">Flush Log Output on Every Message</string>
     <string name="instant_debug_log_description">Immediately commits the debug log to file. Use this if Epiphyllum crashes and the log output is being cut.</string>
+    <string name="record_frame_times">Record Frame Times</string>
+    <string name="record_frame_times_description">Writes one frame time per line to a CSV file in the log directory when emulation stops. Used for performance measurements; the overhead is minimal.</string>
     <string name="delay_start_lle_modules">Delay Start With LLE Modules</string>
     <string name="delay_start_lle_modules_description">Delays the start of the app when LLE modules are enabled.</string>
     <string name="deterministic_async_operations">Deterministic Async Operations</string>

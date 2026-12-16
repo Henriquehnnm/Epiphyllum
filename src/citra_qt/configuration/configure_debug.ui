@@ -131,6 +131,16 @@
           </property>
         </widget>
       </item>
+      <item>
+        <widget class="QCheckBox" name="record_frame_times">
+          <property name="text">
+            <string>Record frame times to the log directory</string>
+          </property>
+          <property name="toolTip">
+            <string>&lt;html&gt;&lt;body&gt;Writes one frame time per line to a CSV file in the log directory when emulation stops. Used for performance measurements; the overhead is minimal.&lt;/body&gt;&lt;/html&gt;</string>
+          </property>
+        </widget>
+      </item>
      </layout>
     </widget>
    </item>

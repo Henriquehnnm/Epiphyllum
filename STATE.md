@@ -3110,6 +3110,34 @@ Concluída em 2026-12-16.
 
 Continuação: F6.A1.M2 — expor a gravação de frame times nas interfaces.
 
+### F6.A1.M2 — Expor a gravação de frame times e endurecer o CSV
+
+Concluída em 2026-12-16.
+
+- Qt: checkbox **Record frame times to the log directory** em
+  **Configure → Debug**, persistido pela chave `record_frame_times`.
+- Android: `BooleanSetting.RECORD_FRAME_TIMES`, switch em
+  **Settings → Debug** e strings correspondentes. A chave chega a
+  `Settings::values` pelo `NativeLibrary.reloadSettings()` ao sair das
+  configurações.
+- `PerfStats`: o destrutor retorna quando `current_index <= IgnoreFrames`,
+  evitando o `std::copy` com intervalo invertido em sessões curtas.
+- Regressão: `src/tests/core/perf_stats.cpp` cobre 4 frames (sem CSV) e 10
+  frames (5 linhas, com o warmup descartado).
+- Validação: alvos `citra_meta` e `assembleVanillaDebug` verdes; strings
+  presentes no APK conferidas com `aapt2`; `RECORD_FRAME_TIMES` presente no
+  dex; caso `[perf_stats]` com 14 asserções; suíte completa com
+  93 passed / 5 skipped.
+- O moto g15 estava desconectado durante a validação; a conferência visual do
+  switch e a geração real do CSV no Android ficam para a M4.
+
+**Achado registrado:** `FileUtil::SetUserPath` usa `g_paths.emplace` para os
+caminhos derivados e, portanto, não os atualiza em uma segunda chamada em
+runtime. O teste isola apenas o `LogDir` com `UpdateUserPath`; a correção do
+`SetUserPath` não entrou no escopo do Beta 2 e está em Problemas conhecidos.
+
+Continuação: F6.A1.M3 — capturar o baseline desktop.
+
 ## Problemas conhecidos
 
 ### 2026-12-13 — Direção do FSR Sharpness divergente entre comentário e shader
@@ -3220,3 +3248,19 @@ correção depois de aplicá-la no CMake.
 - Até a correção, o drag-and-drop continua como workaround; um fallback
   pontual seria abrir o `QFileDialog` com `DontUseNativeDialog`, mas isso
   esconde o sintoma e não corrige a interposição para o restante do Qt.
+
+### 2026-12-16 — `SetUserPath` não atualiza caminhos derivados
+
+**Status:** aberto, fora do escopo do Beta 2.
+
+`FileUtil::SetUserPath` atualiza `UserDir` por atribuição, mas usa
+`g_paths.emplace` para `ConfigDir`, `CacheDir`, `LogDir`, `SDMCDir` e os
+demais caminhos derivados. `emplace` não sobrescreve uma chave existente, então
+uma segunda chamada em runtime mantém os caminhos antigos. Isso afeta, por
+exemplo, a troca de diretório do usuário no core libretro.
+
+O defeito foi descoberto pelo teste de regressão do `PerfStats`; o teste agora
+isola apenas o `LogDir` com `UpdateUserPath` e não depende da correção. A
+correção é substituir os `emplace` da função por atribuição e validar a troca
+de diretório no libretro. Não foi feita nesta ação para preservar o escopo do
+Beta 2.
