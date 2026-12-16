@@ -3038,7 +3038,8 @@ Concluída em 2026-12-16.
 - Push: `git push origin master` — atualização
   `a1f736164..b653b7448`, sem `--force`.
 - A fase F5.P1 está concluída. O commit de registro do push e da
-  reestruturação do roadmap é enviado em seguida, ainda no fechamento.
+  reestruturação do roadmap foi enviado em seguida:
+  `b653b7448..ac329471c`, também sem `--force`.
 
 **Reestruturação do roadmap (decisão do desenvolvedor, 2026-12-16):**
 
@@ -3056,6 +3057,58 @@ Concluída em 2026-12-16.
 **Próxima ação:** F6.A1 — baseline reproduzível e instrumentação. Primeira
 microação: levantar a instrumentação existente (`PerfStats`, overlay de FPS,
 `record_frame_times`, logs) e definir o formato de captura.
+
+## F6 — Desempenho profundo — Beta 2
+
+**Ação ativa:** F6.A1 — Criar baseline reproduzível e instrumentação.
+Iniciada em 2026-12-16 com autorização explícita do desenvolvedor, junto com a
+reestruturação do roadmap (Beta 2 de performance; Beta 3 visual).
+
+**Protocolo:** [`docs/performance.md`](docs/performance.md).
+**Parser:** [`tools/perf_report.py`](tools/perf_report.py).
+**Alvos:** Xenoblade Chronicles 3D e Sonic & All-Stars Racing Transformed.
+
+**Ambiente levantado:**
+
+- Desktop: Intel Core i5-1135G7 (4C/8T), Iris Xe (GT2), 7,4 GiB de RAM,
+  Fedora Linux 45, kernel 7.3.8.
+- Android: moto g15 (`lamu`), MediaTek MT6769V/CB, 3,6 GiB de RAM, Android 15.
+- Build desktop existente: `/home/henrique/Projetos/build/epiphyllum`
+  (`Release`, `ENABLE_LTO=OFF`, `ENABLE_NATIVE_OPTIMIZATION=OFF`).
+- Os dois jogos-alvo estão presentes em
+  `/home/henrique/Games/ROMs/Nintendo3DS/`; o baseline desktop pode começar sem
+  transferência adicional.
+
+**Instrumentação existente (levantada na M1):**
+
+- `Core::PerfStats` calcula FPS de sistema/jogo, tempo de vblank, SVC, IPC,
+  GPU, swap e restante; a barra de status do Qt atualiza a 1 Hz.
+- O Android tem overlay de performance com os mesmos campos, incluindo RAM e
+  temperatura da bateria.
+- `record_frame_times` grava um CSV com um frame time por linha no
+  `LogDir` ao encerrar a emulação; o histórico cobre até 216000 frames.
+- A chave existe no Qt e no Android, mas nenhum dos dois frontends expõe um
+  controle visual; o Android lê `[Debugging]` pelo `config.cpp` da JNI.
+- O frame time gravado exclui a espera do frame limiter/vsync, o que mede o
+  custo intrínseco do frame e é adequado para comparar otimizações.
+
+### F6.A1.M1 — Fixar o protocolo de medição e o parser do CSV
+
+Concluída em 2026-12-16.
+
+- `docs/performance.md`: hardware de referência, build, configurações fixas,
+  matriz de sete cenários (`OGL-1x/2x/4x`, `OGL-4x-full`, `VK-1x/4x/4x-full`),
+  procedimento com 30 s de aquecimento e 120 s de medição, definições de FPS
+  médio, 1% low, 0,1% low e percentis, além das limitações.
+- `tools/perf_report.py`: parser sem dependências do CSV de
+  `record_frame_times`, com `--skip-frames`, `--trim-tail-frames`,
+  `--last-seconds`, `--label` e `--json`.
+- Validação: CSV sintético com 990 frames a 16,6667 ms e 10 frames a 100 ms
+  produziu média de 57,14 FPS, 1% low e 0,1% low de 10,00 FPS, p99 de 17,5 ms
+  e desvio padrão de 8,296 ms, conforme o cálculo manual. Entrada inválida
+  falha indicando a linha.
+
+Continuação: F6.A1.M2 — expor a gravação de frame times nas interfaces.
 
 ## Problemas conhecidos
 
