@@ -10,12 +10,13 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 - Ação: F6.A1 — Criar baseline reproduzível e instrumentação
 - Microação: F6.A1.M6 — Corrigir a sincronização do movie TAS (concluída);
   próxima: F6.A1.M5
-- Ponto de parada: pausa solicitada pelo desenvolvedor em 2026-12-16. O
-  protocolo de captura em movimento e o parser por frames estão prontos; a
-  captura determinística por movie está bloqueada por um defeito de playback do
-  próprio emulador, e o profiling com `perf` está bloqueado pelo
-  `perf_event_paranoid=2`. A retomada começa por liberar o `perf` e medir o
-  cenário de movimento manual na configuração real.
+- Ponto de parada: pausa solicitada pelo desenvolvedor em 2026-12-17 para
+  **troca de sistema operacional (Fedora 45 → Pop!_OS)**. A correção do movie
+  está concluída e commitada (`667538454`) com o build Release refeito; a
+  validação ponta a ponta do movie foi iniciada e interrompida (gravação feita,
+  playback não executado). O ferramental de profiling estava em `/tmp` e foi
+  perdido na limpeza entre sessões; a lista de dependências da máquina nova
+  está em `DEV_DEPENDENCIES.md`.
 - Branch: `master`
 - Upstream: `origin/master`
 - Situação: F5.P1 concluída e enviada; o Beta 1 está fechado e a pré-release
@@ -3322,6 +3323,20 @@ o stream inteiro — daí os 108 mil erros "Expected to read type ..., but found
 um trajeto e repetir o playback duas vezes, conferindo o log (no máximo um aviso
 de resync) e a janela determinística de 7200 frames. Fica para a M5.
 
+**Sessão de validação de 2026-12-17 (interrompida pela troca de sistema):**
+
+- gravado `/tmp/opencode/movie-check/xc-input-test.ctm` com o binário novo
+  (perfil isolado em `/tmp/opencode/movie-check`, config real sem os overrides
+  por jogo, cache de shaders quente): 202.787 bytes, **11.435 entradas
+  PadAndCircle** (~190 s de emulação), 11.435 Touch e 6.063 ExtraHidResponse —
+  o entrelaçamento que quebrava o playback está reproduzido no arquivo;
+- cópia durável do movie em `~/xc-input-test.2026-12-17.ctm` (o `/tmp` não
+  sobrevive à troca de sistema);
+- o playback (`-p`) **não foi executado**: o desenvolvedor pediu a parada. A
+  validação consiste em repetir esse playback e confirmar (a) no máximo um aviso
+  de resync no log, (b) o mesmo comportamento na tela para a mesma sequência de
+  botões, e (c) "Playback finished" ao final do stream.
+
 ## Epiphyllum Neo — programa paralelo de longo prazo
 
 Decisão do desenvolvedor em 2026-12-16, registrada por ocupar o roadmap dos
@@ -3515,3 +3530,41 @@ A correção separou leitura alinhada (stream por frame) de leitura exata não
 destrutiva (dispositivos), com teste de regressão em `src/tests/core/movie.cpp`
 e suíte completa verde. A validação ponta a ponta com trajeto gravado
 permanece pendente na F6.A1.M5.
+
+### 2026-12-17 — Pausa para troca de sistema (Fedora 45 → Pop!_OS)
+
+**Status:** pausa solicitada pelo desenvolvedor; push autorizado explicitamente.
+
+Decisão: o desenvolvimento continua no Pop!_OS. O que muda e como retomar:
+
+- **Perdido com a limpeza do `/tmp`:** os scripts de profiling
+  (`/tmp/opencode/perf_profile.py`, `perf_capture_one.py`), o perfil isolado
+  `/tmp/opencode/epiphyllum-perf`, o perfil de profiling real, o movie de
+  movimento `xc-move.ctm` e os JSONs de resultado. O ferramental precisa ser
+  regravado e guardado em local durável (`~/Projetos/perf-tools/`), e o movie de
+  movimento precisa ser regravado pelo desenvolvedor.
+- **Preservado:** `~/xc-input-test.2026-12-17.ctm` (gravação de validação do
+  movie, 202.787 bytes), o build Release em
+  `/home/henrique/Projetos/build/epiphyllum` e os resultados já consolidados em
+  `docs/performance.md`.
+- **Dependências da máquina nova:** `DEV_DEPENDENCIES.md`, na raiz do
+  repositório — cobre build C++/Qt 6, Vulkan, FFmpeg (7.x exigido; o apt do
+  Ubuntu 24.04 entrega 6.1), ferramentas de profiling (`perf`, `intel-gpu-tools`),
+  Android (fora do Beta 2) e Rust/Neo.
+- **Armadilha registrada:** o `C++` no caminho do projeto quebra o build Android
+  release local (`externals/openal-soft/CMakeLists.txt:1357`, regex do CMake).
+  Se o Android voltar, clonar fora de um caminho com `C++`.
+- **Bloqueio que permanece:** `perf_event_paranoid` (no Pop, o mesmo
+  `sudo sysctl kernel.perf_event_paranoid=1`), necessário para a F6.A3/A4.
+
+**Ordem de retomada no Pop:**
+
+1. instalar as dependências de `DEV_DEPENDENCIES.md` e fazer os builds de fumaça
+   (Legacy com `-DENABLE_FFMPEG=OFF`; Neo com `cargo test --workspace`);
+2. regravar o ferramental de profiling em local durável e refazer o perfil
+   isolado;
+3. validar a correção do movie: `-p ~/xc-input-test.2026-12-17.ctm` e conferir o
+   log;
+4. gravar um novo movie de movimento com o desenvolvedor e recapturar
+   `OGL-4x`/`OGL-4x-full`;
+5. liberar o `perf` e perfilar o Xenoblade em movimento na configuração real.
