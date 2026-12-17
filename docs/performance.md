@@ -110,17 +110,25 @@ O CSV guarda o histórico da sessão inteira, mas a janela é selecionada por
 movie é comparada mesmo quando o desempenho muda. A seleção por
 `--last-seconds` serve apenas para capturas manuais sem movie.
 
-**Limitação encontrada (2026-12-16): o playback de movie não é confiável.**
-Um trajeto de ~5,5 min foi gravado (`xc-move.ctm`, 1,37 MB) e reproduzido: o
-`Movie::Play` começa a registrar "Expected to read type ..., but found ..."
-desde os primeiros segundos (108 mil linhas de erro no log), porque o gravador
-aceita tipos de `ControllerState` que o reprodutor trata como dessincronia. O
-resultado é um trajeto que diverge do gravado, então a janela determinística
-não é reproduzível com movie até que o defeito de sincronização do movie seja
-corrigido. Até lá, a captura de movimento é **manual**: o desenvolvedor
-percorre a mesma rota fixa em todas as capturas e o parser usa
-`--last-seconds` para a janela de medição. A correção do movie fica registrada
-como problema conhecido.
+**Sincronização do movie (corrigida na F6.A1.M6).** O `.ctm` grava uma
+sequência única de `ControllerState` de tipos misturados. Os estados de
+dispositivo (touch, acelerômetro, giro, `IrRst`, `ExtraHidResponse`) vêm de
+polling dirigido pelo guest, com cadência diferente entre a sessão de gravação
+e a de reprodução; o `Movie::Play` exigia o tipo exato e, no primeiro
+descasamento, destruía o alinhamento do stream de movimento inteiro (108 mil
+linhas de erro no log do teste de 2026-12-16).
+
+A correção separa as duas naturezas de leitura: o stream por frame usa leitura
+alinhada (`ReadAlignedState`, descarta estados de outros tipos e conta o
+resync) e os dispositivos usam leitura exata não destrutiva (`ReadExactState`,
+consome somente quando o próximo estado é do tipo esperado, mantendo o valor
+anterior). Gravação e formato do arquivo permanecem idênticos, então movies de
+Citra/Azahar continuam legíveis. O log passou a ter um aviso único por movie em
+vez de uma linha de erro por frame.
+
+A validação ponta a ponta (gravar o trajeto e repetir duas vezes, comparando o
+log e a janela de frames) fica para a F6.A1.M5; até ela, a captura de movimento
+manual continua sendo o caminho garantido.
 
 O perfil isolado limpa o diretório `shaders/` a cada reset de cenário. Toda
 captura parte de cache frio, o que mantém a comparação entre cenários e entre
@@ -253,7 +261,8 @@ As metas finais são definidas depois do baseline do F6.A1 e registradas em
   overlay pode ser menor quando o vsync está ligado.
 - A captura é manual e depende de o desenvolvedor manter a rota e o save
   fixos; qualquer desvio deve ser anotado.
-- A captura determinística por movie (`.ctm`) está indisponível: o playback
-  dessincroniza em relação à gravação (veja a seção 5).
+- O playback de movie estava indisponível por dessincronia do stream;
+  a F6.A1.M6 corrigiu a leitura e a validação ponta a ponta fica para a M5
+  (veja a seção 5).
 - A máquina de 7,4 GiB de RAM não deve compilar nem executar outras cargas
   durante a captura.

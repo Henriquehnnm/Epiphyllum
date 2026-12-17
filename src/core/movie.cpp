@@ -27,15 +27,6 @@
 
 namespace Core {
 
-enum class ControllerStateType : u8 {
-    PadAndCircle,
-    Touch,
-    Accelerometer,
-    Gyroscope,
-    IrRst,
-    ExtraHidResponse
-};
-
 #pragma pack(push, 1)
 struct ControllerState {
     ControllerStateType type;
@@ -228,22 +219,57 @@ u64 Movie::GetTotalInputCount() const {
 
 void Movie::CheckInputEnd() {
     if (current_byte + sizeof(ControllerState) > recorded_input.size()) {
-        LOG_INFO(Movie, "Playback finished");
+        LOG_INFO(Movie, "Playback finished ({} states consumed while resyncing)",
+                 playback_skipped_states);
         play_mode = PlayMode::MovieFinished;
         playback_completion_callback();
     }
 }
 
-void Movie::Play(Service::HID::PadState& pad_state, s16& circle_pad_x, s16& circle_pad_y) {
-    ControllerState s{};
-    std::memcpy(&s, &recorded_input[current_byte], sizeof(ControllerState));
+void Movie::ReportPlaybackDesync(ControllerStateType expected, ControllerStateType found) {
+    playback_desync_reported = true;
+    LOG_WARNING(Movie,
+                "Recorded type {} found while reading type {}. The emulated program polls the "
+                "input devices at a different cadence than during the recording session; the "
+                "states are being resynchronized and playback continues.",
+                static_cast<int>(found), static_cast<int>(expected));
+}
+
+bool Movie::ReadAlignedState(ControllerStateType expected, ControllerState& out) {
+    while (current_byte + sizeof(ControllerState) <= recorded_input.size()) {
+        std::memcpy(&out, &recorded_input[current_byte], sizeof(ControllerState));
+        current_byte += sizeof(ControllerState);
+        if (out.type == expected) {
+            return true;
+        }
+
+        playback_skipped_states++;
+        if (!playback_desync_reported) {
+            ReportPlaybackDesync(expected, out.type);
+        }
+    }
+    return false;
+}
+
+bool Movie::ReadExactState(ControllerStateType expected, ControllerState& out) {
+    if (current_byte + sizeof(ControllerState) > recorded_input.size()) {
+        return false;
+    }
+
+    std::memcpy(&out, &recorded_input[current_byte], sizeof(ControllerState));
+    if (out.type != expected) {
+        return false;
+    }
+
     current_byte += sizeof(ControllerState);
+    return true;
+}
+
+void Movie::Play(Service::HID::PadState& pad_state, s16& circle_pad_x, s16& circle_pad_y) {
     current_input++;
 
-    if (s.type != ControllerStateType::PadAndCircle) {
-        LOG_ERROR(Movie,
-                  "Expected to read type {}, but found {}. Your playback will be out of sync",
-                  static_cast<int>(ControllerStateType::PadAndCircle), s.type);
+    ControllerState s{};
+    if (!ReadAlignedState(ControllerStateType::PadAndCircle, s)) {
         return;
     }
 
@@ -268,13 +294,7 @@ void Movie::Play(Service::HID::PadState& pad_state, s16& circle_pad_x, s16& circ
 
 void Movie::Play(Service::HID::TouchDataEntry& touch_data) {
     ControllerState s{};
-    std::memcpy(&s, &recorded_input[current_byte], sizeof(ControllerState));
-    current_byte += sizeof(ControllerState);
-
-    if (s.type != ControllerStateType::Touch) {
-        LOG_ERROR(Movie,
-                  "Expected to read type {}, but found {}. Your playback will be out of sync",
-                  static_cast<int>(ControllerStateType::Touch), s.type);
+    if (!ReadExactState(ControllerStateType::Touch, s)) {
         return;
     }
 
@@ -285,13 +305,7 @@ void Movie::Play(Service::HID::TouchDataEntry& touch_data) {
 
 void Movie::Play(Service::HID::AccelerometerDataEntry& accelerometer_data) {
     ControllerState s{};
-    std::memcpy(&s, &recorded_input[current_byte], sizeof(ControllerState));
-    current_byte += sizeof(ControllerState);
-
-    if (s.type != ControllerStateType::Accelerometer) {
-        LOG_ERROR(Movie,
-                  "Expected to read type {}, but found {}. Your playback will be out of sync",
-                  static_cast<int>(ControllerStateType::Accelerometer), s.type);
+    if (!ReadExactState(ControllerStateType::Accelerometer, s)) {
         return;
     }
 
@@ -302,13 +316,7 @@ void Movie::Play(Service::HID::AccelerometerDataEntry& accelerometer_data) {
 
 void Movie::Play(Service::HID::GyroscopeDataEntry& gyroscope_data) {
     ControllerState s{};
-    std::memcpy(&s, &recorded_input[current_byte], sizeof(ControllerState));
-    current_byte += sizeof(ControllerState);
-
-    if (s.type != ControllerStateType::Gyroscope) {
-        LOG_ERROR(Movie,
-                  "Expected to read type {}, but found {}. Your playback will be out of sync",
-                  static_cast<int>(ControllerStateType::Gyroscope), s.type);
+    if (!ReadExactState(ControllerStateType::Gyroscope, s)) {
         return;
     }
 
@@ -319,13 +327,7 @@ void Movie::Play(Service::HID::GyroscopeDataEntry& gyroscope_data) {
 
 void Movie::Play(Service::IR::PadState& pad_state, s16& c_stick_x, s16& c_stick_y) {
     ControllerState s{};
-    std::memcpy(&s, &recorded_input[current_byte], sizeof(ControllerState));
-    current_byte += sizeof(ControllerState);
-
-    if (s.type != ControllerStateType::IrRst) {
-        LOG_ERROR(Movie,
-                  "Expected to read type {}, but found {}. Your playback will be out of sync",
-                  static_cast<int>(ControllerStateType::IrRst), s.type);
+    if (!ReadExactState(ControllerStateType::IrRst, s)) {
         return;
     }
 
@@ -337,13 +339,7 @@ void Movie::Play(Service::IR::PadState& pad_state, s16& c_stick_x, s16& c_stick_
 
 void Movie::Play(Service::IR::ExtraHIDResponse& extra_hid_response) {
     ControllerState s{};
-    std::memcpy(&s, &recorded_input[current_byte], sizeof(ControllerState));
-    current_byte += sizeof(ControllerState);
-
-    if (s.type != ControllerStateType::ExtraHidResponse) {
-        LOG_ERROR(Movie,
-                  "Expected to read type {}, but found {}. Your playback will be out of sync",
-                  static_cast<int>(ControllerStateType::ExtraHidResponse), s.type);
+    if (!ReadExactState(ControllerStateType::ExtraHidResponse, s)) {
         return;
     }
 
@@ -680,7 +676,6 @@ void Movie::Shutdown() {
 template <typename... Targs>
 void Movie::Handle(Targs&... Fargs) {
     if (play_mode == PlayMode::Playing) {
-        ASSERT(current_byte + sizeof(ControllerState) <= recorded_input.size());
         Play(Fargs...);
         CheckInputEnd();
     } else if (play_mode == PlayMode::Recording) {

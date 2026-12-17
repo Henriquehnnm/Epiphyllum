@@ -8,8 +8,8 @@ roadmap em `TODO.md` nem as regras em `AGENTS.md`.
 
 - Fase: F6 — Desempenho profundo (Beta 2)
 - Ação: F6.A1 — Criar baseline reproduzível e instrumentação
-- Microação: F6.A1.M5 — Consolidar o baseline e as metas iniciais (em
-  andamento, interrompida pelo desenvolvedor)
+- Microação: F6.A1.M6 — Corrigir a sincronização do movie TAS (concluída);
+  próxima: F6.A1.M5
 - Ponto de parada: pausa solicitada pelo desenvolvedor em 2026-12-16. O
   protocolo de captura em movimento e o parser por frames estão prontos; a
   captura determinística por movie está bloqueada por um defeito de playback do
@@ -3269,10 +3269,58 @@ quedas para ~14 FPS. O alvo do Beta 2 passa a ser eliminar esses stalls.
 
 - Liberar o `perf` e perfilar o Xenoblade em movimento na configuração real,
   cruzando o perfil com o CSV de frame times da mesma sessão.
-- Recapturar `OGL-4x` e `OGL-4x-full` com movimento manual (o par
-  `OGL-1x/OGL-2x` já tem números estáticos, a substituir).
+- Recapturar `OGL-4x` e `OGL-4x-full` com o movie de movimento (a sincronização
+  foi corrigida na M6; o par `OGL-1x/OGL-2x` tem números estáticos, a
+  substituir).
 - Atualizar a tabela e as metas de `docs/performance.md` com os números de
   movimento e concluir a F6.A1.
+
+### F6.A1.M6 — Corrigir a sincronização da gravação/reprodução de movie
+
+Concluída em 2026-12-17, por decisão do desenvolvedor ao retomar o Beta 2.
+
+**Diagnóstico.** O `.ctm` grava uma sequência única de `ControllerState` (7
+bytes) de tipos misturados, na mesma ordem em que os serviços de entrada
+chamam o movie. Os estados de dispositivo (touch, acelerômetro, giro, `IrRst`,
+`ExtraHidResponse`) vêm de polling dirigido pelo guest, cuja cadência difere
+entre a sessão de gravação e a de reprodução. O `Movie::Play` exigia o tipo
+exato e, no primeiro descasamento, deixava de alimentar a entrada e desalinhava
+o stream inteiro — daí os 108 mil erros "Expected to read type ..., but found
+..." no teste de 2026-12-16.
+
+**Correção** (`src/core/movie.cpp`, `src/core/movie.h`):
+
+- `ReadAlignedState`: leitura do stream por frame (`PadAndCircle`), descartando
+  os estados de outros tipos encontrados antes dele, com contagem de resync;
+- `ReadExactState`: leitura dos estados de dispositivo, que consome somente
+  quando o próximo estado é do tipo esperado e, caso contrário, não consome nem
+  desalinha — o valor anterior se mantém;
+- `CheckInputEnd` registra a contagem de estados descartados no
+  "Playback finished"; `ReportPlaybackDesync` emite um aviso único por movie em
+  vez de uma linha de erro por frame;
+- `ControllerStateType` passou para `movie.h`, onde os leitores são declarados;
+- gravação e formato do arquivo permanecem idênticos: movies de Citra/Azahar
+  continuam legíveis.
+
+**Teste de regressão** (`src/tests/core/movie.cpp`, três casos):
+
+1. o stream de movimento continua alinhado quando o guest faz polling em
+   cadência diferente da gravação (o cenário exato do teste de 2026-12-16);
+2. poll de dispositivo sem estado gravado mantém o valor anterior e não consome
+   o stream;
+3. cadência casada entre gravação e playback reproduz o comportamento anterior.
+
+**Verificação executada:**
+
+- `cmake --build . --target tests` (`CMAKE_BUILD_PARALLEL_LEVEL=1`, `nice`)
+  verde; a alteração de `movie.h` recompila 172 TUs porque `core.h` o inclui;
+- `[movie]`: 3 casos, 30 assertivas, todos passando;
+- suíte completa: 101 casos, 96 passed / 5 skipped (firmware ausente),
+  1440 assertivas — antes da microação eram 1410.
+
+**Pendente da microação:** validação ponta a ponta com o desenvolvedor — gravar
+um trajeto e repetir o playback duas vezes, conferindo o log (no máximo um aviso
+de resync) e a janela determinística de 7200 frames. Fica para a M5.
 
 ## Epiphyllum Neo — programa paralelo de longo prazo
 
@@ -3449,25 +3497,21 @@ manter o relançamento automático nas capturas até a correção.
 
 ### 2026-12-16 — Playback de movie dessincroniza em relação à gravação
 
-**Status:** aberto, descoberto na F6.A1.M5; bloqueia a captura determinística
-por movie.
+**Status:** corrigido na F6.A1.M6 (2026-12-17).
 
-Um trajeto de movimento de ~5,5 min foi gravado com `--movie-record`
+O trajeto de movimento de ~5,5 min gravado com `--movie-record`
 (`/tmp/opencode/perf-movies/xc-move.ctm`, 1,37 MB) e reproduzido com
-`--movie-play`. O `Movie::Play` grava "Expected to read type {}, but found {}.
-Your playback will be out of sync" desde o primeiro segundo de boot (mais de
-108 mil linhas de erro no log), e o trajeto executado diverge do gravado.
+`--movie-play` produzia "Expected to read type {}, but found {}" desde o
+primeiro segundo de boot (mais de 108 mil linhas de erro no log), e o trajeto
+executado divergia do gravado.
 
-A gravação aceita tipos de `ControllerState` além de `PadAndCircle` (por
-exemplo, touchscreen e estado do HID), enquanto o reprodutor trata qualquer
-tipo diferente como dessincronia e ignora a entrada. O sintoma é a
-dessincronia acumulada, não um arquivo corrompido — a gravação em si tem
-tamanho e contagem de inputs consistentes.
+Causa raiz: o stream é entrelaçado e os estados de dispositivo (touch,
+acelerômetro, giro, `IrRst`, `ExtraHidResponse`) vêm de polling dirigido pelo
+guest, com cadência diferente entre gravação e reprodução; o `Movie::Play`
+exigia o tipo exato e desalinhava o stream inteiro no primeiro descasamento. A
+gravação em si estava consistente — o defeito era da leitura.
 
-**Impacto:** a captura de desempenho não pode usar movie como cena fixa; a
-medição de movimento é manual até a correção.
-
-**Ação futura:** distinguir estado de input de metadados de gravação (ou
-descartar os tipos não suportados na gravação), sincronizar a contagem de
-inputs por frame e validar o playback com o mesmo trajeto duas vezes,
-comparando o log de comandos.
+A correção separou leitura alinhada (stream por frame) de leitura exata não
+destrutiva (dispositivos), com teste de regressão em `src/tests/core/movie.cpp`
+e suíte completa verde. A validação ponta a ponta com trajeto gravado
+permanece pendente na F6.A1.M5.

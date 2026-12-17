@@ -392,7 +392,11 @@ proveniência.
     desligado/ligado, vsync desligado e frame limit 100/turbo.
   - Documentar comandos, versões e limitações; usar `perf`/`intel-gpu-tools`
     quando disponíveis e tracing interno quando não.
-  - Registrar o baseline em `STATE.md` e em um relatório versionado em `docs/`.
+  - Registrar o baseline em `STATE.md` e em um relatório versionado em
+    `docs/`.
+  - Corrigir a dessincronia do movie TAS: o stream gravado entrelaça estados de
+    dispositivos com cadência de polling do guest, e o playback precisa manter o
+    stream por frame alinhado (bloqueador da captura determinística).
 
 - [ ] **F6.A2 — Sincronizar as otimizações de performance do upstream**
   - Integrar o `upstream/master` (Azahar) por merge, com prioridade para

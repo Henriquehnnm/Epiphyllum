@@ -28,6 +28,15 @@ class System;
 struct CTMHeader;
 struct ControllerState;
 
+enum class ControllerStateType : u8 {
+    PadAndCircle,
+    Touch,
+    Accelerometer,
+    Gyroscope,
+    IrRst,
+    ExtraHidResponse
+};
+
 class Movie {
 public:
     enum class PlayMode : u32 {
@@ -145,6 +154,28 @@ private:
     template <typename... Targs>
     void Handle(Targs&... Fargs);
 
+    /**
+     * Reads the next recorded state of the expected type, consuming the states of other
+     * types found before it. Those states come from device polling driven by the emulated
+     * program, whose cadence may differ between the recording and the playback session;
+     * skipping them keeps the per-frame pad stream aligned instead of desyncing the whole
+     * movie from the first mismatch.
+     * Returns false when the recorded stream is exhausted.
+     */
+    bool ReadAlignedState(ControllerStateType expected, ControllerState& out);
+
+    /**
+     * Reads the next recorded state only when it is of the expected type, leaving the
+     * stream position untouched otherwise. Used for the states driven by guest polling,
+     * where a missing entry must not consume the per-frame pad stream, and the previous
+     * state is kept for the caller.
+     * Returns false when there is no matching state next.
+     */
+    bool ReadExactState(ControllerStateType expected, ControllerState& out);
+
+    /// Reports a playback desync once per movie, to keep the log readable.
+    void ReportPlaybackDesync(ControllerStateType expected, ControllerStateType found);
+
     void Play(Service::HID::PadState& pad_state, s16& circle_pad_x, s16& circle_pad_y);
     void Play(Service::HID::TouchDataEntry& touch_data);
     void Play(Service::HID::AccelerometerDataEntry& accelerometer_data);
@@ -184,6 +215,10 @@ private:
     u64 program_id = 0;
     u32 rerecord_count = 1;
     bool read_only = true;
+
+    // Playback diagnostics: states consumed while resynchronizing the stream. Not serialized.
+    u64 playback_skipped_states = 0;
+    bool playback_desync_reported = false;
 
     std::function<void()> playback_completion_callback = [] {};
 
